@@ -1,18 +1,11 @@
 ---
-// Logo: anime-inspired, kept restrained. Sharp swept bangs over a face in shadow,
-// with two orange eyes catching the light. Same drawing as public/favicon.svg.
+// Logo: a circle in motion, with two crescent trails behind it.
+// Built from exact circles fitted to the reference image. Same drawing as public/favicon.svg.
 interface Props { size?: number }
 const { size = 22 } = Astro.props;
-const clip = `mark-clip-${Math.random().toString(36).slice(2, 8)}`;
 ---
-<svg class="mark" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-  <defs><clipPath id={clip}><rect width="24" height="24" rx="6"/></clipPath></defs>
-    <g clip-path={`url(#${clip})`}>
-      <rect class="face" width="24" height="24" fill="#241a4f"/>
-      <path fill="#8b76e8" d="M0 0H24V6.5L20.6 15.2 18.6 8.2 15.2 14.4 13.6 7.8 9.6 13.6 8.6 7.8 4.4 12.6 0 6.5Z"/>
-      <path fill="#ff8a3d" d="M5.2 17.4Q7.6 14.9 10.5 16.1Q8.3 18.5 5.2 17.4Z"/>
-      <path fill="#ff8a3d" d="M18.8 17.4Q16.4 14.9 13.5 16.1Q15.7 18.5 18.8 17.4Z"/>
-      <ellipse cx="8.1" cy="16.7" rx=".45" ry=".95" fill="#241a4f"/>
-      <ellipse cx="15.9" cy="16.7" rx=".45" ry=".95" fill="#241a4f"/>
-    </g>
+<svg class="mark" viewBox="8 8 496 496" width={size} height={size} aria-hidden="true">
+  <path class="trail-far" d="M53.81 289.8A118.9 118.9 0 1 0 220.71 458.26A137.33 137.33 0 0 1 53.81 289.8Z" />
+  <path class="trail-near" d="M126.35 179.6A146.02 146.02 0 1 0 332.61 385.35A169.95 169.95 0 0 1 126.35 179.6Z" />
+  <path class="ball" d="M162.16 181.12a168.67 168.67 0 1 0 337.34 0a168.67 168.67 0 1 0 -337.34 0Z" />
 </svg>

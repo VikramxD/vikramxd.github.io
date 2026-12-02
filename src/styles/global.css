@@ -46,6 +46,11 @@ header a, footer a { text-decoration: none; color: var(--muted); }
 header a:hover, footer a:hover { color: var(--fg); }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--fg) !important; font-weight: 500; }
 .mark { flex: none; display: block; }
+.mark .ball { fill: #ff8a3d; }
+.mark .trail-near { fill: #6e56cf; }
+.mark .trail-far { fill: #a594f9; }
+[data-theme="dark"] .mark .trail-near { fill: #8b76e8; }
+[data-theme="dark"] .mark .trail-far { fill: #5a4a9e; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes rec { 50% { opacity: 0.25; } }
 }
@@ -201,4 +206,3 @@ section { margin-top: 3.25rem; }
 .p-name { font-weight: 500; }
 .p-stars { font-size: 0.75rem; color: var(--accent); flex: none; }
 .p-note { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
-[data-theme="dark"] .mark .face { fill: #342872; }
