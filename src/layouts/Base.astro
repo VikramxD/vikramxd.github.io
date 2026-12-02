@@ -1,0 +1,48 @@
+---
+import "katex/dist/katex.min.css";
+import "../styles/global.css";
+import { SITE } from "../site";
+
+interface Props { title?: string; description?: string }
+const { title, description = SITE.description } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <script is:inline>
+      const t = localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = t;
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/" class="brand">{SITE.title}</a>
+      <nav>
+        <a href="/learnings">learnings</a>
+        <a href="/tags">tags</a>
+        <button id="theme" aria-label="toggle theme">◐</button>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer>
+      {SITE.links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </footer>
+    <script is:inline>
+      document.getElementById("theme").addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem("theme", next);
+      });
+    </script>
+  </body>
+</html>
