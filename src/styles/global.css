@@ -1,8 +1,8 @@
 /* Layout, components, and tokens. */
 :root {
   /* the one color. change it here. */
-  /* two colors: orange is the accent, purple the second voice. */
-  --accent: #e8590c;
+  /* two colors: neon green is the accent, purple the second voice (eva unit-01). */
+  --accent: #4d9a1f;
   --accent-2: #6e56cf;
   --bg: #f6f6f4; --fg: #1c1b1a; --muted: #85837f; --faint: #e2e1dd; --code-bg: #ededea;
   --font-body: "Geist Mono", ui-monospace, monospace;
@@ -13,7 +13,7 @@
   color-scheme: light;
 }
 [data-theme="dark"] {
-  --accent: #ff8a3d;
+  --accent: #a3e635;
   --accent-2: #a594f9;
   --bg: #0f0f0f; --fg: #ecebe8; --muted: #84827e; --faint: #262625; --code-bg: #181817;
   color-scheme: dark;
@@ -46,7 +46,8 @@ header a, footer a { text-decoration: none; color: var(--muted); }
 header a:hover, footer a:hover { color: var(--fg); }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--fg) !important; font-weight: 500; }
 .mark { flex: none; display: block; }
-.mark .ball { fill: #ff8a3d; }
+.mark .ball { fill: #7cc522; }
+[data-theme="dark"] .mark .ball { fill: #a3e635; }
 .mark .trail-near { fill: #6e56cf; }
 .mark .trail-far { fill: #a594f9; }
 [data-theme="dark"] .mark .trail-near { fill: #8b76e8; }
@@ -156,14 +157,14 @@ sup a { text-decoration: none; color: var(--accent-2); padding: 0 0.1em; }
   .now .dot { animation: rec 2.4s ease-in-out infinite; }
 }
 
-/* github contribution graph: purple (quiet) to orange (busy) */
+/* github contribution graph: purple (quiet) to neon green (busy) */
 .contrib { margin: 0 0 2.5rem; }
 .contrib a { display: block; overflow-x: auto; text-decoration: none; }
 .contrib svg { display: block; width: 100%; min-width: 560px; height: auto; }
 .contrib .l0 { fill: var(--faint); background: var(--faint); }
 .contrib .l1 { fill: color-mix(in srgb, var(--accent-2) 45%, var(--faint)); background: color-mix(in srgb, var(--accent-2) 45%, var(--faint)); }
 .contrib .l2 { fill: var(--accent-2); background: var(--accent-2); }
-.contrib .l3 { fill: color-mix(in srgb, var(--accent-2), var(--accent)); background: color-mix(in srgb, var(--accent-2), var(--accent)); }
+.contrib .l3 { fill: color-mix(in oklch, var(--accent-2), var(--accent)); background: color-mix(in oklch, var(--accent-2), var(--accent)); }
 .contrib .l4 { fill: var(--accent); background: var(--accent); }
 .contrib rect:hover { stroke: var(--fg); stroke-width: 1; }
 .contrib figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; font: 0.75rem var(--font-meta); color: var(--muted); }
