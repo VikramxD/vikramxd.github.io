@@ -85,7 +85,10 @@ th, td { border-bottom: 1px solid var(--faint); padding: 0.45rem 0.5rem; text-al
 /* home */
 .intro { margin-bottom: 2rem; }
 .hello { font-size: 1.9rem; margin: 0; letter-spacing: -0.03em; font-weight: 600; }
-.tagline { color: var(--muted); margin: 0.15rem 0 0; }
+.tagline { color: var(--muted); margin: 0.25rem 0 0; }
+.tagline a { color: var(--fg); }
+.lead { margin: 0; }
+.home-links { display: flex; gap: 1.5rem; margin-top: 1.25rem; }
 .more { font-family: var(--font-meta); font-size: 0.85rem; color: var(--muted); text-decoration: none; }
 .more:hover { color: var(--fg); }
 

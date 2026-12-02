@@ -2,11 +2,11 @@
 export const SITE = {
   title: "vikram",
   author: "vikram",
-  tagline: "ml engineer. i build ai characters that remember.",
+  tagline: "founding ml engineer at <a href=\"https://dreamflux.ai\">dreamflux</a>, building <a href=\"https://sokii.tv/\">sokii.tv</a>.",
   description:
     "vikram's notes on diffusion models, video generation, inference, and multi-agent systems, written down while learning.",
   intro:
-    "founding ml engineer at dreamflux, where we're building <a href=\"https://sokii.tv/\">sokii.tv</a>. day to day that means characters that remember you, agents that run a story together, and gpu pipelines that turn a script into a hundred episodes a day. these notes are what i learn on the way: the math, the papers, and the outages.",
+    "i work on characters that remember you, agents that run a story together, and the gpu pipelines underneath them. these are my working notes: the math, the papers, and the outages.",
   // one line, shown next to the record dot on the home page
   now: "npc memory on temporal knowledge graphs",
   github: "VikramxD", // drives the contribution graph on the home page
