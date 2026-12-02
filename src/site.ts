@@ -6,7 +6,7 @@ export const SITE = {
   description:
     "vikram's notes on diffusion models, video generation, inference, and multi-agent systems, written down while learning.",
   intro:
-    "founding engineer at dreamflux. before that, diffusion and video pipelines at playjump. these are my working notes: the math behind the models i ship, papers worth re-deriving, and what broke in production.",
+    "founding engineer at dreamflux, building <a href=\"https://sokii.tv/\">sokii.tv</a>, an app for dreaming up worlds and the characters in them. these are my working notes: the math behind the models i ship, papers worth re-deriving, and what broke in production.",
   // one line, shown next to the record dot on the home page
   now: "giving ai characters layered, long-term memory",
   github: "VikramxD", // drives the contribution graph on the home page

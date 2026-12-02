@@ -3,8 +3,7 @@ import Base from "../layouts/Base.astro";
 import { SITE } from "../site";
 
 const work = [
-  { when: "now", role: "founding engineer", org: "dreamflux", href: "https://dreamflux.ai", note: "ai characters with layered memory, and multi-agent worlds they can act in." },
-  { when: "before", role: "ml engineer", org: "playjump", note: "serverless diffusion and video pipelines." },
+  { when: "now", role: "founding engineer", org: "dreamflux", href: "https://dreamflux.ai", product: { name: "sokii.tv", href: "https://sokii.tv/" }, note: "worlds you dream up, with ai characters that have layered memory and act on their own." },
   { when: "before", role: "alum", org: "lossfunk", href: "https://lossfunk.com/", note: "video super-resolution and agents." },
 ];
 
@@ -48,7 +47,7 @@ const elsewhere = [
           <span class="when">{w.when}</span>
           <div>
             <p class="role">{w.role}, {w.href ? <a href={w.href}>{w.org}</a> : w.org}</p>
-            <p class="muted-text">{w.note}</p>
+            <p class="muted-text">{w.product && <><a href={w.product.href}>{w.product.name}</a>: </>}{w.note}</p>
           </div>
         </li>
       ))}
