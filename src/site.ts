@@ -6,9 +6,9 @@ export const SITE = {
   description:
     "vikram's notes on diffusion models, video generation, inference, and multi-agent systems, written down while learning.",
   intro:
-    "founding engineer at dreamflux, building <a href=\"https://sokii.tv/\">sokii.tv</a>, an app for dreaming up worlds and the characters in them. these are my working notes: the math behind the models i ship, papers worth re-deriving, and what broke in production.",
+    "founding ml engineer at dreamflux, where we're building <a href=\"https://sokii.tv/\">sokii.tv</a>. day to day that means characters that remember you, agents that run a story together, and gpu pipelines that turn a script into a hundred episodes a day. these notes are what i learn on the way: the math, the papers, and the outages.",
   // one line, shown next to the record dot on the home page
-  now: "giving ai characters layered, long-term memory",
+  now: "npc memory on temporal knowledge graphs",
   github: "VikramxD", // drives the contribution graph on the home page
   links: [
     { label: "github", href: "https://github.com/VikramxD" },
