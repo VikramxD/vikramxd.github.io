@@ -3,12 +3,14 @@ import Base from "../layouts/Base.astro";
 import { SITE } from "../site";
 
 const work = [
-  { when: "now", role: "founding ml engineer", org: "dreamflux", href: "https://dreamflux.ai", product: { name: "sokii.tv", href: "https://sokii.tv/" }, note: "npc characters with short- and long-term memory on temporal knowledge graphs, a multi-agent system that runs the story, and a microdrama pipeline on serverless gpus that ships up to 100 episodes a day." },
+  { when: "now", role: "founding ml engineer", org: "dreamflux", href: "https://dreamflux.ai", product: { name: "sokii.tv", href: "https://sokii.tv/" }, note: "generated stories you can step into. i work on characters with long-term memory, agents that run a scene live, and the pipeline from story to world, cast, storyboard, and a finished short episode." },
   { when: "2025", role: "ml engineer", org: "playjump", note: "comfyui pipelines as serverless gpu jobs on modal: character consistency, face swaps, skin detail. memory snapshots cut the cold starts, and a video upscaler took footage from 1× to 4× in under 90 seconds." },
   { when: "2025", role: "ai resident", org: "lossfunk", href: "https://lossfunk.com/", note: "fine-tuned small language models to plan trips, and built a multi-gpu video upscaler that gets footage to 4k in under two minutes." },
 ];
 
-const focus = ["memory", "multi-agent systems", "diffusion", "video generation", "inference", "speech"];
+const focus = ["video generation", "image generation", "rl for generative models", "multi-agent systems", "memory", "inference"];
+
+const side = { name: "learnharness", href: "https://learnharness.ai" };
 
 const built = [
   { repo: "PicPilot", note: "image generation and visual storytelling for brands" },
@@ -37,7 +39,7 @@ const elsewhere = [
   <p class="eyebrow">about</p>
   <h1 class="statement">i take models from papers to production, and write down what i learn on the way.</h1>
   <p class="lede">
-    i'm vikram, an ml engineer in bangalore. i've shipped vision, speech, and diffusion models since 2023, mostly on the serving side: latency, gpu bills, cold starts. lately the hard part has moved from making models fast to making them remember.
+    i'm vikram, an ml engineer in bangalore. at dreamflux i work on stories made by models and held together by agents: characters, worlds, and short episodes you can step into. outside work i'm training myself to go from a paper to a served model in video generation, image generation, and rl for generative models.
   </p>
 
   <section>
@@ -58,6 +60,11 @@ const elsewhere = [
   <section>
     <h2 class="eyebrow">focus</h2>
     <ul class="chips">{focus.map((f) => <li>{f}</li>)}</ul>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">on the side</h2>
+    <p>a paper-to-production harness, built on <a href={side.href}>{side.name}</a>. a stage ledger follows each paper from understood to implemented to beating a baseline to served. training runs launch on modal and report back from w&amp;b, and every attempt, pass or fail, is kept as evidence.</p>
   </section>
 
   <section>

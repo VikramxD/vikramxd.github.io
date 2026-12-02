@@ -4,11 +4,11 @@ export const SITE = {
   author: "vikram",
   tagline: "founding ml engineer at <a href=\"https://dreamflux.ai\">dreamflux</a>, building <a href=\"https://sokii.tv/\">sokii.tv</a>.",
   description:
-    "vikram's notes on diffusion models, video generation, inference, and multi-agent systems, written down while learning.",
+    "vikram's notes on video and image generation, rl for generative models, inference, and multi-agent systems, written while taking papers to production.",
   intro:
-    "i work on characters that remember you, agents that run a story together, and the gpu pipelines underneath them. these are my working notes: the math, the papers, and the outages.",
+    "at work i build the machinery behind sokii's stories: characters that remember you, agents that run a scene live, and pipelines that turn a story into a short episode. on the side i take papers in video generation, image generation, and rl to production: implement, beat a baseline, serve. these notes are where that gets written down.",
   // one line, shown next to the record dot on the home page
-  now: "npc memory on temporal knowledge graphs",
+  now: "re-implementing generative video papers against a baseline",
   github: "VikramxD", // drives the contribution graph on the home page
   links: [
     { label: "github", href: "https://github.com/VikramxD" },
