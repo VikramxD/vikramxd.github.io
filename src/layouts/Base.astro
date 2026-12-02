@@ -49,8 +49,9 @@ const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
     <script is:inline>
       document.getElementById("theme").addEventListener("click", () => {
         const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-        document.documentElement.dataset.theme = next;
-        localStorage.setItem("theme", next);
+        const apply = () => { document.documentElement.dataset.theme = next; localStorage.setItem("theme", next); };
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.startViewTransition && !calm ? document.startViewTransition(apply) : apply();
       });
     </script>
   </body>

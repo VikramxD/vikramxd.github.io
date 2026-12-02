@@ -10,6 +10,7 @@
   --font-meta: var(--font-body);
   --size: 14.5px;
   --measure: 70ch;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: light;
 }
 [data-theme="dark"] {
@@ -207,3 +208,28 @@ section { margin-top: 3.25rem; }
 .p-name { font-weight: 500; }
 .p-stars { font-size: 0.75rem; color: var(--accent); flex: none; }
 .p-note { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+/* motion. small, purposeful, and nothing starts hidden. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  /* press feedback */
+  button#theme, .copy, .projects a { transition-property: transform, opacity, border-color, background-color, color; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
+  button#theme:active, .copy:active { transform: scale(0.94); }
+  .projects a:active { transform: scale(0.98); }
+
+  /* theme toggle: crossfade the whole page instead of a hard swap */
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: var(--ease-out); }
+
+  /* copy -> copied */
+  .copy[data-done] { animation: settle 200ms var(--ease-out); }
+  @keyframes settle { from { transform: translateY(3px); opacity: 0.4; } }
+
+  /* contribution grid: one sweep of the year, left to right, on load */
+  .contrib rect { animation: sweep 420ms var(--ease-out) backwards; animation-delay: calc(var(--w) * 9ms); }
+  @keyframes sweep { from { opacity: 0.25; } }
+}
+
+/* footnote and heading jumps: briefly mark where you landed */
+:target { animation: landed 1.2s var(--ease-out); border-radius: 4px; }
+@keyframes landed { from { background-color: color-mix(in srgb, var(--accent) 22%, transparent); } }

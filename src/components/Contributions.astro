@@ -40,7 +40,7 @@ const fmt = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en
         {days.map((d) => (
           <rect
             x={d.week * step} y={d.weekday * step} width={cell} height={cell} rx="2"
-            class={`l${d.level}`}
+            class={`l${d.level}`} style={`--w:${d.week}`}
           >
             <title>{d.count === 0 ? "no" : d.count} contribution{d.count === 1 ? "" : "s"} on {fmt(d.date)}</title>
           </rect>
