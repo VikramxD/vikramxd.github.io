@@ -1,0 +1,27 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE } from "../site";
+const built = [
+  { name: "PicPilot", href: "https://github.com/VikramxD/PicPilot", note: "image generation and visual storytelling for brands" },
+  { name: "Daifuku", href: "https://github.com/VikramxD/Daifuku", note: "serving text-to-video models in production" },
+  { name: "VEnhancer-ComfyUI-Wrapper", href: "https://github.com/VikramxD/VEnhancer-ComfyUI-Wrapper", note: "video super-resolution inside comfyui" },
+  { name: "pixelupbench", href: "https://github.com/VikramxD/pixelupbench", note: "benchmarking ai upscalers for video" },
+  { name: "The-Transformer-Paper", href: "https://github.com/VikramxD/The-Transformer-Paper", note: "the original transformer, from scratch in pytorch" },
+];
+---
+<Base title="about" description={`about ${SITE.author}: ml engineer working on diffusion, video, and agents.`}>
+  <h1>about</h1>
+  <p>i'm vikram, an ml engineer in bangalore. i'm a founding engineer at <a href="https://dreamflux.ai">dreamflux</a>, working on ai characters with layered memory and multi-agent environments where they can actually do things.</p>
+  <p>before that i was at playjump building serverless diffusion and video pipelines, and spent time at <a href="https://lossfunk.com/">lossfunk</a> on video super-resolution and agents. most of my work sits where research meets production: getting a model from a paper to something fast enough to serve.</p>
+  <p>i started this site because i understand things better once i've written them down. expect half-finished derivations, notes on papers, and the occasional post-mortem.</p>
+
+  <h2>things i've built</h2>
+  <ul class="built">
+    {built.map((b) => (
+      <li><a href={b.href}>{b.name}</a> <span class="muted">— {b.note}</span></li>
+    ))}
+  </ul>
+
+  <h2>say hi</h2>
+  <p>dms are open on <a href="https://x.com/V_J_S_1">x</a>, and everything else is on <a href="https://github.com/VikramxD">github</a>. always happy to talk about diffusion, inference, or agents that remember.</p>
+</Base>

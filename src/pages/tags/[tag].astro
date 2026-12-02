@@ -10,7 +10,8 @@ export async function getStaticPaths() {
 }
 const { tag } = Astro.params;
 ---
-<Base title={`#${tag}`}>
+<Base title={`#${tag}`} description={`posts tagged ${tag}.`}>
   <h1>#{tag}</h1>
+  <p class="tagline">{Astro.props.posts.length} {Astro.props.posts.length === 1 ? "post" : "posts"} · <a href="/tags/">all tags</a></p>
   <PostList posts={Astro.props.posts} />
 </Base>

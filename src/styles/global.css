@@ -144,3 +144,19 @@ sup a { text-decoration: none; color: var(--accent); padding: 0 0.1em; }
 /* archive by year */
 .year { font-size: 0.8rem; color: var(--muted); margin: 2.5rem 0 0.5rem; font-weight: 400; }
 .year:first-of-type { margin-top: 1rem; }
+
+/* github contribution graph */
+.contrib { margin: 0 0 2rem; }
+.contrib a { display: block; overflow-x: auto; text-decoration: none; }
+.contrib svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.contrib rect { fill: var(--accent); transition: fill-opacity 0.15s; }
+.contrib rect.empty { fill: var(--faint); }
+.contrib rect:hover { stroke: var(--fg); stroke-width: 1; }
+.contrib figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; font: 0.75rem var(--font-meta); color: var(--muted); }
+.contrib .scale { display: inline-flex; align-items: center; gap: 3px; }
+.contrib .scale i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--accent); }
+.contrib .scale i.empty { background: var(--faint); }
+
+ul.built { list-style: none; padding: 0; }
+ul.built li { padding: 0.3rem 0; }
+ul.built .muted { font-family: var(--font-body); font-size: 0.9em; }

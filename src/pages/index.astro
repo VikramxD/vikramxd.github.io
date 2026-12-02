@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import PostList from "../components/PostList.astro";
+import Contributions from "../components/Contributions.astro";
 import { SITE } from "../site";
 import { getPosts } from "../lib";
 const posts = (await getPosts()).slice(0, 8);
@@ -10,12 +11,13 @@ const posts = (await getPosts()).slice(0, 8);
     <h1 class="hello">hi, i'm {SITE.author}</h1>
     <p class="tagline">{SITE.tagline}</p>
   </section>
-  <p>{SITE.description} mostly ml, math, and whatever rabbit hole i fell into this week.</p>
+  <Contributions user={SITE.github} />
+  <p>{SITE.intro}</p>
   <details>
-    <summary>what i'm into right now</summary>
+    <summary>what i'm working on right now</summary>
     <ul>{SITE.now.map((n) => <li>{n}</li>)}</ul>
   </details>
   <h2>recent</h2>
-  <PostList posts={posts} />
-  <p><a href="/learnings" class="more">all learnings →</a></p>
+  {posts.length ? <PostList posts={posts} /> : <p class="muted">nothing here yet. first post is in the oven.</p>}
+  <p><a href="/learnings/" class="more">all learnings →</a> &nbsp; <a href="/about/" class="more">more about me →</a></p>
 </Base>

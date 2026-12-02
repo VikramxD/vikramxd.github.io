@@ -1,0 +1,56 @@
+---
+// GitHub contribution graph, fetched at build time and drawn in the site's accent.
+// It refreshes whenever the site rebuilds. If GitHub can't be reached, it renders nothing.
+interface Props { user: string }
+const { user } = Astro.props;
+
+type Day = { date: string; level: number; count: number; week: number; weekday: number };
+let days: Day[] = [];
+
+try {
+  const res = await fetch(`https://github.com/users/${user}/contributions`);
+  if (!res.ok) throw new Error(String(res.status));
+  const html = await res.text();
+
+  const counts = new Map<string, number>();
+  for (const [, id, text] of html.matchAll(/<tool-tip[^>]*for="([^"]+)"[^>]*>([^<]*)<\/tool-tip>/g)) {
+    counts.set(id, text.startsWith("No") ? 0 : parseInt(text, 10) || 0);
+  }
+  for (const [td] of html.matchAll(/<td[^>]*data-date="[^"]+"[^>]*>/g)) {
+    const attr = (name: string) => td.match(new RegExp(`${name}="([^"]+)"`))?.[1] ?? "";
+    const id = attr("id");
+    const [, weekday, week] = id.match(/-(\d+)-(\d+)$/) ?? [];
+    days.push({ date: attr("data-date"), level: Number(attr("data-level")), count: counts.get(id) ?? 0, week: +week, weekday: +weekday });
+  }
+} catch (e) {
+  console.warn(`[contributions] skipped: ${e}`);
+  days = [];
+}
+
+const total = days.reduce((n, d) => n + d.count, 0);
+const weeks = days.length ? Math.max(...days.map((d) => d.week)) + 1 : 0;
+const cell = 10, gap = 3, step = cell + gap;
+const opacity = [0, 0.3, 0.55, 0.8, 1];
+const fmt = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).toLowerCase();
+---
+{days.length > 0 && (
+  <figure class="contrib">
+    <a href={`https://github.com/${user}`} aria-label={`${total} github contributions in the last year`}>
+      <svg viewBox={`0 0 ${weeks * step - gap} ${7 * step - gap}`} role="img" aria-hidden="true">
+        {days.map((d) => (
+          <rect
+            x={d.week * step} y={d.weekday * step} width={cell} height={cell} rx="2"
+            class={d.level === 0 ? "empty" : undefined}
+            fill-opacity={d.level === 0 ? undefined : opacity[d.level]}
+          >
+            <title>{d.count === 0 ? "no" : d.count} contribution{d.count === 1 ? "" : "s"} on {fmt(d.date)}</title>
+          </rect>
+        ))}
+      </svg>
+    </a>
+    <figcaption>
+      <span>{total.toLocaleString("en-US")} contributions in the last year</span>
+      <span class="scale" aria-hidden="true">less {opacity.map((o, i) => <i class={i === 0 ? "empty" : undefined} style={i ? `opacity:${o}` : undefined}></i>)} more</span>
+    </figcaption>
+  </figure>
+)}

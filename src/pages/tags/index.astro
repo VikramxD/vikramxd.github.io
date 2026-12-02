@@ -5,9 +5,10 @@ const counts = new Map<string, number>();
 for (const p of await getPosts()) for (const t of p.data.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
 const tags = [...counts].sort((a, b) => a[0].localeCompare(b[0]));
 ---
-<Base title="tags">
+<Base title="tags" description="posts grouped by topic.">
   <h1>tags</h1>
+  <p class="tagline">same posts, grouped by topic.</p>
   <ul class="posts">
-    {tags.map(([t, n]) => <li><a href={`/tags/${t}/`}>#{t}</a> <span class="muted">{n}</span></li>)}
+    {tags.map(([t, n]) => <li><a href={`/tags/${t}/`}>#{t}</a><span class="leader" aria-hidden="true"></span><span class="muted">{n} {n === 1 ? "post" : "posts"}</span></li>)}
   </ul>
 </Base>

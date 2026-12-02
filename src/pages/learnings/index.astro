@@ -9,8 +9,9 @@ for (const p of await getPosts()) {
   byYear.set(y, [...(byYear.get(y) ?? []), p]);
 }
 ---
-<Base title="learnings">
+<Base title="learnings" description="every post, newest first: derivations, paper notes, and production lessons.">
   <h1>learnings</h1>
+  <p class="tagline">derivations, paper notes, and production lessons. newest first.</p>
   {[...byYear].map(([year, posts]) => (
     <>
       <h2 class="year">{year}</h2>
