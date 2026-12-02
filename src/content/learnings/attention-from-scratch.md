@@ -33,3 +33,7 @@ def attention(q, k, v):
 ```
 
 > takeaway: scaling is about keeping softmax in its useful range, not about the math being wrong without it.
+
+the $\sqrt{d_k}$ trick goes back to the original transformer paper.[^1]
+
+[^1]: vaswani et al., "attention is all you need", 2017.

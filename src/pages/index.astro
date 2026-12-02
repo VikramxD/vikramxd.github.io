@@ -3,11 +3,19 @@ import Base from "../layouts/Base.astro";
 import PostList from "../components/PostList.astro";
 import { SITE } from "../site";
 import { getPosts } from "../lib";
-const posts = (await getPosts()).slice(0, 10);
+const posts = (await getPosts()).slice(0, 8);
 ---
 <Base>
-  <p>hi, i'm {SITE.author}. {SITE.description}</p>
+  <section class="intro">
+    <h1 class="hello">hi, i'm {SITE.author}</h1>
+    <p class="tagline">{SITE.tagline}</p>
+  </section>
+  <p>{SITE.description} mostly ml, math, and whatever rabbit hole i fell into this week.</p>
+  <details>
+    <summary>what i'm into right now</summary>
+    <ul>{SITE.now.map((n) => <li>{n}</li>)}</ul>
+  </details>
   <h2>recent</h2>
   <PostList posts={posts} />
-  <p><a href="/learnings">all learnings →</a></p>
+  <p><a href="/learnings" class="more">all learnings →</a></p>
 </Base>

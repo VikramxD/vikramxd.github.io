@@ -1,10 +1,20 @@
 ---
 import Base from "../../layouts/Base.astro";
 import PostList from "../../components/PostList.astro";
-import { getPosts } from "../../lib";
-const posts = await getPosts();
+import { getPosts, type Post } from "../../lib";
+
+const byYear = new Map<number, Post[]>();
+for (const p of await getPosts()) {
+  const y = p.data.date.getUTCFullYear();
+  byYear.set(y, [...(byYear.get(y) ?? []), p]);
+}
 ---
 <Base title="learnings">
   <h1>learnings</h1>
-  <PostList posts={posts} />
+  {[...byYear].map(([year, posts]) => (
+    <>
+      <h2 class="year">{year}</h2>
+      <PostList posts={posts} />
+    </>
+  ))}
 </Base>

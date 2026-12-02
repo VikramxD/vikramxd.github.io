@@ -6,9 +6,9 @@ interface Props { posts: CollectionEntry<"learnings">[] }
 <ul class="posts">
   {Astro.props.posts.map((p) => (
     <li>
+      <a href={`/learnings/${p.id}/`}>{p.data.title}{p.data.draft && <span class="muted"> (draft)</span>}</a>
+      <span class="leader" aria-hidden="true"></span>
       <time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time>
-      <a href={`/learnings/${p.id}/`}>{p.data.title}</a>
-      {p.data.draft && <span class="muted"> (draft)</span>}
     </li>
   ))}
 </ul>

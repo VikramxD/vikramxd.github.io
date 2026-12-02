@@ -2,9 +2,11 @@
 import "katex/dist/katex.min.css";
 import "../styles/global.css";
 import { SITE } from "../site";
+import Mark from "../components/Mark.astro";
 
 interface Props { title?: string; description?: string }
 const { title, description = SITE.description } = Astro.props;
+const section = Astro.url.pathname.split("/").filter(Boolean)[0];
 const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 ---
 <!doctype html>
@@ -12,11 +14,16 @@ const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f5f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131211" media="(prefers-color-scheme: dark)" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <script is:inline>
@@ -26,16 +33,17 @@ const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
   </head>
   <body>
     <header>
-      <a href="/" class="brand">{SITE.title}</a>
+      <span class="crumbs"><a href="/" class="brand"><Mark />{SITE.title}</a>{section && <span class="sep">/</span>}{section && <a href={`/${section}/`}>{section}</a>}</span>
       <nav>
-        <a href="/learnings">learnings</a>
-        <a href="/tags">tags</a>
-        <button id="theme" aria-label="toggle theme">◐</button>
+        <a href="/learnings/" aria-current={section === "learnings" ? "page" : undefined}>learnings</a>
+        <a href="/tags/" aria-current={section === "tags" ? "page" : undefined}>tags</a>
+        <button id="theme" aria-label="toggle dark mode" title="toggle dark mode">◐</button>
       </nav>
     </header>
     <main><slot /></main>
     <footer>
-      {SITE.links.map((l) => <a href={l.href}>{l.label}</a>)}
+      <span class="build"><Mark /> {SITE.title} v{SITE.version}</span>
+      <span class="links">{SITE.links.map((l) => <a href={l.href}>{l.label}</a>)}</span>
     </footer>
     <script is:inline>
       document.getElementById("theme").addEventListener("click", () => {

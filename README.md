@@ -12,7 +12,8 @@ npm run dev                                        # http://localhost:4321, draf
 Set `draft: false` (or delete the line) to publish. Math: `$inline$` and `$$display$$`.
 Use `.mdx` when you want to import components into a post.
 
-Edit `src/site.ts` (name, links) and `site` in `astro.config.mjs` (your domain).
+Edit `src/site.ts` (name, tagline, "now" list, links) and `site` in `astro.config.mjs` (your domain).
+The single accent color is `--accent` at the top of `src/styles/global.css` (light and dark values).
 
 ## Deploy (Cloudflare Pages, free)
 

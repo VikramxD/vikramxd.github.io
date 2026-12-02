@@ -1,13 +1,17 @@
 ---
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import { getPosts, fmtDate } from "../../lib";
+import { getPosts, fmtDate, readingTime } from "../../lib";
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+  // posts are newest-first, so "newer" is the previous index
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
 }
-const { post } = Astro.props;
+const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
 ---
 <Base title={post.data.title} description={post.data.description}>
@@ -15,8 +19,38 @@ const { Content } = await render(post);
     <h1>{post.data.title}</h1>
     <p class="meta">
       <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>
+      <span>{readingTime(post.body)}</span>
       {post.data.tags.map((t) => <a href={`/tags/${t}/`}>#{t}</a>)}
     </p>
     <Content />
   </article>
+  {(newer || older) && (
+    <nav class="pager" aria-label="more posts">
+      {older && <a class="prev" href={`/learnings/${older.id}/`}><small>← older</small><span class="pager-title">{older.data.title}</span></a>}
+      {newer && <a class="next" href={`/learnings/${newer.id}/`}><small>newer →</small><span class="pager-title">{newer.data.title}</span></a>}
+    </nav>
+  )}
+  <script>
+    // # links on headings
+    for (const h of document.querySelectorAll<HTMLElement>("article h2[id], article h3[id]")) {
+      const a = Object.assign(document.createElement("a"), { href: `#${h.id}`, className: "anchor", textContent: "#" });
+      a.setAttribute("aria-label", "link to this section");
+      h.prepend(a);
+    }
+    // copy buttons on code blocks
+    for (const pre of document.querySelectorAll("article pre")) {
+      const wrap = document.createElement("div");
+      wrap.className = "code-wrap";
+      pre.replaceWith(wrap);
+      wrap.append(pre);
+      const btn = Object.assign(document.createElement("button"), { className: "copy", textContent: "copy", type: "button" });
+      btn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(pre.textContent ?? "");
+        btn.textContent = "copied";
+        btn.dataset.done = "";
+        setTimeout(() => { btn.textContent = "copy"; delete btn.dataset.done; }, 1500);
+      });
+      wrap.append(btn);
+    }
+  </script>
 </Base>
