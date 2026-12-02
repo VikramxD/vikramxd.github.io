@@ -14,8 +14,8 @@ const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f5f2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#131211" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -33,7 +33,7 @@ const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
   </head>
   <body>
     <header>
-      <span class="crumbs"><a href="/" class="brand"><Mark />{SITE.title}</a>{section && <span class="sep">/</span>}{section && <a href={`/${section}/`}>{section}</a>}</span>
+      <a href="/" class="brand"><Mark live />{SITE.title}</a>
       <nav>
         <a href="/learnings/" aria-current={section === "learnings" ? "page" : undefined}>learnings</a>
         <a href="/tags/" aria-current={section === "tags" ? "page" : undefined}>tags</a>
@@ -43,7 +43,7 @@ const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
     </header>
     <main><slot /></main>
     <footer>
-      <span class="build"><Mark /> {SITE.title} v{SITE.version}</span>
+      <span class="build">rendered {SITE.rendered} · {SITE.location}</span>
       <span class="links">{SITE.links.map((l) => <a href={l.href}>{l.label}</a>)}</span>
     </footer>
     <script is:inline>

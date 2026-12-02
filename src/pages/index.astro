@@ -8,16 +8,13 @@ const posts = (await getPosts()).slice(0, 8);
 ---
 <Base>
   <section class="intro">
-    <h1 class="hello">hi, i'm {SITE.author}</h1>
+    <h1 class="hello">{SITE.author}</h1>
     <p class="tagline">{SITE.tagline}</p>
   </section>
-  <Contributions user={SITE.github} />
   <p>{SITE.intro}</p>
-  <details>
-    <summary>what i'm working on right now</summary>
-    <ul>{SITE.now.map((n) => <li>{n}</li>)}</ul>
-  </details>
-  <h2>recent</h2>
+  <p class="now"><span class="dot" aria-hidden="true"></span><span class="now-label">now</span> {SITE.now}</p>
+  <Contributions user={SITE.github} />
+  <h2>latest notes</h2>
   {posts.length ? <PostList posts={posts} /> : <p class="muted">nothing here yet. first post is in the oven.</p>}
-  <p><a href="/learnings/" class="more">all learnings →</a> &nbsp; <a href="/about/" class="more">more about me →</a></p>
+  <p><a href="/learnings/" class="more">all notes →</a> &nbsp; <a href="/about/" class="more">about →</a></p>
 </Base>
