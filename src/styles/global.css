@@ -201,3 +201,4 @@ section { margin-top: 3.25rem; }
 .p-name { font-weight: 500; }
 .p-stars { font-size: 0.75rem; color: var(--accent); flex: none; }
 .p-note { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+[data-theme="dark"] .mark .face { fill: #342872; }
