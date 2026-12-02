@@ -1,27 +1,96 @@
 ---
 import Base from "../layouts/Base.astro";
 import { SITE } from "../site";
+
+const work = [
+  { when: "now", role: "founding engineer", org: "dreamflux", href: "https://dreamflux.ai", note: "ai characters with layered memory, and multi-agent worlds they can act in." },
+  { when: "before", role: "ml engineer", org: "playjump", note: "serverless diffusion and video pipelines." },
+  { when: "before", role: "alum", org: "lossfunk", href: "https://lossfunk.com/", note: "video super-resolution and agents." },
+];
+
+const focus = ["diffusion", "video generation", "inference", "multi-agent systems", "memory"];
+
 const built = [
-  { name: "PicPilot", href: "https://github.com/VikramxD/PicPilot", note: "image generation and visual storytelling for brands" },
-  { name: "Daifuku", href: "https://github.com/VikramxD/Daifuku", note: "serving text-to-video models in production" },
-  { name: "VEnhancer-ComfyUI-Wrapper", href: "https://github.com/VikramxD/VEnhancer-ComfyUI-Wrapper", note: "video super-resolution inside comfyui" },
-  { name: "pixelupbench", href: "https://github.com/VikramxD/pixelupbench", note: "benchmarking ai upscalers for video" },
-  { name: "The-Transformer-Paper", href: "https://github.com/VikramxD/The-Transformer-Paper", note: "the original transformer, from scratch in pytorch" },
+  { repo: "PicPilot", note: "image generation and visual storytelling for brands" },
+  { repo: "Daifuku", note: "serving text-to-video models in production" },
+  { repo: "VEnhancer-ComfyUI-Wrapper", label: "venhancer for comfyui", note: "video super-resolution inside comfyui" },
+  { repo: "pixelupbench", note: "benchmarking ai upscalers on video" },
+  { repo: "The-Transformer-Paper", label: "the transformer, from scratch", note: "attention is all you need, in pytorch" },
+];
+
+// Star counts, fetched at build time. Missing if the GitHub API is unreachable or rate-limited.
+const stars = new Map<string, number>();
+try {
+  const res = await fetch(`https://api.github.com/users/${SITE.github}/repos?per_page=100`, {
+    headers: { Accept: "application/vnd.github+json" },
+  });
+  if (res.ok) for (const r of await res.json()) stars.set(r.name, r.stargazers_count);
+} catch {}
+
+const elsewhere = [
+  { label: "github", handle: `@${SITE.github}`, href: `https://github.com/${SITE.github}` },
+  { label: "x", handle: "@V_J_S_1", href: "https://x.com/V_J_S_1" },
+  { label: "rss", handle: "/rss.xml", href: "/rss.xml" },
 ];
 ---
 <Base title="about" description={`about ${SITE.author}: ml engineer working on diffusion, video, and agents.`}>
-  <h1>about</h1>
-  <p>i'm vikram, an ml engineer in bangalore. i'm a founding engineer at <a href="https://dreamflux.ai">dreamflux</a>, working on ai characters with layered memory and multi-agent environments where they can actually do things.</p>
-  <p>before that i was at playjump building serverless diffusion and video pipelines, and spent time at <a href="https://lossfunk.com/">lossfunk</a> on video super-resolution and agents. most of my work sits where research meets production: getting a model from a paper to something fast enough to serve.</p>
-  <p>i started this site because i understand things better once i've written them down. expect half-finished derivations, notes on papers, and the occasional post-mortem.</p>
+  <p class="eyebrow">about</p>
+  <h1 class="statement">i take models from papers to production, and write down what i learn on the way.</h1>
+  <p class="lede">
+    i'm vikram, an ml engineer in bangalore. most of my work sits where research meets serving: making diffusion and video models fast, and giving ai characters memory that lasts longer than a conversation.
+  </p>
 
-  <h2>things i've built</h2>
-  <ul class="built">
-    {built.map((b) => (
-      <li><a href={b.href}>{b.name}</a> <span class="muted">— {b.note}</span></li>
-    ))}
-  </ul>
+  <section>
+    <h2 class="eyebrow">work</h2>
+    <ol class="work">
+      {work.map((w) => (
+        <li class:list={[{ current: w.when === "now" }]}>
+          <span class="when">{w.when}</span>
+          <div>
+            <p class="role">{w.role}, {w.href ? <a href={w.href}>{w.org}</a> : w.org}</p>
+            <p class="muted-text">{w.note}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
 
-  <h2>say hi</h2>
-  <p>dms are open on <a href="https://x.com/V_J_S_1">x</a>, and everything else is on <a href="https://github.com/VikramxD">github</a>. always happy to talk about diffusion, inference, or agents that remember.</p>
+  <section>
+    <h2 class="eyebrow">focus</h2>
+    <ul class="chips">{focus.map((f) => <li>{f}</li>)}</ul>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">built</h2>
+    <ul class="projects">
+      {built.map((b) => (
+        <li>
+          <a href={`https://github.com/${SITE.github}/${b.repo}`}>
+            <span class="p-head">
+              <span class="p-name">{b.label ?? b.repo.toLowerCase()}</span>
+              {stars.get(b.repo) ? <span class="p-stars">★ {stars.get(b.repo)}</span> : null}
+            </span>
+            <span class="p-note">{b.note}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">elsewhere</h2>
+    <ul class="posts">
+      {elsewhere.map((e) => (
+        <li><span>{e.label}</span><span class="leader" aria-hidden="true"></span><a href={e.href}>{e.handle}</a></li>
+      ))}
+    </ul>
+    <p class="muted-text">dms are open. happy to talk diffusion, inference, or agents that remember.</p>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">colophon</h2>
+    <p class="muted-text">
+      set in geist mono. built with astro, math by katex, hosted on cloudflare pages. the contribution grid and star counts refresh every morning at 06:00 ist. rendered {SITE.rendered} in {SITE.location}.
+    </p>
+  </section>
 </Base>
