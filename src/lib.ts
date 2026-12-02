@@ -9,9 +9,13 @@ export async function getPosts() {
 
 export const fmtDate = (d: Date) => d.toISOString().slice(0, 10);
 
-// ~220 wpm, ignoring code blocks and math so a formula-heavy post isn't overestimated.
+// ~220 wpm, ignoring code blocks, display math, and inline html/svg, so a formula-heavy post isn't overestimated.
 export function readingTime(body = "") {
-  const prose = body.replace(/```[\s\S]*?```/g, "").replace(/\$\$[\s\S]*?\$\$/g, "");
+  const prose = body
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/\$\$[\s\S]*?\$\$/g, "")
+    .replace(/<svg[\s\S]*?<\/svg>/g, "")
+    .replace(/<[^>]+>/g, "");
   const words = prose.split(/\s+/).filter(Boolean).length;
   return `${Math.max(1, Math.round(words / 220))} min`;
 }

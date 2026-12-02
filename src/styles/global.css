@@ -1,7 +1,9 @@
 /* Layout, components, and tokens. */
 :root {
   /* the one color. change it here. */
-  --accent: #d93036;
+  /* two colors: orange is the accent, purple the second voice. */
+  --accent: #e8590c;
+  --accent-2: #6e56cf;
   --bg: #f6f6f4; --fg: #1c1b1a; --muted: #85837f; --faint: #e2e1dd; --code-bg: #ededea;
   --font-body: "Geist Mono", ui-monospace, monospace;
   --font-head: var(--font-body);
@@ -11,7 +13,8 @@
   color-scheme: light;
 }
 [data-theme="dark"] {
-  --accent: #ff5f56;
+  --accent: #ff8a3d;
+  --accent-2: #a594f9;
   --bg: #0f0f0f; --fg: #ecebe8; --muted: #84827e; --faint: #262625; --code-bg: #181817;
   color-scheme: dark;
 }
@@ -28,7 +31,7 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+::selection { background: color-mix(in srgb, var(--accent-2) 30%, transparent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
 /* chrome */
@@ -42,14 +45,14 @@ nav { display: flex; gap: 1.25rem; align-items: center; }
 header a, footer a { text-decoration: none; color: var(--muted); }
 header a:hover, footer a:hover { color: var(--fg); }
 .brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--fg) !important; font-weight: 500; }
-.mark { color: var(--fg); flex: none; }
+.mark { color: var(--accent-2); flex: none; }
 .mark .rec { fill: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   .mark.live .rec { animation: rec 2.4s ease-in-out infinite; }
   @keyframes rec { 50% { opacity: 0.25; } }
 }
 nav a[aria-current="page"] { color: var(--fg); }
-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--accent-2); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 footer .links { display: flex; gap: 1.25rem; }
 button#theme { background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; padding: 0; }
 button#theme:hover { color: var(--fg); }
@@ -64,7 +67,7 @@ h3 { font-size: 1rem; margin: 2.25rem 0 0.5rem; }
 p, ul, ol { margin: 0 0 1.25rem; }
 strong { font-weight: 600; }
 hr { border: 0; border-top: 1px solid var(--faint); margin: 3rem 0; }
-blockquote { margin: 1.75rem 0; padding-left: 1.25rem; border-left: 2px solid var(--accent); color: var(--muted); }
+blockquote { margin: 1.75rem 0; padding-left: 1.25rem; border-left: 2px solid var(--accent-2); color: var(--muted); }
 img { max-width: 100%; height: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 0.9em; }
 th, td { border-bottom: 1px solid var(--faint); padding: 0.45rem 0.5rem; text-align: left; }
@@ -109,7 +112,7 @@ pre { background: var(--code-bg) !important; padding: 1rem 1.15rem; border-radiu
 
 /* heading anchors */
 article :is(h2, h3) { position: relative; scroll-margin-top: 1.5rem; }
-.anchor { position: absolute; left: -1.25em; padding-right: 0.4em; color: var(--accent); text-decoration: none; opacity: 0; transition: opacity 0.15s; }
+.anchor { position: absolute; left: -1.25em; padding-right: 0.4em; color: var(--accent-2); text-decoration: none; opacity: 0; transition: opacity 0.15s; }
 article :is(h2, h3):hover .anchor, .anchor:focus-visible { opacity: 1; }
 
 /* code copy */
@@ -125,7 +128,7 @@ article :is(h2, h3):hover .anchor, .anchor:focus-visible { opacity: 1; }
 @media (hover: none) { .copy { opacity: 1; } }
 
 /* footnotes */
-sup a { text-decoration: none; color: var(--accent); padding: 0 0.1em; }
+sup a { text-decoration: none; color: var(--accent-2); padding: 0 0.1em; }
 .footnotes { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--faint); font-size: 0.85em; color: var(--muted); }
 .footnotes h2 { font-size: 0.85rem; margin-top: 0; }
 
@@ -153,16 +156,25 @@ ul.built .muted { font-family: var(--font-body); font-size: 0.9em; }
   .now .dot { animation: rec 2.4s ease-in-out infinite; }
 }
 
-/* github timeline */
-.timeline { margin: 0 0 1rem; }
-.timeline a { display: block; text-decoration: none; }
-.timeline svg { display: block; width: 100%; height: auto; overflow: visible; }
-.timeline .track { stroke: var(--faint); stroke-width: 1; }
-.timeline .bar { fill: var(--fg); opacity: 0.85; transition: fill 0.12s; }
-.timeline .bar.zero { opacity: 0.25; }
-.timeline .bar:hover { fill: var(--accent); opacity: 1; }
-.timeline text { font: 9px var(--font-meta); fill: var(--muted); }
-.timeline .playhead line { stroke: var(--accent); stroke-width: 1.5; }
-.timeline .playhead path { fill: var(--accent); }
-.timeline figcaption { display: flex; justify-content: space-between; margin-top: 0.4rem; font: 0.75rem var(--font-meta); color: var(--muted); }
-.timeline a:hover + figcaption, .timeline:hover figcaption span:last-child { color: var(--fg); }
+/* github contribution graph: purple (quiet) to orange (busy) */
+.contrib { margin: 0 0 2.5rem; }
+.contrib a { display: block; overflow-x: auto; text-decoration: none; }
+.contrib svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.contrib .l0 { fill: var(--faint); background: var(--faint); }
+.contrib .l1 { fill: color-mix(in srgb, var(--accent-2) 45%, var(--faint)); background: color-mix(in srgb, var(--accent-2) 45%, var(--faint)); }
+.contrib .l2 { fill: var(--accent-2); background: var(--accent-2); }
+.contrib .l3 { fill: color-mix(in srgb, var(--accent-2), var(--accent)); background: color-mix(in srgb, var(--accent-2), var(--accent)); }
+.contrib .l4 { fill: var(--accent); background: var(--accent); }
+.contrib rect:hover { stroke: var(--fg); stroke-width: 1; }
+.contrib figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; font: 0.75rem var(--font-meta); color: var(--muted); }
+.contrib .scale { display: inline-flex; align-items: center; gap: 3px; }
+.contrib .scale i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }
+
+/* figures */
+figure { margin: 2rem 0; }
+figcaption { font: 0.78rem var(--font-meta); color: var(--muted); margin-top: 0.6rem; }
+.fig-forward { display: block; width: 100%; height: auto; }
+.fig-forward .frame { fill: var(--code-bg); }
+.fig-forward .pts circle { fill: var(--accent-2); }
+.fig-forward text { font: 10px var(--font-meta); fill: var(--muted); }
+article table { margin: 1.5rem 0; }
