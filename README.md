@@ -12,24 +12,15 @@ npm run dev                                        # http://localhost:4321, draf
 Set `draft: false` (or delete the line) to publish. Math: `$inline$` and `$$display$$`.
 Use `.mdx` when you want to import components into a post.
 
-Site-wide copy (intro, tagline, "now" list, links) is in `src/site.ts`; the about page is `src/pages/about.astro`. Set and `site` in `astro.config.mjs` (your domain).
-The accent (record red) is `--accent` at the top of `src/styles/global.css`; the logo is `src/components/Mark.astro`.
+Site-wide copy (intro, tagline, "now" list, links) is in `src/site.ts`; the about page is `src/pages/about.astro`. `site` in `astro.config.mjs` is the public URL.
+The accent (neon green, with purple as the second color) is `--accent` at the top of `src/styles/global.css`; the logo is `src/components/Mark.astro`.
 
-## Deploy (Cloudflare Pages, free)
+## Deploy (GitHub Pages)
 
-1. Push this folder to a GitHub repo.
-2. Cloudflare dashboard → Workers & Pages → Create → Pages → connect the repo.
-3. Build command `npm run build`, output directory `dist`.
-4. Add your custom domain under the project's Custom domains tab.
+The site lives at https://vikramxd.github.io. `.github/workflows/deploy.yml` builds and publishes it:
 
-Each push to `main` redeploys. Netlify, Vercel and GitHub Pages work the same way (build `npm run build`, publish `dist`).
+- on every push to `main`,
+- every day at 06:00 IST, so the contribution grid and star counts stay fresh,
+- by hand from the Actions tab ("deploy" → Run workflow).
 
-## Daily rebuild
-
-The home page timeline shows your GitHub activity, fetched when the site builds.
-`.github/workflows/daily-rebuild.yml` triggers a rebuild every day at 06:00 IST:
-
-1. Cloudflare Pages → project → Settings → Builds → Deploy hooks → add one.
-2. GitHub repo → Settings → Secrets and variables → Actions → new secret `CF_DEPLOY_HOOK` with that URL.
-
-Run it by hand from the repo's Actions tab ("daily rebuild" → Run workflow).
+Pages must be set to "GitHub Actions" under the repo's Settings → Pages.

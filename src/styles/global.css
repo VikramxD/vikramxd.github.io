@@ -84,7 +84,8 @@ th, td { border-bottom: 1px solid var(--faint); padding: 0.45rem 0.5rem; text-al
 
 /* home */
 .intro { margin-bottom: 2rem; }
-.hello { font-size: 1.9rem; margin: 0; letter-spacing: -0.03em; font-weight: 600; }
+.hello { font-size: 1.45rem; line-height: 1.4; margin: 0; letter-spacing: -0.02em; font-weight: 500; text-wrap: balance; }
+.hello a { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
 .tagline { color: var(--muted); margin: 0.25rem 0 0; }
 .tagline a { color: var(--fg); }
 .lead { margin: 0; }

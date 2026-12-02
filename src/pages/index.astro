@@ -8,8 +8,7 @@ const posts = (await getPosts()).slice(0, 8);
 ---
 <Base>
   <section class="intro">
-    <h1 class="hello">{SITE.author}</h1>
-    <p class="tagline" set:html={SITE.tagline} />
+    <h1 class="hello" set:html={SITE.tagline} />
   </section>
   <p class="lead">{SITE.intro}</p>
   <p class="now"><span class="dot" aria-hidden="true"></span><span class="now-label">now</span> {SITE.now}</p>

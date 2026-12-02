@@ -4,9 +4,8 @@ import sitemap from "@astrojs/sitemap";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 
-// Change this to your domain before deploying.
 export default defineConfig({
-  site: "https://example.com",
+  site: "https://vikramxd.github.io",
   integrations: [mdx(), sitemap()],
   markdown: {
     remarkPlugins: [remarkMath],
