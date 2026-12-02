@@ -3,6 +3,7 @@ import "katex/dist/katex.min.css";
 import "../styles/global.css";
 import { SITE } from "../site";
 import Mark from "../components/Mark.astro";
+import Icon from "../components/Icon.astro";
 
 interface Props { title?: string; description?: string }
 const { title, description = SITE.description } = Astro.props;
@@ -35,16 +36,16 @@ const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
     <header>
       <a href="/" class="brand"><Mark />{SITE.title}</a>
       <nav>
-        <a href="/learnings/" aria-current={section === "learnings" ? "page" : undefined}>learnings</a>
-        <a href="/tags/" aria-current={section === "tags" ? "page" : undefined}>tags</a>
-        <a href="/about/" aria-current={section === "about" ? "page" : undefined}>about</a>
-        <button id="theme" aria-label="toggle dark mode" title="toggle dark mode">◐</button>
+        {(["learnings", "tags", "about"] as const).map((n) => (
+          <a href={`/${n}/`} class="icon-link" aria-label={n} title={n} aria-current={section === n ? "page" : undefined}><Icon name={n} /></a>
+        ))}
+        <button id="theme" class="icon-link" aria-label="toggle dark mode" title="toggle dark mode"><Icon name="theme" /></button>
       </nav>
     </header>
     <main><slot /></main>
     <footer>
       <span class="build">rendered {SITE.rendered} · {SITE.location}</span>
-      <span class="links">{SITE.links.map((l) => <a href={l.href}>{l.label}</a>)}</span>
+      <span class="links">{SITE.links.map((l) => <a href={l.href} class="icon-link" aria-label={l.label} title={l.label}><Icon name={l.label} size={16} /></a>)}</span>
     </footer>
     <script is:inline>
       document.getElementById("theme").addEventListener("click", () => {

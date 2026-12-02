@@ -42,7 +42,7 @@ header, footer {
 }
 header { margin-bottom: 4.5rem; }
 footer { margin-top: 5rem; color: var(--muted); flex-wrap: wrap; }
-nav { display: flex; gap: 1.25rem; align-items: center; }
+nav { display: flex; gap: 0.5rem; align-items: center; margin-right: -6px; }
 header a, footer a { text-decoration: none; color: var(--muted); }
 header a:hover, footer a:hover { color: var(--fg); }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--fg) !important; font-weight: 500; }
@@ -56,10 +56,13 @@ header a:hover, footer a:hover { color: var(--fg); }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes rec { 50% { opacity: 0.25; } }
 }
-nav a[aria-current="page"] { color: var(--fg); }
-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--accent-2); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-footer .links { display: flex; gap: 1.25rem; }
-button#theme { background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; padding: 0; }
+.icon-link { position: relative; display: inline-flex; padding: 6px; color: var(--muted); text-decoration: none; border-radius: 6px; }
+.icon-link:hover { color: var(--fg); }
+.icon { display: block; }
+nav a[aria-current="page"] { color: var(--accent); }
+nav a[aria-current="page"]::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
+footer .links { display: flex; gap: 0.5rem; margin-right: -6px; }
+button#theme { background: none; border: 0; font: inherit; cursor: pointer; }
 button#theme:hover { color: var(--fg); }
 
 /* type */
@@ -218,8 +221,8 @@ section { margin-top: 3.25rem; }
   html { scroll-behavior: smooth; }
 
   /* press feedback */
-  button#theme, .copy, .projects a { transition-property: transform, opacity, border-color, background-color, color; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
-  button#theme:active, .copy:active { transform: scale(0.94); }
+  .icon-link, .copy, .projects a { transition-property: transform, opacity, border-color, background-color, color; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
+  .icon-link:active, .copy:active { transform: scale(0.94); }
   .projects a:active { transform: scale(0.98); }
 
   /* theme toggle: crossfade the whole page instead of a hard swap */
