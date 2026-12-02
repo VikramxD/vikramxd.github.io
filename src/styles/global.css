@@ -46,8 +46,6 @@ header a, footer a { text-decoration: none; color: var(--muted); }
 header a:hover, footer a:hover { color: var(--fg); }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--fg) !important; font-weight: 500; }
 .mark { flex: none; display: block; }
-.mark .body { fill: var(--accent-2); }
-.mark .inner { fill: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes rec { 50% { opacity: 0.25; } }
 }
