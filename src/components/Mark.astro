@@ -1,10 +1,10 @@
 ---
-// Logo: a viewfinder badge. Drawn on a 22px grid with whole-pixel strokes so it stays sharp at 22px.
-interface Props { size?: number; live?: boolean }
-const { size = 22, live = false } = Astro.props;
+// Logo: "Logo Design" by ICONGALAXY from the Noun Project (credited on /about), recolored.
+// Purple body, orange inner piece. Construction guides from the original are dropped; they vanish at icon sizes.
+interface Props { size?: number }
+const { size = 22 } = Astro.props;
 ---
-<svg class:list={["mark", { live }]} viewBox="0 0 22 22" width={size} height={size} aria-hidden="true">
-  <rect class="badge" width="22" height="22" rx="6" />
-  <path class="corners" d="M6 10V6h4M12 6h4v4M16 12v4h-4M10 16H6v-4" fill="none" stroke-width="2" />
-  <circle class="rec" cx="11" cy="11" r="2.5" />
+<svg class="mark" viewBox="49.2 48 110.3 110.3" width={size} height={size} aria-hidden="true">
+  <path class="body" fill-rule="evenodd" d="M57.2086182,101.5031128h8.0176392c-1.7689209,4.6325684-2.7810669,9.6361694-2.7810669,14.8829956 c0,23.0996094,18.7926636,41.8939209,41.8922729,41.8939209s41.8939209-18.7943115,41.8939209-41.8939209 c0-5.2468262-1.0117798-10.2504272-2.7810669-14.8829956h8.0172119V48.0346069H57.2086182V101.5031128z M104.3374634,77.8011475 c21.2763672,0,38.5865479,17.3085938,38.5865479,38.5849609c0,5.4900513-1.1703491,10.7059937-3.2461548,15.4384766 c-6.7868042-12.6325684-20.1184692-21.2263184-35.4637451-21.2263184c-15.2485352,0-28.5025024,8.489563-35.3288574,20.9921875 c-2.0099487-4.6693115-3.1327515-9.8065186-3.1327515-15.2043457 C65.7525024,95.1097412,83.0610962,77.8011475,104.3374634,77.8011475z" />
+  <path class="inner" d="M104.3374634,77.8011475 c21.2763672,0,38.5865479,17.3085938,38.5865479,38.5849609c0,5.4900513-1.1703491,10.7059937-3.2461548,15.4384766 c-6.7868042-12.6325684-20.1184692-21.2263184-35.4637451-21.2263184c-15.2485352,0-28.5025024,8.489563-35.3288574,20.9921875 c-2.0099487-4.6693115-3.1327515-9.8065186-3.1327515-15.2043457 C65.7525024,95.1097412,83.0610962,77.8011475,104.3374634,77.8011475z" />
 </svg>

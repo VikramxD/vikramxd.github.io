@@ -46,11 +46,9 @@ header a, footer a { text-decoration: none; color: var(--muted); }
 header a:hover, footer a:hover { color: var(--fg); }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--fg) !important; font-weight: 500; }
 .mark { flex: none; display: block; }
-.mark .badge { fill: #6e56cf; }
-.mark .corners { stroke: #fff; }
-.mark .rec { fill: #ff8a3d; }
+.mark .body { fill: var(--accent-2); }
+.mark .inner { fill: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
-  .mark.live .rec { animation: rec 2.4s ease-in-out infinite; }
   @keyframes rec { 50% { opacity: 0.25; } }
 }
 nav a[aria-current="page"] { color: var(--fg); }
