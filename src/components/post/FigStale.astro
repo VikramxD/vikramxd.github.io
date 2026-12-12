@@ -5,7 +5,7 @@ const id = "fig-stale";
 ---
 <Sketch n={4} id={id} title="reading an old map of the graph"
   desc="The worker holds a map of the graph at revision 0, with nodes 10 and 11, while the real graph at revision 1 has gained node 53."
-  caption="the agent's map is revision 0. the graph moved to revision 1 when node 53 arrived. the old answer, no node 53, sent the agent the wrong way.">
+  caption="the agent is holding a copy from revision 0. the real graph moved to revision 1 when the upscaler, node 53, was added. "no node 53" is true of the copy and false of the graph.">
   <g filter={`url(#${id}-wobble)`}>
     <path class="ln fillw" d="M96 238 L292 226 L300 358 L104 370 Z" />
     <rect class="ln fillw" x="132" y="282" width="52" height="34" rx="4" />
