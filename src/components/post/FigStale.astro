@@ -3,7 +3,7 @@ import Sketch from "./Sketch.astro";
 import X from "./Xiaohei.astro";
 const id = "fig-stale";
 ---
-<Sketch n={4} id={id} title="reading an old map of the graph"
+<Sketch n={9} id={id} title="reading an old map of the graph"
   desc="The worker holds a map of the graph at revision 0, with nodes 10 and 11, while the real graph at revision 1 has gained node 53."
   caption="the agent is holding a copy from revision 0. the real graph moved to revision 1 when the upscaler, node 53, was added. "no node 53" is true of the copy and false of the graph.">
   <g filter={`url(#${id}-wobble)`}>

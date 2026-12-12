@@ -1,7 +1,7 @@
 ---
 title: "building an autonomous comfyui engineer"
 date: 2026-12-12
-description: "part 0 of a series on nodeship, an engineer for comfyui that other agents call. the problem, what the research has covered so far, and the gap nodeship is built for."
+description: "part 0 of a series on nodeship, an engineer for comfyui that other agents call. the problem, what the research has covered, how nodeship is put together and why, and three bugs that tested it."
 tags: [nodeship, comfyui, agents]
 ---
 
@@ -12,6 +12,10 @@ import StageClear from "../../components/post/StageClear.astro";
 import FigSlot from "../../components/post/FigSlot.astro";
 import FigRefusal from "../../components/post/FigRefusal.astro";
 import FigNotice from "../../components/post/FigNotice.astro";
+import FigArch from "../../components/post/FigArch.astro";
+import FigStale from "../../components/post/FigStale.astro";
+import FigResident from "../../components/post/FigResident.astro";
+import FigTwice from "../../components/post/FigTwice.astro";
 import Img from "../../components/post/Img.astro";
 import PixelHero from "../../components/post/PixelHero.astro";
 import figComfyBench from "./img/nodeship-0/comfybench.png";
@@ -33,9 +37,10 @@ import figComfyClaw from "./img/nodeship-0/comfyclaw.png";
 2. [what comfyui is](#what-comfyui-is)
 3. [one small request, start to finish](#one-small-request-start-to-finish)
 4. [what the papers have tried](#what-the-papers-have-tried)
-5. [the bet: refusals and facts](#the-bet-refusals-and-facts)
-6. [limitations](#limitations)
-7. [what comes next](#what-comes-next)
+5. [how nodeship is put together](#how-nodeship-is-put-together)
+6. [three bugs that tested it](#three-bugs-that-tested-it)
+7. [limitations](#limitations)
+8. [what comes next](#what-comes-next)
 
 </details>
 
@@ -45,7 +50,7 @@ for most of the last year and a half i've been building generative media pipelin
 
 in january i wrote a small script so an agent could queue a workflow and read its logs back. i called it `we_vibin.py`, which tells you how seriously i was taking it. within a month it had an mcp server, so any agent could call it as a tool, and a real name, nodeship.
 
-it kept growing for one reason. every time an agent did something real with it, the agent broke something in a way a person never would, and then told me, with complete confidence, that everything had worked. this post is about why that happens, and what the research has and hasn't covered. the rest of the series is about what i've built so it doesn't.
+it kept growing for one reason. every time an agent did something real with it, the agent broke something in a way a person never would, and then told me, with complete confidence, that everything had worked. this post is about why that happens, what the research has and hasn't covered, and how nodeship is built to handle it. the rest of the series takes each piece apart properly.
 
 ## <Icon name="graph" />what comfyui is
 
@@ -127,13 +132,23 @@ read in order, the arc is clear. the field learned to pick workflows, then to wr
 
 what none of them measure is the life of a workflow after that, which is where my agents kept breaking things. none of them edit a workflow someone already has and check that it still does what it did. none of them keep a record of a run, its inputs, its outputs, what it cost, that a retry or tomorrow's run can be checked against. none of them deal with two editors at once, or a job sent twice. and every one of them assumes you can install any custom node from the internet and run it, which, given that infostealer, is the assumption i trust least. that's the gap nodeship is built for.
 
-## <Icon name="plug" />the bet: refusals and facts
+## <Icon name="plug" />how nodeship is put together
 
-the idea nodeship is built on is simple to say. it never tells an agent anything that code didn't check, and when it says no, it says exactly why and what would have worked instead.
+before the bugs make any sense, you need the shape of the thing, so here it is from end to end.
 
-that starts with how edits happen. the agent never touches the workflow json. it sends small commands, which nodeship calls ops, like set this value, add this node, connect this output to that input, or remove that node, and the ops name inputs and outputs by what they are rather than by their position, so the `["4", 1]` mistake can't even be written down. every workflow also carries a revision number, which starts at 0 and goes up by one each time a batch of ops lands. the agent says which revision it read, and nodeship applies the whole batch only if that's still the current revision and every op in it is valid. if anything is wrong it applies nothing, so a workflow is never left half edited.
+nodeship has two sides. on one side, workflows get changed: an agent or a person edits a workflow through the edit model, tests it, and when a person is happy with it, promotes it into a library as a package. on the other side, agents call those packages: each promoted package shows up as its own mcp tool with typed inputs, an agent calls it, and nodeship runs it on a gpu and hands back the files along with a record of what happened. the second side is the one most agents will ever touch, and the first side is where the expertise goes in.
 
-when an op is wrong, the agent gets a refusal it can do something with. take a workflow where node 17 produces a finished image and node 10 is the sampler. the sampler's `latent_image` input wants a latent, the compressed form the model works in before decoding, not a finished image. an agent tries to connect them anyway:
+follow one call through figure 7. an agent calls a package through the gateway, which is an always-on web app that speaks mcp and plain rest, checks the caller's key and quota, and gives the job an id derived from the caller's key and an idempotency key, a name the caller picks so that sending the same job twice means the same job. the gateway writes the job into postgres before anything else happens, and also onto a fast board that the gpu side can read cheaply. then it starts a runner on a gpu worker. the runner claims the job in postgres, loads the package and checks its hash, writes the inputs into the workflow, makes sure the models are on the machine, and starts comfyui. comfyui runs the workflow with a small custom node of nodeship's inside it, the observer, which measures every node as it runs. when it finishes, the runner copies the outputs out, uploads them, and settles the job in postgres with its provenance, and the agent reads the result back with `nodeship_status`.
+
+<FigArch />
+
+every box in that picture is there because of a decision, and the decisions are the interesting part, because each one answers one of the failures from that small request earlier.
+
+### edits are typed ops, never json
+
+the agent never touches workflow json. it sends small commands, which nodeship calls ops, like set this value, add this node, connect this output to that input, swap this model, and every op is checked against the list of nodes that particular comfyui install actually has, before anything changes. ops name inputs and outputs by what they are rather than by their position, so the `["4", 1]` mistake from earlier can't even be written down, and a wire is either the right type or refused on the spot instead of five changes later.
+
+when an op is wrong, the agent gets a refusal it can do something with. take a workflow where node 17 produces a finished image and node 10 is the sampler, whose `latent_image` input wants a latent, the compressed form the model works in before decoding. an agent tries to connect them anyway:
 
 ```json
 {"op": "connect",
@@ -154,9 +169,23 @@ and gets back:
 
 <FigRefusal />
 
-the part i care about is `allowed`. instead of only saying what went wrong, it tells the agent the two moves that would have been valid: feed the sampler from node 5, which makes an empty latent, or send the image to node 19, which takes images. it also quietly leaves out `11.out.LATENT`, which is the right type and looks fine, because node 10 already feeds node 11 and that wire would make a loop. the agent's next attempt is a choice between real options rather than another guess.
+the part i care about is `allowed`. instead of only saying what went wrong, it gives the agent the moves that would have worked: feed the sampler from node 5, which makes an empty latent, or send the image to node 19, which takes images. it quietly leaves out `11.out.LATENT`, which is the right type and looks fine, because node 10 already feeds node 11 and that wire would make a loop. the next attempt becomes a choice between real options rather than another guess, and that's the difference between an agent that converges and one that wanders.
 
-runs work the same way. an agent asked nodeship for a music bed with seed `9563392`, and thirty-two seconds later this came back:
+### every edit names the revision it read
+
+every workflow carries a revision number, which starts at 0 and goes up by one each time a batch of ops lands. the agent says which revision it read, and nodeship applies the whole batch, in one transaction, only if that's still the current revision and every op in it is valid. otherwise it applies nothing, so a workflow is never left half edited, and sending the same batch again returns the first result instead of applying it twice. this is what makes two editors safe: the agent that read an old copy is told so, instead of quietly overwriting someone else's work.
+
+### a person decides what agents can call
+
+a package is identified by a hash over its parts, the workflow, its models, its inputs and outputs, so the library refuses a file that's been tampered with, and moving a node around on the canvas doesn't count as a new version. promoting a package into the library is a button on an operator page, not a tool, so an agent can build and test a workflow all day but can't make its own work callable. anything that will run unattended for other agents should be something a person chose.
+
+### postgres decides, the board only remembers
+
+nodeship started with files and locks, and they broke in two ways: a file lock only works on one machine, and a shared volume keeps whichever write lands last, which quietly lost work. so every record that matters, jobs, packages, keys, cost, lives in postgres, and changes to it are conditional, like moving a job from queued to running only if it's still queued. the fast board stays, because the gpu side needs something cheap to read, but it's treated as a cache that can forget, never as the truth. that matters more than it sounds, because the gpu platform's own spawn call has no idempotency of its own, so a retry can start a second runner, and the only thing standing between that and a double charge is a claim in postgres that only one runner can win.
+
+### the run is watched from inside comfyui
+
+comfyui's `success` only means nothing threw an exception. so nodeship puts its observer inside comfyui as a custom node, where it can see every node run: how long it took, peak gpu memory, and how many bytes of model weights had to be copied onto the gpu while it ran. after the run, probes check the outputs by reading the decoded pixels and audio samples, never the workflow or the filename, so a fact can't come from what the workflow meant to make. here's a real answer, for a music bed with seed `9563392`:
 
 ```json
 "status": "succeeded",
@@ -168,7 +197,70 @@ runs work the same way. an agent asked nodeship for a music bed with seed `95633
 
 <Note>the hashes are cut short here. the real answer carries full sha-256s for the file, the workflow and every model it loaded.</Note>
 
-`succeeded` on its own would be worth as little as comfyui's `success`. what matters is everything around it: the file has a hash, the run has a time, and the workflow that made it has a hash too, so tomorrow's run of the same request can be checked against today's. beyond that, nodeship measures what code can measure, like time and memory per node, how much of the model had to be loaded onto the gpu, frame counts, durations, and whether a video keeps the same face as its source. what it never does is say whether the output is good. that judgment belongs to the agent that asked, and in the end to people.
+`succeeded` alone would be worth as little as comfyui's `success`. what matters is everything around it: the file has a hash, the run has timings, and the workflow and every model it loaded are hashed too, so tomorrow's run of the same request can be checked against today's. what nodeship never does is say whether the output is good. that judgment belongs to the agent that asked, and in the end to people. and when the observer can't measure something, it says unknown, never the comfortable answer.
+
+### comfyui runs as its own user
+
+custom nodes are other people's python, running inside comfyui. so comfyui runs as its own restricted user, uid 10001, reads its inputs from a folder it can't write to, and its outputs are only copied out if they're ordinary files that user made. the runner, which holds the secrets, isn't something comfyui can read.
+
+### why this matters
+
+go back to the small request from the start. the json that's easy to get wrong became typed ops. the checks that came too late became refusals on the spot, with the alternatives attached. the second editor became a revision number. the `success` that meant nothing became a record with timings, hashes and measurements. the retry that ran twice became a claim in postgres. and the stranger's custom node became a process that can't read anything that matters. none of these is clever on its own. what they add up to is a system where an agent can act without a person watching the canvas, because every claim nodeship makes was checked by code, and every no comes with a reason.
+
+## <Icon name="bug" />three bugs that tested it
+
+each of those decisions looked finished on paper, and then something broke it. these three bugs each looked fine from the outside, and each would have left an agent confidently wrong. each one also changed how the decision above it works.
+
+### 1. the node that wasn't there
+
+*the decision it tested: every edit names the revision it read.*
+
+every node in a workflow has an id, a number handed out as nodes are added, so a workflow that has been edited for a while has nodes like 10, 11 and 53.
+
+an agent read a workflow at revision 0, which had a sampler as node 10 and a decoder as node 11. while it was thinking, a second editor added an upscaler, a node that enlarges the image, which got id 53 and moved the workflow to revision 1. the first agent, still working from revision 0, then sent an op that mentioned node 53.
+
+nodeship checked the ops first and answered `UNKNOWN_NODE`, there's no node 53. that was true of the agent's copy and false of the real workflow, and it was about the worst thing it could have said, because the obvious next move for the agent was to add an upscaler of its own and leave the workflow with two.
+
+<FigStale />
+
+the honest answer was that the agent's copy was out of date, whatever its ops said. so nodeship now compares revisions before it looks at a single op, and a stale call is refused with `STALE_REVISION` and the current revision number, which tells the agent to read the workflow again before doing anything else. the test sends four batches from the old revision, one mentioning node 53, one with a bad value, one removing a node that doesn't exist and one that's perfectly valid, and expects all four to come back stale:
+
+```python
+assert (refused.value.code, refused.value.refusal.current_revision) == ("STALE_REVISION", 1)
+```
+
+### 2. the gpu that said resident
+
+*the decision it tested: the run is watched from inside comfyui.*
+
+a model's weights, the billions of numbers it's made of, have to sit in the gpu's own memory before the gpu can use them, and getting them there is slow, because they travel from the machine's main memory over a link called pci-e. so the first run of a workflow is slow and the next ones are fast, because the weights are already on the card. weights that are already there are called resident, and nodeship reports for every node whether its weights were, because that's how an agent tells a run that was slow because it was loading from a run that's slow because something is broken.
+
+on a t4, a small cloud gpu with 16 gb of memory, a run at 2048 pixels moved 16.9 gb of weights over pci-e, and nodeship still reported them as resident. it had been checking, at the end of each node, whether the memory that node used was still on the card. what it didn't know is that comfyui, when memory gets tight, pushes weights off the card in the middle of a node and pulls them back as it needs them, so by the time the node finished they were back, the check passed, and every one of those gigabytes went unseen.
+
+<FigResident />
+
+nodeship now hooks the function comfyui uses to copy weights onto the card and counts the bytes, and a node only counts as resident if it copied none. when that hook isn't available, residency is reported as unknown rather than true. that last rule matters more to me than the fix itself, because a tool that can't see something should say so instead of defaulting to the comfortable answer.
+
+### 3. the job that ran twice
+
+*the decision it tested: postgres decides, the board only remembers.*
+
+the retry problem from earlier, where the connection drops and the agent sends the same job again, is what idempotency keys are for. the agent picks a name for the job, say `k`, and sends it along, and if a job called `k` already exists nodeship hands back that job instead of starting another. the same key sent twice means the same job, once.
+
+to answer quickly, nodeship kept the status of each job on a fast in-memory board, with the permanent record in a postgres database behind it, and checked the board when a retry came in. but the board can lose entries, because it can be cleared and entries expire, and when that happened a retry with key `k` found nothing, started the job again, and a job that had already finished ran and was paid for a second time, even though postgres knew all along that it was done.
+
+<FigTwice />
+
+nodeship now asks postgres before it starts anything, and whatever runs a job has to claim it in postgres first, so a run started by mistake stops before doing any work. the test that guards it is four lines:
+
+```python
+rig.board.data.clear()
+again = rig.submit(idempotency_key="k")
+assert again.json()["job"]["status"] == "succeeded"
+assert len(rig.calls.spawned) == 1
+```
+
+i've also written these rules as tla+ models, a way of checking a rule against every state a system can reach rather than only the ones a test happens to try, and each model comes with deliberately broken versions that must fail. that's what part 3 is about.
 
 ## <Icon name="unlocked" />limitations
 
@@ -176,7 +268,7 @@ nodeship is a long way from done, and a few things are worth saying plainly. it 
 
 ## <Icon name="series" />what comes next
 
-the next parts take the pieces apart one at a time, each built around a bug that shaped it. part 1 is about edits that refuse: the typed workflow, revisions, and the time nodeship told an agent a node didn't exist when it did. part 2 is about runs that prove themselves: the observer, the output checks, and a gpu that claimed its model was already loaded while 16.9 gb of it was being copied in. part 3 is about records that survive: idempotency, rollback, the job that ran and was paid for twice, and the tla+ models that now guard it. part 4 is the engineer, once it exists.
+the next parts take each half of this apart properly, with the code. part 1 is about edits that refuse: the typed edit model, revisions, and how the `allowed` list gets ranked. part 2 is about runs that prove themselves: the observer, the output probes, and what can and can't be measured from inside comfyui. part 3 is about records that survive: idempotency, the running cap, rollback, and the tla+ models that check those rules in every state a system can reach. part 4 is the engineer, once it exists.
 
 if you're building agents that make media, or you've fought comfyui in production, i'd really like to hear what broke for you. i'm [@V_J_S_1](https://x.com/V_J_S_1) on x.
 
