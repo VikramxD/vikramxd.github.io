@@ -1,137 +1,137 @@
 ---
 title: "building an autonomous comfyui engineer"
 date: 2026-12-12
-description: "part 0 of a series on nodeship: an engineer for comfyui that other agents hand work to, the four pillars it stands on, and why it is hard to get right."
+description: "part 0 of a series on nodeship, an engineer for comfyui that other agents call. what it returns today, why i'm building it, and three bugs that taught me what it has to be."
 tags: [nodeship, comfyui, agents]
 ---
+
+an agent asked nodeship for a music bed with seed `9563392`. thirty-two seconds later, this came back:
+
+```json
+"status": "succeeded",
+"artifacts": [{ "kind": "audio", "mime": "audio/flac",
+                "sha256": "87818855c9ab…", "bytes": 14079553 }],
+"timings": { "queue": 0.11, "cold_start": 0, "run": 32.36 },
+"provenance": { "workflow_hash": "28dfc06f8988…", "seed": 9563392 }
+```
+
+nothing in that answer is a guess. the file has a hash, the run has a time, and the workflow that made it has a hash too, so the same call tomorrow can be checked against today's. that's the whole idea of the project, and getting there has taken since january.
+
+the first commit is from 23 january 2026. the main file was called `we_vibin.py`. a month later it got renamed to `nodeship_cli.py`, which is about when i stopped treating this as a weekend thing.
 
 <details class="toc">
 <summary>contents</summary>
 
-1. [introduction: why give an agent comfyui?](#introduction-why-give-an-agent-comfyui)
-2. [where things stand today](#where-things-stand-today)
-3. [the four pillars of nodeship](#the-four-pillars-of-nodeship)
-4. [the challenges: why this is hard](#the-challenges-why-this-is-hard)
-5. [looking forward: the series](#looking-forward-the-series)
-6. [citation](#citation)
+1. [why i'm building this](#why-im-building-this)
+2. [what exists, and what i couldn't find](#what-exists-and-what-i-couldnt-find)
+3. [the bet: refusals and facts, never guesses](#the-bet-refusals-and-facts-never-guesses)
+4. [three bugs that shaped it](#three-bugs-that-shaped-it)
+5. [what's still hard](#whats-still-hard)
+6. [what's next](#whats-next)
 
 </details>
 
-## introduction: why give an agent comfyui?
+## why i'm building this
 
-imagine hiring a brilliant cinematographer and handing them a disposable camera. that's roughly how we equip ai agents for creative work today. they can hold a story's continuity, plan a shot list, and argue about pacing, but when they want to make something, they get a prompt box and a text-to-image endpoint.
+over the last year and a half i've watched comfyui turn into the place where the craft of generative media actually gets written down. someone who understands samplers, vaes and conditioning builds a graph once, and after that anyone can run it to make a story, a song or a moving character without knowing how any of it works. it democratised creation for people.
 
-people got a far better tool. over the last year and a half, comfyui has become the place where the craft of generative media gets written down. a comfyui workflow is a graph of nodes, such as load a model, encode a prompt, sample, and decode, wired output to input. someone who understands samplers and vaes builds the graph once. after that, anyone can run it to tell a story, score a scene, or animate a character, without knowing how any of it works.
+agents didn't get that. an agent that can hold a story's continuity and plan a shot list still gets handed a text-to-image endpoint and a prompt box. if agents are going to distil a craft and do it well, they need a tool as powerful as the one people got, and they need it to be safe to use without a human watching every step.
 
-> this post opens a series on nodeship v2, the system i've been building since january 2026. each later part takes one piece apart in depth.
+so nodeship is an engineer for comfyui that other agents call over mcp. it changes workflow graphs, runs them on a gpu, checks what came out, and keeps a record that survives a crash. the calling agent decides what to make. nodeship decides whether a change is valid, whether a run worked, and what actually happened.
 
-nodeship is an engineer for comfyui that other agents hand work to. it speaks mcp, the protocol agents use to call tools. queueing a workflow is the easy part. the hard part is what a good pipeline engineer does around the queue: change a graph without breaking it, know whether a run really worked, and keep records that survive a crash.
+## what exists, and what i couldn't find
 
-<figure>
-<svg class="fig-sys" viewBox="0 0 640 250" role="img" aria-label="a calling agent sends work over mcp to nodeship, which edits, runs and records comfyui workflows on a gpu, and returns facts">
-<rect class="b" x="20" y="95" width="130" height="56" rx="8"/><text x="85" y="119" text-anchor="middle">calling agent</text><text class="m" x="85" y="138" text-anchor="middle">story, ads, music</text>
-<rect class="core" x="210" y="30" width="230" height="190" rx="8"/><text x="325" y="56" text-anchor="middle">nodeship</text>
-<rect class="b" x="230" y="72" width="190" height="36" rx="6"/><text x="325" y="95" text-anchor="middle">edit · typed graph</text>
-<rect class="b" x="230" y="118" width="190" height="36" rx="6"/><text x="325" y="141" text-anchor="middle">run · observer + checks</text>
-<rect class="b" x="230" y="164" width="190" height="36" rx="6"/><text x="325" y="187" text-anchor="middle">record · store + rollback</text>
-<rect class="gpu" x="500" y="95" width="120" height="56" rx="8"/><text x="560" y="119" text-anchor="middle">comfyui</text><text class="m" x="560" y="138" text-anchor="middle">on a gpu</text>
-<path class="a" d="M150 112 H205 M200 107 l6 5 -6 5"/>
-<path class="a" d="M440 123 H495 M489 118 l6 5 -6 5"/>
-<path class="a" d="M205 136 H155 M161 131 l-6 5 6 5"/>
-<text class="m" x="178" y="104" text-anchor="middle">mcp</text><text class="m" x="178" y="154" text-anchor="middle">facts</text>
-</svg>
-<figcaption>the calling agent decides what to make. nodeship decides how to make it safely, and reports back only what code can check.</figcaption>
-</figure>
+queueing a workflow from an agent is solved. comfy org's own mcp server has 42 tools in beta, validates graphs, reports the failing node with a traceback, and asks before it spends money on paid models.[^comfy-mcp] that's good work, and i'm not rebuilding it.
 
-### why this matters
+research has mostly asked whether an agent can *write* a workflow. on comfybench, the best agent got 56% of 200 tasks to execute, and a judge said 32.5% did what was asked. on creative tasks it was 15%.[^comfybench]
 
-1. **edits that refuse.** a bad change should be stopped before it lands, with the reason and what would have been valid.
-2. **runs that prove themselves.** "the job finished" is a weaker claim than "the weights stayed on the card and a face is in frame".
-3. **records that survive.** a retry must never run a finished job twice, and a new workflow version must roll back in one move.
-4. **custom nodes treated as code.** every node pack is a stranger's python running next to your keys.
+my problem started after that. once an agent has a workflow, can it change one input without breaking a wire three nodes away? can it tell a run that worked from a run that merely finished? if the network drops after a job is accepted, does the retry start a second, paid, identical job? i couldn't find a tool that answered those. the security record made it more urgent: in october 2025, a node pack posing as a 4k upscaler shipped an infostealer and got 790 downloads before it was pulled.[^upscaler] every custom node is a stranger's python running next to your keys.
 
-## where things stand today
+## the bet: refusals and facts, never guesses
 
-agents already drive comfyui, and some of the tooling is very good. comfy org's open-source mcp server ships 42 tools in beta. it validates workflows, lists the node packs they need, reports the failing node with a traceback, and refuses paid models unless you confirm the spend.[^comfy-mcp]
+an agent never edits workflow json in nodeship. it sends ops, and every batch applies at a known revision or not at all. when an op is wrong, the agent gets a refusal it can act on.
 
-research has pushed on generation. on comfybench, the best agent got 56% of its 200 workflows to execute, and a judge model said 32.5% did what was asked. on creative tasks, the judged rate was 15%.[^comfybench] these systems ask whether an agent can write a workflow. nodeship asks a different question: once it has one, can it change, run, and keep that workflow safely?
+here's an agent trying to wire an image output into a sampler's latent input:
 
-the security record says the question isn't academic. in october 2025, a node pack posing as a 4k upscaler shipped an infostealer and was downloaded 790 times before it was banned.[^upscaler] the leading mcp servers let agents install node packs directly, with no sandbox documented.[^comfy-mcp]
-
-## the four pillars of nodeship
-
-### 1. the graph model: a safe pair of hands
-
-think of it as a database transaction for a node graph. the agent never edits raw json.
-
-- like a type checker for wires: an `IMAGE` output can't reach a `LATENT` input.
-- ports and widgets are addressed by name, not by position in a list.
-- every batch of edits applies at a known revision, or not at all.
-- a refusal names the rule and what would have been valid, such as `TYPE_MISMATCH` or `STALE_REVISION`.
-- caveat: refusals have to be precise to be useful. one early version answered "no node 53" when the truth was "someone changed this graph under you".
-
-### 2. the run observer: the flight recorder
-
-think of a flight data recorder. it records what happened, not whether the flight was pleasant.
-
-- like a lab assay: probes measure outputs, such as frame counts, durations, and faces in frame.
-- the observer records per-node time, memory, and how much of the model streamed from host to gpu.
-- a debug kit cuts, bisects, and sweeps a failing graph to find the node at fault.
-- caveat: a recorder can lie. the first version reported the model fully on the gpu while 8.7 to 16.9 gb crossed pci-e on repeat runs.
-
-### 3. the store: the ledger that doesn't forget
-
-think of a bank ledger. rows are added, never edited, and every balance can be explained.
-
-- like a receipt number: the same idempotency key always returns the same job.
-- a per-key cap limits how many jobs can run at once for one key.
-- promote and rollback move a workflow version in one transaction.
-- tla+ models cover each guarantee. tla+ is a language for checking that a rule holds in every possible state, and each model must also fail on a bug planted on purpose.
-- caveat: after a cache loss, retrying a finished job's key started the job a second time.
-
-### 4. the engineer: one agent to call
-
-think of the senior engineer the whole team pings. one mcp surface sits over the three pillars above, with untrusted nodes in a locked sandbox and an operator page for people. this pillar isn't built yet, and the series will cover it when it exists.
-
-## the challenges: why this is hard
-
-### 1. tests that pass for the wrong reason
-
-a fix stopped passing secrets to comfyui through its environment, and its test confirmed exactly that. a custom node could still read the parent process's environment from `/proc/1/environ`, where the database url lived. the test checked what it was told to check, and the leak was one directory over.
-
-### 2. bugs that need the right conditions
-
-the promote path met its speed rule at a 21 ms database round trip. at 3.3 ms it took 1,466 ms against a 269 ms baseline. the slow part was cold storage reads, not sql, so a faster database exposed the cost instead of hiding it.
-
-### 3. fixes have bugs too
-
-the first fixes to the run observer had bugs of their own. one could kill comfyui's worker thread the first time the observer failed to write a file.
-
-### 4. taste can't be tested
-
-nodeship never judges whether an output is good. it reports only what code can compute, so every claim it makes can be checked, and caught when it's wrong.
-
-## looking forward: the series
-
-the next three parts each take one pillar apart, with the bugs that shaped it. the fourth waits until the engineer exists.
-
-- **part 1:** giving an agent a safe way to edit a workflow graph. merged.
-- **part 2:** knowing a run actually worked. merged.
-- **part 3:** records that survive, and proving it with tla+. in its last fix round, and written first.
-- **part 4:** the engineer itself. not built yet.
-
-## citation
-
-```bibtex
-@article{vikram2026nodeship,
-  title  = {building an autonomous comfyui engineer},
-  author = {Vikram},
-  year   = {2026},
-  month  = {December},
-  url    = {https://vikramxd.github.io/learnings/building-an-autonomous-comfyui-engineer/}
-}
+```json
+{"op": "connect",
+ "source": {"node": "17", "output": "IMAGE"},
+ "target": {"node": "10", "input": "latent_image"}}
 ```
 
+and what comes back:
+
+```json
+{"code": "TYPE_MISMATCH",
+ "node": {"path": "10", "class": "KSamplerAdvanced"},
+ "op_index": 0,
+ "allowed": {"values": ["5.out.LATENT", "19.in.images"], "total": 2},
+ "applied": false,
+ "note": "nothing was applied, and later ops were not checked"}
+```
+
+the `allowed` list is the part i care about. it tells the agent what *would* have worked, so the next attempt isn't a guess. it also leaves out `11.out.LATENT`, which is a `LATENT` output and looks valid, because node 10 already feeds node 11 and that wire would close a loop.
+
+the run side follows the same rule. nodeship reports what code can compute: per-node time, peak vram, how many weight bytes crossed from host to gpu, frame counts, durations, whether a video keeps the same face as its source. it never says whether an output is *good*. taste belongs to the agent that asked, and to people.
+
+## three bugs that shaped it
+
+each of these looked fine from the outside. each one would have made an agent confidently wrong.
+
+### 1. "no node 53"
+
+an agent read a graph at revision 0. meanwhile another edit added an upscaler as node 53, moving the graph to revision 1. the agent, still at revision 0, sent an op that touched node 53.
+
+nodeship answered `UNKNOWN_NODE`: no node 53. that's true at revision 0 and false at revision 1, and it's the worst answer to give, because the obvious next move for the agent is to add the node again.
+
+the fix checks the revision before any op. a stale call now refuses with `STALE_REVISION` and the current revision, whatever the ops say. the test sends four batches at the old revision: one touching node 53, one with a bad value, one removing a node that doesn't exist, and one that's valid. all four must come back stale:
+
+```python
+assert (refused.value.code, refused.value.refusal.current_revision) == ("STALE_REVISION", 1)
+```
+
+### 2. the gpu that said the model was resident
+
+the run observer reports whether a node's weights were already on the card, because that's the difference between a fast repeat run and one that reloads everything.
+
+on a t4 at 2048 px, a run moved 16.9 gb over pci-e, and the observer still said resident. it judged residency by whether the memory pages a node touched were still mapped when the node ended. comfyui's dynamic vram evicts weight pages mid-node and faults them back in, so by the end they were mapped again, and every one of those gigabytes was invisible.
+
+now nodeship hooks the function comfyui uses to copy weights to the card and counts the bytes. a node is resident only if it copied zero. when the hook isn't there, residency is reported as unknown, never true. that rule matters more than the fix: an observer that can't see something should say so.
+
+### 3. the job that ran twice
+
+every submit carries an idempotency key, so a retry gets the original job back instead of starting a new one. job status lived in a fast in-memory board, with postgres behind it.
+
+when the board lost an entry, through a clear or an expiry, a retry with the same key didn't find it and started the job again. a finished, paid job ran a second time. the test that now guards it is short:
+
+```python
+rig.board.data.clear()
+again = rig.submit(idempotency_key="k")
+assert again.json()["job"]["status"] == "succeeded"
+assert len(rig.calls.spawned) == 1
+```
+
+admission now reads the stored status, and a runner claims its job in postgres too, so a runner started by mistake exits without running. i also wrote the idempotency rules as tla+ models, with deliberately broken configs that have to fail, so the rule is checked in every reachable state and not only in the ones i thought to test. that's part 3.
+
+## what's still hard
+
+the same week, a different bug made the custom-node risk concrete. the runner stopped passing secrets to comfyui through its environment, and the test confirmed exactly that. but comfyui ran as root beside the runner, so a custom node could read the runner's environment from `/proc/1/environ`, database url included. the test checked what it was told to check, and the leak was one directory over. comfyui now runs as its own user, uid 10001, and can only read its inputs. a real sandbox for untrusted nodes still isn't built.
+
+the checks have limits i haven't solved. the lip-sync check has no face detector, so the clip must already frame one face. weight bytes counted at the copy are a lower bound on pci-e traffic, not the full number.
+
+and the engineer itself, one mcp surface over all of this that an agent can hand a whole task to, doesn't exist yet.
+
+## what's next
+
+each part takes one piece apart, with the code and the bugs:
+
+- **part 1, edits that refuse:** the typed graph, revisions, and why `allowed` beats an error message.
+- **part 2, runs that prove themselves:** the observer, output probes, and the residency bug in full.
+- **part 3, records that survive:** idempotency, the running cap, rollback, and the tla+ models. this one comes first.
+- **part 4, the engineer:** when it exists.
+
+if you're building agents that make media, or you've fought comfyui in production, i'd like to hear what broke for you. i'm [@V_J_S_1](https://x.com/V_J_S_1) on x.
+
 [^comfy-mcp]: comfy org, [comfy-mcp](https://github.com/Comfy-Org/comfy-mcp), readme and tool list, 2026.
-[^comfybench]: xue et al., [comfybench: benchmarking llm-based agents in comfyui](https://arxiv.org/abs/2409.01392), cvpr 2025, table 2.
+[^comfybench]: xue et al., [comfybench: benchmarking llm-based agents in comfyui](https://arxiv.org/abs/2409.01392), cvpr 2025.
 [^upscaler]: comfy org, [upscaler-4k malicious node pack post-mortem](https://blog.comfy.org/p/upscaler-4k-malicious-node-pack-post), january 2026.
