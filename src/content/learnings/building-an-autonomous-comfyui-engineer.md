@@ -1,7 +1,7 @@
 ---
 title: "building an autonomous comfyui engineer"
 date: 2026-12-12
-description: "part 0 of a series on nodeship: an engineer for comfyui that other agents hand work to, the four pillars it stands on, and how owner and verifier agents build it."
+description: "part 0 of a series on nodeship: an engineer for comfyui that other agents hand work to, the four pillars it stands on, and why it is hard to get right."
 tags: [nodeship, comfyui, agents]
 ---
 
@@ -11,10 +11,9 @@ tags: [nodeship, comfyui, agents]
 1. [introduction: why give an agent comfyui?](#introduction-why-give-an-agent-comfyui)
 2. [where things stand today](#where-things-stand-today)
 3. [the four pillars of nodeship](#the-four-pillars-of-nodeship)
-4. [how it gets built: owners and verifiers](#how-it-gets-built-owners-and-verifiers)
-5. [the challenges: why this is hard](#the-challenges-why-this-is-hard)
-6. [looking forward: the series](#looking-forward-the-series)
-7. [citation](#citation)
+4. [the challenges: why this is hard](#the-challenges-why-this-is-hard)
+5. [looking forward: the series](#looking-forward-the-series)
+6. [citation](#citation)
 
 </details>
 
@@ -94,36 +93,11 @@ think of a bank ledger. rows are added, never edited, and every balance can be e
 
 think of the senior engineer the whole team pings. one mcp surface sits over the three pillars above, with untrusted nodes in a locked sandbox and an operator page for people. this pillar isn't built yet, and the series will cover it when it exists.
 
-## how it gets built: owners and verifiers
-
-like a newsroom, the writer never fact-checks their own story. a coordinator agent holds the plan, now 3,351 lines. each unit of work goes to one owner agent on one branch. when the owner says done, verifier agents on a different model rerun everything from a clean checkout and try to break it.
-
-the different model is the point. an owner that writes both the code and the test will, in good faith, write a test its code passes. one verifier put the failure exactly: "the owner's test only checks the child's env=, so it passes while the exposure stays."
-
-my own job is small and fixed. my standing order to the team is to stop at verified and hand the pr to me, and i land every merge myself.
-
-<figure>
-<svg class="fig-rounds" viewBox="0 0 640 200" role="img" aria-label="verification rounds per milestone: edit failed once then passed; run failed twice then passed; records failed twice and is in its third round">
-<text x="20" y="48">edit</text>
-<rect class="fail" x="110" y="28" width="150" height="30" rx="5"/><text x="185" y="48" text-anchor="middle">round 1 · bugs</text>
-<rect class="ok" x="270" y="28" width="150" height="30" rx="5"/><text x="345" y="48" text-anchor="middle">delta · clean</text>
-<text x="20" y="103">run</text>
-<rect class="fail" x="110" y="83" width="150" height="30" rx="5"/><text x="185" y="103" text-anchor="middle">round 1 · 10 bugs</text>
-<rect class="fail" x="270" y="83" width="150" height="30" rx="5"/><text x="345" y="103" text-anchor="middle">round 2 · fix holes</text>
-<rect class="ok" x="430" y="83" width="150" height="30" rx="5"/><text x="505" y="103" text-anchor="middle">round 3 · clean</text>
-<text x="20" y="158">records</text>
-<rect class="fail" x="110" y="138" width="150" height="30" rx="5"/><text x="185" y="158" text-anchor="middle">round 1 · 3 of 6</text>
-<rect class="fail" x="270" y="138" width="150" height="30" rx="5"/><text x="345" y="158" text-anchor="middle">round 2 · 3 of 5</text>
-<rect class="run" x="430" y="138" width="150" height="30" rx="5"/><text x="505" y="158" text-anchor="middle">round 3 · running</text>
-</svg>
-<figcaption>verification rounds per milestone. red rounds found bugs, green rounds were clean, and purple is still running.</figcaption>
-</figure>
-
 ## the challenges: why this is hard
 
 ### 1. tests that pass for the wrong reason
 
-a fix stopped passing secrets to comfyui through its environment, and its test confirmed exactly that. a custom node could still read the parent process's environment from `/proc/1/environ`, where the database url lived. only an outside verifier looked there.
+a fix stopped passing secrets to comfyui through its environment, and its test confirmed exactly that. a custom node could still read the parent process's environment from `/proc/1/environ`, where the database url lived. the test checked what it was told to check, and the leak was one directory over.
 
 ### 2. bugs that need the right conditions
 
@@ -131,7 +105,7 @@ the promote path met its speed rule at a 21 ms database round trip. at 3.3 ms it
 
 ### 3. fixes have bugs too
 
-the second verification round on the run observer found no new bugs in the old code. it found them in the fixes, including one that could kill comfyui's worker thread when a file write failed.
+the first fixes to the run observer had bugs of their own. one could kill comfyui's worker thread the first time the observer failed to write a file.
 
 ### 4. taste can't be tested
 
@@ -144,7 +118,7 @@ the next three parts each take one pillar apart, with the bugs that shaped it. t
 - **part 1:** giving an agent a safe way to edit a workflow graph. merged.
 - **part 2:** knowing a run actually worked. merged.
 - **part 3:** records that survive, and proving it with tla+. in its last fix round, and written first.
-- **part 4:** the engineer itself, and letting agents build it. not built yet.
+- **part 4:** the engineer itself. not built yet.
 
 ## citation
 
