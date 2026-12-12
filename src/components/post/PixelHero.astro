@@ -1,0 +1,49 @@
+---
+// Pixel hero for nodeship part 0: a tiny comfyui canvas. The run finished, the preview
+// is solid black, and the worker reports success anyway.
+import Sprite from "./Sprite.astro";
+const node = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
+const A = node(10, 30, 44, 22), B = node(78, 22, 44, 34), C = node(146, 28, 46, 34);
+const dots: [number, number][] = [];
+for (let x = 4; x < 200; x += 8) for (let y = 4; y < 84; y += 8) dots.push([x, y]);
+---
+<figure class="pixel-hero">
+  <svg viewBox="0 0 200 84" shape-rendering="crispEdges" role="img" aria-labelledby="ph-t ph-d">
+    <title id="ph-t">success, said the worker</title>
+    <desc id="ph-d">a small pixel comfyui canvas with three nodes wired together. the save image node's preview is solid black, and a little worker standing on it holds up a speech bubble that says success.</desc>
+    <rect width="200" height="84" class="ph-bg" />
+    {dots.map(([x, y]) => <rect x={x} y={y} width="1" height="1" class="ph-dot" />)}
+
+    <!-- wires -->
+    <path d="M54 41 H66 V35 H78" class="ph-wire w1" />
+    <path d="M54 45 H62 V47 H78" class="ph-wire w2" />
+    <path d="M122 39 H134 V45 H146" class="ph-wire w3" />
+
+    <!-- nodes -->
+    {[[A, "checkpoint", "ph-head"], [B, "ksampler", "ph-head"], [C, "save image", "ph-head ok"]].map(([n, label, cls]: any) => (
+      <g>
+        <rect x={n.x} y={n.y} width={n.w} height={n.h} class="ph-node" />
+        <rect x={n.x} y={n.y} width={n.w} height="6" class={cls} />
+        <text x={n.x + 3} y={n.y + 4.6} class="ph-label">{label}</text>
+      </g>
+    ))}
+    <rect x="10" y="40" width="1" height="1" class="ph-port" /><rect x="53" y="40" width="2" height="2" class="ph-port" /><rect x="53" y="44" width="2" height="2" class="ph-port" />
+    <rect x="77" y="34" width="2" height="2" class="ph-port" /><rect x="77" y="46" width="2" height="2" class="ph-port" /><rect x="121" y="38" width="2" height="2" class="ph-port" />
+    <rect x="145" y="44" width="2" height="2" class="ph-port" />
+    {[0, 1, 2].map((i) => <rect x={83} y={B.y + 11 + i * 6} width={30 - i * 7} height="2" class="ph-field" />)}
+    {[0, 1].map((i) => <rect x={15} y={A.y + 11 + i * 6} width={26 - i * 9} height="2" class="ph-field" />)}
+
+    <!-- the black preview -->
+    <rect x="151" y="38" width="36" height="19" class="ph-black" />
+
+    <!-- worker on the save node, with a speech bubble -->
+    <Sprite x="171" y="14" width="10" height="13" />
+    <g class="ph-bubble">
+      <rect x="128" y="3" width="38" height="11" class="ph-bubble-box" />
+      <rect x="166" y="9" width="2" height="2" class="ph-bubble-box" />
+      <rect x="168" y="11" width="2" height="2" class="ph-bubble-box" />
+      <text x="132" y="10.4" class="ph-say">✓ success</text>
+    </g>
+  </svg>
+  <figcaption>the run finished. the preview is black. the report says success.</figcaption>
+</figure>

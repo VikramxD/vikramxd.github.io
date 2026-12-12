@@ -12,10 +12,17 @@ import StageClear from "../../components/post/StageClear.astro";
 import FigSlot from "../../components/post/FigSlot.astro";
 import FigRefusal from "../../components/post/FigRefusal.astro";
 import FigNotice from "../../components/post/FigNotice.astro";
+import Img from "../../components/post/Img.astro";
+import PixelHero from "../../components/post/PixelHero.astro";
+import figComfyBench from "./img/nodeship-0/comfybench.png";
+import figComfyGen from "./img/nodeship-0/comfygen.png";
+import figComfySearch from "./img/nodeship-0/comfysearch.png";
+import figComfyClaw from "./img/nodeship-0/comfyclaw.png";
+
+<PixelHero />
 
 <p class="dek">notes from building nodeship, a system that lets ai agents work inside comfyui the way a careful engineer would. this first part is about where it came from, and the problem it exists to solve.</p>
 
-<FigSlot />
 
 <Byline published="12 december 2026" series="nodeship, part 0" status="in progress since january" />
 
@@ -47,6 +54,8 @@ if you haven't used it: comfyui is an open-source tool for building image, video
 what makes it matter is that the graph holds the expertise. someone who really understands samplers and schedulers builds a good workflow once and shares it, and then anyone can run it to make a story, a song or a character without knowing why it works. it did for generative media roughly what a good template does for a spreadsheet, and the people who make things with these models have built a huge amount on top of it.
 
 agents mostly get none of that. an agent that can plan a whole short film, scene by scene, is usually handed a text-to-image endpoint with a prompt box and nothing else (figure 1). i wanted to give agents the graph. it turned out that everything which makes the graph safe to use was built for a person sitting in front of it.
+
+<FigSlot />
 
 ## <Icon name="blind" />one small request, start to finish
 
@@ -86,13 +95,21 @@ i'm not the first person to want an agent inside comfyui, and before i explain w
 
 the first serious attempt was **genagent**, which was renamed **comfybench** when it grew a benchmark and went to cvpr 2025.[^comfybench] it asked the obvious question, which is whether an llm can design a comfyui workflow from a plain-language task, and it found two things that everyone after it built on. the first is that asking a model to write workflow json directly goes badly, while turning the json into a small python-like program and back works far better. in their early version, only 8% of json-written workflows ran, against 59% of the code-written ones. the second is the benchmark itself, 200 tasks with two scores: a **pass** rate, meaning comfyui accepted the workflow and ran it, and a **resolve** rate, meaning a gpt-4o judge looked at the outputs and agreed they did what was asked. their best agent, a team of planner, retriever, adapter and refiner agents on gpt-4o, passed 56% and resolved 32.5%, and on the creative tasks it resolved 15%.
 
+<Img src={figComfyBench} paper wide n={3} alt="comfybench's overview: a task, an agent that writes a workflow, comfyui running it, and gpt-4o judging the output; below, comfyagent's loop between code and workflow." caption="comfybench scores an agent twice: did comfyui run the workflow (pass), and did a judge model think the output did the job (resolve). comfyagent writes code, not json." credit="xue et al., comfybench" href="https://arxiv.org/abs/2409.01392" license="cc by-sa 4.0" />
+
 around the same time **comfygen** asked a narrower question.[^comfygen] instead of writing a new workflow, could a model pick the right existing one for each prompt? they scored a few hundred curated text-to-image workflows with image-quality models, then had claude choose from that table or fine-tuned llama to predict a good flow. it beat a single sdxl model on geneval, 0.61 against 0.55, which says the workflow you choose matters as much as the model inside it.
+
+<Img src={figComfyGen} paper n={4} alt="comfygen's overview: one prompt sent to a single text-to-image model above, and to an llm that picks a comfyui workflow below." caption="comfygen doesn't write workflows. it picks one per prompt." credit="gal et al., comfygen" href="https://arxiv.org/abs/2410.01731" license="cc by-sa 4.0" />
 
 the next wave went after the pass rate with training. **comfygpt** fine-tuned a 14b qwen model and then ran reinforcement learning with a blunt reward, one if every node it used actually exists and zero otherwise, plus an agent that swaps out nodes that fail.[^comfygpt] that took comfybench's pass rate to 81%. **comfyui-r1** trained a 7b model to reason step by step before writing the code form, rewarded for valid format, a valid graph and real nodes, and reached 97% format validity and a 67% pass rate.[^comfyr1] neither reported a resolve rate, which is telling: they made workflows that run, and didn't measure whether the runs were right.
 
 then the field started closing the loop. **comfymind** stopped asking the model to write nodes at all.[^comfymind] it wraps small, already-working workflows as functions with plain-language descriptions, plans with a search tree, runs one step at a time, has a vision model describe each result and an evaluator judge it, and backs up only to the last good decision when a step fails. it reported a 100% pass rate and 83% resolve, though the authors are clear that the 100% rests on those hand-built building blocks. **comfysearch** went the other way and kept the model at the node level, but every single edit goes through a validator that accepts it or rejects it with a reason, so the workflow is runnable at every step of being built.[^comfysearch] it reached 92.5% pass and 71.5% resolve with a 7b model, using a fraction of comfymind's prompt.
 
+<Img src={figComfySearch} paper wide n={5} alt="comfysearch's framework: a policy builds a workflow step by step, each step checked by a state-aware validator that passes it or sends it back for repair." caption="comfysearch puts a validator after every edit. the pink diamonds are checks; a failed one sends the edit back for repair before anything is kept." credit="su et al., comfysearch" href="https://arxiv.org/abs/2601.04060" license="cc by 4.0" />
+
 the newest work, **comfyclaw** from july, looks the most like an engineer.[^comfyclaw] the agent edits the graph through typed tools, add a node, connect an edge, set a parameter, and a vision model breaks the prompt into yes-or-no requirements and checks each one against the image. it also learns reusable skills, and keeps a new skill only if it doesn't make held-out results worse. on z-image with claude sonnet 4.5 it raised an average benchmark score from 67.9 to 77.8.
+
+<Img src={figComfyClaw} paper n={6} alt="comfyclaw's framework: an agent builds a workflow from skills and tools, comfyui renders it, a vision model checks it against the prompt, and a skill library is mutated and rolled back if results get worse." caption="comfyclaw closes the loop on the image and on its own skills: a change that makes results worse is rolled back." credit="li et al., comfyclaw" href="https://arxiv.org/abs/2607.01709" license="cc by 4.0" />
 
 alongside the research there are the tools people actually use. alibaba's **comfyui-copilot**, an assistant that lives in the canvas and recommends nodes, models and whole workflows, had 19 thousand users and 85 thousand queries by the time its paper went to acl.[^copilot] and comfy org's own **mcp server** now lets any agent queue workflows, with 42 tools in beta, checks before running, tracebacks that point at the failing node, and a prompt before it spends money on paid models.[^comfy-mcp]
 
@@ -159,11 +176,11 @@ nodeship is a long way from done, and a few things are worth saying plainly. it 
 
 ## <Icon name="series" />what comes next
 
-the next parts take the pieces apart one at a time, each built around a bug that shaped it. part 1 is about edits that refuse: the typed workflow, revisions, and the time nodeship told an agent a node didn't exist when it did. part 2 is about runs that prove themselves: the observer, the output checks, and a gpu that claimed its model was already loaded while 16.9 gb of it was being copied in. part 3 is about records that survive: idempotency, rollback, the job that ran and was paid for twice, and the tla+ models that now guard it, and it's the one i'll write first. part 4 is the engineer, once it exists.
+the next parts take the pieces apart one at a time, each built around a bug that shaped it. part 1 is about edits that refuse: the typed workflow, revisions, and the time nodeship told an agent a node didn't exist when it did. part 2 is about runs that prove themselves: the observer, the output checks, and a gpu that claimed its model was already loaded while 16.9 gb of it was being copied in. part 3 is about records that survive: idempotency, rollback, the job that ran and was paid for twice, and the tla+ models that now guard it. part 4 is the engineer, once it exists.
 
 if you're building agents that make media, or you've fought comfyui in production, i'd really like to hear what broke for you. i'm [@V_J_S_1](https://x.com/V_J_S_1) on x.
 
-<StageClear stage="part 0" next="part 3, records that survive" />
+<StageClear stage="part 0" next="part 1, edits that refuse" />
 
 <div class="appendix">
 

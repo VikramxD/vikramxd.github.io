@@ -394,3 +394,31 @@ ul.posts li > a:hover::before, ul.posts li > a:focus-visible::before { opacity: 
 @media (prefers-reduced-motion: no-preference) {
   .contrib .perch:hover { animation: hop 0.5s steps(2) 1; }
 }
+
+.media.paper img { background: #fff; padding: 14px; border-color: transparent; }
+.media .credit { color: var(--muted); }
+.media .credit a { color: inherit; text-decoration-color: var(--faint); }
+
+/* pixel hero */
+.pixel-hero { margin: 0 0 2.25rem; }
+.pixel-hero svg { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--faint); }
+.pixel-hero figcaption { font: 0.66rem var(--font-pixel); letter-spacing: 0.04em; color: var(--muted); }
+.ph-bg { fill: var(--code-bg); }
+.ph-dot { fill: var(--faint); }
+.ph-node { fill: var(--bg); stroke: var(--faint); stroke-width: 1; }
+.ph-head { fill: var(--accent-2); }
+.ph-head.ok { fill: var(--accent); }
+.ph-label { font: 3.6px "Silkscreen", monospace; fill: var(--bg); }
+.ph-field { fill: var(--faint); }
+.ph-port { fill: var(--muted); }
+.ph-wire { fill: none; stroke-width: 1.4; shape-rendering: crispEdges; }
+.w1 { stroke: var(--accent-2); } .w2 { stroke: #e8711a; } .w3 { stroke: #d6398f; }
+.ph-black { fill: #000; stroke: var(--faint); stroke-width: 0.6; }
+.ph-bubble-box { fill: var(--fg); }
+.ph-say { font: 4px "Silkscreen", monospace; fill: var(--bg); }
+@media (prefers-reduced-motion: no-preference) {
+  .ph-bubble { animation: say 4s steps(1) infinite; }
+}
+@keyframes say { 0%, 70% { opacity: 1; } 71%, 100% { opacity: 0; } }
+.media .zoom { display: block; cursor: zoom-in; }
+@media (max-width: 540px) { .media.paper img { padding: 6px; } }

@@ -1,12 +1,18 @@
 ---
 // A captioned, optimised image. Pass an imported image (import x from "./x.png") so
 // Astro can resize it; wide breaks out of the text column like the sketches.
+// paper adds a white card behind figures taken from papers; credit links the source.
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
-interface Props { src: ImageMetadata; alt: string; caption?: string; n?: number; wide?: boolean }
-const { src, alt, caption, n, wide = false } = Astro.props;
+interface Props { src: ImageMetadata; alt: string; caption?: string; n?: number; wide?: boolean; paper?: boolean; credit?: string; href?: string; license?: string }
+const { src, alt, caption, n, wide = false, paper = false, credit, href, license } = Astro.props;
 ---
-<figure class:list={["media", { wide }]}>
-  <Image src={src} alt={alt} widths={[480, 760, 1100, 1600]} sizes={wide ? "(min-width: 980px) 900px, 100vw" : "(min-width: 760px) 680px, 100vw"} loading="lazy" decoding="async" />
-  {caption && <figcaption>{n && <span class="fig-n">figure {n}.</span>} {caption}</figcaption>}
+<figure class:list={["media", { wide, paper }]}>
+  {paper ? <a href={src.src} class="zoom" aria-label={`open full size: ${alt}`}><Image src={src} alt={alt} widths={[480, 760, 1100, 1600]} sizes={wide ? "(min-width: 980px) 900px, 100vw" : "(min-width: 760px) 680px, 100vw"} loading="lazy" decoding="async" /></a> : <Image src={src} alt={alt} widths={[480, 760, 1100, 1600]} sizes={wide ? "(min-width: 980px) 900px, 100vw" : "(min-width: 760px) 680px, 100vw"} loading="lazy" decoding="async" />}
+  {(caption || credit) && (
+    <figcaption>
+      {n && <span class="fig-n">figure {n}.</span>} {caption}
+      {credit && <span class="credit"> from {href ? <a href={href}>{credit}</a> : credit}{license && <>, {license}</>}.</span>}
+    </figcaption>
+  )}
 </figure>
