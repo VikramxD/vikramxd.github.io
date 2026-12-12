@@ -15,7 +15,7 @@ import FigResident from "../../components/post/FigResident.astro";
 import FigTwice from "../../components/post/FigTwice.astro";
 import FigNotice from "../../components/post/FigNotice.astro";
 
-<p class="dek">comfyui gave people a way to build generative media without knowing how the models work. agents never got the same tool, because everything that keeps comfyui safe assumes a person is looking. this is the opening note on nodeship, a system that lets an agent change, run and keep comfyui workflows, and only ever tells it things code can check.</p>
+<p class="dek">notes from building nodeship, a system that lets ai agents work inside comfyui the way a careful engineer would. this first part is about where it came from, and the problem it exists to solve.</p>
 
 <FigSlot />
 
@@ -24,29 +24,38 @@ import FigNotice from "../../components/post/FigNotice.astro";
 <details class="toc">
 <summary>contents</summary>
 
-1. [comfyui, for people](#comfyui-for-people)
-2. [the problem, from the agent's side](#the-problem-from-the-agents-side)
-3. [what already exists](#what-already-exists)
-4. [the bet: refusals and facts](#the-bet-refusals-and-facts)
-5. [three bugs that defined it](#three-bugs-that-defined-it)
-6. [limitations](#limitations)
-7. [what comes next](#what-comes-next)
+1. [how this started](#how-this-started)
+2. [what comfyui is](#what-comfyui-is)
+3. [one small request, start to finish](#one-small-request-start-to-finish)
+4. [what already exists](#what-already-exists)
+5. [the bet: refusals and facts](#the-bet-refusals-and-facts)
+6. [three bugs that defined it](#three-bugs-that-defined-it)
+7. [limitations](#limitations)
+8. [what comes next](#what-comes-next)
 
 </details>
 
-## <Icon name="graph" />comfyui, for people
+## <Icon name="learnings" />how this started
 
-comfyui is an open-source tool for building generative media pipelines out of nodes. one node loads a model, one turns a prompt into numbers the model understands, one samples an image out of noise, one decodes it into pixels, and one saves the file. you wire them together on a canvas, output to input, and press queue.
+for most of the last year and a half i've been building generative media pipelines in comfyui, and somewhere along the way i started handing the boring half of that work to agents. not the taste, which stayed with me, but the plumbing around it: change the resolution, swap the model, run it again, tell me what came out and how long it took.
 
-over the last year and a half it has become the place where the craft of generative media gets written down. someone who understands samplers and vaes builds a graph once, shares it, and after that anyone can run it to make a story, a song or a moving character without knowing how any of it works. that's why it matters: it turns expertise into something other people can use.
+in january i wrote a small script so an agent could queue a workflow and read its logs back. i called it `we_vibin.py`, which tells you how seriously i was taking it. within a month it had an mcp server, so any agent could call it as a tool, and a real name, nodeship.
 
-agents never got that. an agent that can hold a story's continuity and plan a shot list still mostly gets a text-to-image endpoint and a prompt box (figure 1). if agents are going to distil a craft and do it well, they need the graph too. the next section is about why handing it to them is harder than it sounds.
+it kept growing for one reason. every time an agent did something real with it, the agent broke something in a way a person never would, and then told me, with complete confidence, that everything had worked. this post is about why that happens. the rest of the series is about what i've built so it doesn't.
 
-## <Icon name="blind" />the problem, from the agent's side
+## <Icon name="graph" />what comfyui is
 
-### what a workflow looks like to an agent
+if you haven't used it: comfyui is an open-source tool for building image, video and audio generation out of small pieces called nodes. one node loads a model, another turns your prompt into something the model can read, another runs the sampler that turns noise into an image, another decodes that into pixels, and the last one saves the file. you wire them together on a canvas and press queue.
 
-a person sees boxes and coloured wires. an agent sees json. this is part of comfyui's default text-to-image workflow, in the format its api accepts:
+what makes it matter is that the graph holds the expertise. someone who really understands samplers and schedulers builds a good workflow once and shares it, and then anyone can run it to make a story, a song or a character without knowing why it works. it did for generative media roughly what a good template does for a spreadsheet, and the people who make things with these models have built a huge amount on top of it.
+
+agents mostly get none of that. an agent that can plan a whole short film, scene by scene, is usually handed a text-to-image endpoint with a prompt box and nothing else (figure 1). i wanted to give agents the graph. it turned out that everything which makes the graph safe to use was built for a person sitting in front of it.
+
+## <Icon name="blind" />one small request, start to finish
+
+the easiest way to see the problem is to follow one ordinary request through, the kind i'd give an agent without thinking: take this workflow, make the image 1024 pixels wide, and add an upscaler at the end.
+
+a person would do this in under a minute on the canvas. the agent doesn't get a canvas. it gets the workflow as json, and this is a piece of comfyui's own default workflow, in the format its api takes:
 
 ```json
 "3": { "class_type": "KSampler",
@@ -58,75 +67,37 @@ a person sees boxes and coloured wires. an agent sees json. this is part of comf
        "inputs": { "ckpt_name": "v1-5-pruned-emaonly.safetensors" } }
 ```
 
-every wire is a pair like `["4", 0]`: node 4, output number 0. nothing in the file says what output 0 is. you have to know that a checkpoint loader's outputs are, in order, the model, the clip text encoder and the vae. change one digit, `["4", 1]` instead of `["4", 2]` on the decoder, and you've handed a text encoder to something that expects a vae.
+every connection is written as a pair like `["4", 0]`, which means the first output of node 4, and nothing in the file tells you what that output is. you have to already know that a checkpoint loader gives you the model, then the text encoder, then the vae, in that order, because if you write `["4", 1]` where you meant `["4", 2]` you've plugged a text encoder into something that expects a vae. the format people save from the canvas is worse, because a node's settings are stored as a bare list matched by position, and the sampler's list has an extra entry in second place, `"randomize"`, that isn't a setting at all but a canvas option for what to do with the seed after each run. anything that counts positions without knowing about it reads every value after it from the wrong slot.
 
-the format people save from the canvas is worse. widget values are a plain list matched by position, so a sampler's settings look like `[156680208700286, "randomize", 20, 8, "euler", "normal", 1]`. that `"randomize"` isn't an input at all. it's the canvas's setting for what to do with the seed after each run, and it sits at position 1, so anything that counts positions without knowing about it reads every value after it in the wrong slot.
+<Note>a person never meets any of this. the canvas draws the wires, colours them by type, and won't let you drop an image onto a latent input.</Note>
 
-<Note>a person never sees any of this. the canvas draws the wires, colours them by type, and won't let you drop an image wire onto a latent socket.</Note>
+so the agent makes its edits by hand, in json, and three things can go wrong that a person would never see. the type checks only happen when the job is queued, so the agent finds out about a bad wire after it has made five changes, from one error message about one of them. some mistakes are never caught at all, because wiring the negative prompt into the positive input is perfectly valid and simply produces the wrong picture. and if anyone else edited the same workflow in the meantime, the agent is now changing a copy that no longer exists, and nothing tells it.
 
-### what can go wrong when it edits
+say it gets the edits right and queues the job. when the job ends, comfyui's history reports `"status_str": "success"` and lists the files it wrote. success here means no node threw an exception, which is a much weaker thing than the output being right. a vae that overflows in half precision decodes to a solid black image and still reports success. a video can come out with the wrong number of frames, audio can come out silent, and a run that should take nine seconds can take ninety because the model fell out of gpu memory and had to reload, and none of that appears anywhere the agent reads.
 
-say an agent is asked to make the picture 1024 wide and add an upscaler. it has to find the right node, change the right value, add a node, give it an id nobody else is using, and wire it in by output number. there are three ways that goes wrong:
+now say the network drops after comfyui accepted the job, but before the agent heard back. the agent does the sensible thing and sends it again. comfyui has no way to know that's a retry, so it runs the whole job twice, on a gpu someone is paying for by the second.
 
-- **it's caught late.** comfyui checks wire types when you queue the job, not when you edit. by then the agent has made five changes and gets one error about one of them.
-- **it's not caught at all.** wiring the negative prompt into the positive input is type-correct. the job runs and the picture is wrong.
-- **someone else changed it.** if a second agent, or a person, edited the same graph in the meantime, the first agent is working from a copy that no longer exists, and nothing tells it so.
-
-### what "success" means
-
-when a job ends, comfyui's history says something like `"status_str": "success"` and lists the files it wrote. success means no node threw an exception. it doesn't mean the output is right.
-
-a vae that overflows in half precision decodes to a solid black image, and the job still says success. a video can come out with the wrong number of frames, and audio can come out silent. a run that should take 9 seconds can take 90, because the model fell off the gpu and reloaded, and nothing in the history says why.
-
-### what happens when it retries
-
-agents call tools over networks, and networks drop. if the connection dies after comfyui accepted the job but before the agent heard back, the agent does the sensible thing and sends it again. comfyui has no way to know that's a retry. it queues the job a second time, on a gpu someone is paying for by the second.
-
-### what it installs
-
-a lot of comfyui's power is in custom nodes, packs of python that anyone can publish. installing one means running its code, at import time, in the same process as everything else on the machine, including whatever keys are there. in october 2025, a node pack posing as a 4k upscaler shipped an infostealer and was downloaded 790 times before it was pulled.[^upscaler] some agent tools let the agent install node packs directly.
-
-### the common thread
-
-every one of these is caught, in practice, by a person looking. the canvas refuses the bad wire. the person sees the black image, notices the run was slow, doesn't click queue twice, and thinks before installing a node pack from a stranger.
+and if the workflow needs a node the machine doesn't have, the agent may well install a custom node pack, which means running a stranger's python inside the same process that holds every key on the machine. that isn't hypothetical: in october 2025 a pack pretending to be a 4k upscaler shipped an infostealer, and it was downloaded 790 times before anyone pulled it.[^upscaler]
 
 <FigNotice />
 
-an agent doesn't look. it reads `success`, moves on, and does it again at scale. so the job isn't to give agents comfyui. it's to give them comfyui with the person's checks built in, as code, so the agent gets told what a person would have noticed.
+every one of these gets caught today in the same way, by a person looking. the canvas refuses the bad wire, the person sees the black image, notices the slow run, doesn't press queue twice, and thinks twice about a node pack from a stranger. an agent doesn't look. it reads `success` and moves on, and it does that at scale. so the work isn't really giving agents comfyui. it's taking the checks a person does without noticing and writing them down as code, so the agent gets told what a person would have seen.
 
 ## <Icon name="slot" />what already exists
 
-queueing a workflow from an agent is solved. comfy org's own mcp server (mcp is the protocol agents use to call tools) has 42 tools in beta. it validates graphs, reports the failing node with a traceback, and asks before it spends money on paid models.[^comfy-mcp] that's good work, and nodeship doesn't rebuild it.
+queueing a workflow from an agent is a solved problem, and comfy org's own mcp server does it well: it has 42 tools in beta, checks graphs before running them, points at the failing node with a traceback, and asks before it spends money on paid models.[^comfy-mcp] nodeship doesn't try to replace that.
 
-research has mostly asked whether an agent can *write* a workflow. on comfybench, the best agent got 56% of 200 tasks to execute, and a judge model said 32.5% did what was asked. on creative tasks it was 15%.[^comfybench]
+research has mostly asked a different question, which is whether an agent can write a workflow in the first place. on comfybench, the best agent got 56% of 200 tasks to run at all, and a judge model said 32.5% actually did what was asked, falling to 15% on the creative tasks.[^comfybench]
 
-nodeship works on the part after that: changing a workflow safely, knowing whether a run worked, and keeping a record a retry can't fool. it's an engineer for comfyui that other agents call over mcp, and it has been in progress since january.
-
-<Note>the first commit is from 23 january 2026. the main file was called <code>we_vibin.py</code>. it became <code>nodeship_cli.py</code> a month later.</Note>
+nodeship sits after both of those. it assumes the agent already has a workflow, and it's about letting it change that workflow safely, know whether a run actually worked, and keep a record that a retry can't fool.
 
 ## <Icon name="plug" />the bet: refusals and facts
 
-nodeship never tells an agent something code didn't check. here's what an answer looks like. an agent asked nodeship for a music bed with seed `9563392`. thirty-two seconds later, this came back:
+the idea nodeship is built on is simple to say. it never tells an agent anything that code didn't check, and when it says no, it says exactly why and what would have worked instead.
 
-```json
-"status": "succeeded",
-"artifacts": [{ "kind": "audio", "mime": "audio/flac",
-                "sha256": "87818855c9ab…", "bytes": 14079553 }],
-"timings": { "queue": 0.11, "cold_start": 0, "run": 32.36 },
-"provenance": { "workflow_hash": "28dfc06f8988…", "seed": 9563392 }
-```
+that starts with how edits happen. the agent never touches the workflow json. it sends small commands, which nodeship calls ops, like set this value, add this node, connect this output to that input, or remove that node, and the ops name inputs and outputs by what they are rather than by their position, so the `["4", 1]` mistake can't even be written down. every workflow also carries a revision number, which starts at 0 and goes up by one each time a batch of ops lands. the agent says which revision it read, and nodeship applies the whole batch only if that's still the current revision and every op in it is valid. if anything is wrong it applies nothing, so a workflow is never left half edited.
 
-<Note>the hashes are cut short here. the real answer carries full sha-256s for the file, the workflow and every model it loaded.</Note>
-
-`succeeded` on its own would mean as little as comfyui's `success`. what's different is everything around it, and none of it is a guess. the file has a hash, the run has a time, and the workflow that made it has a hash too, so the same call tomorrow can be checked against today's.
-
-edits work through two ideas.
-
-**ops instead of json.** an agent never edits workflow json in nodeship. it sends small commands called ops: `set` a value, `add` a node, `connect` an output to an input, `remove` a node. ops name ports instead of counting outputs, so a wrong `["4", 1]` can't slip through. a wire is either the right type or refused.
-
-**revisions.** every graph has a revision number that starts at 0 and goes up by one each time a batch of ops is applied. when an agent sends ops, it also says which revision it read. nodeship applies the whole batch only if that's still the current revision and every op is valid. otherwise it applies nothing. there's no half-edited graph.
-
-when an op is wrong, the agent gets a refusal it can act on. here's a graph where node 17 produces an image and node 10 is the sampler, the node that makes a picture out of noise. a sampler's `latent_image` input wants a latent, the compressed form the model works in, not a finished image. an agent tries to wire them anyway:
+when an op is wrong, the agent gets a refusal it can do something with. take a workflow where node 17 produces a finished image and node 10 is the sampler. the sampler's `latent_image` input wants a latent, the compressed form the model works in before decoding, not a finished image. an agent tries to connect them anyway:
 
 ```json
 {"op": "connect",
@@ -134,7 +105,7 @@ when an op is wrong, the agent gets a refusal it can act on. here's a graph wher
  "target": {"node": "10", "input": "latent_image"}}
 ```
 
-and the answer:
+and gets back:
 
 ```json
 {"code": "TYPE_MISMATCH",
@@ -147,31 +118,37 @@ and the answer:
 
 <FigRefusal />
 
-the `allowed` list is the important part. it tells the agent what *would* have worked: feed the sampler from node 5, which makes an empty latent, or send the image to node 19, which takes images. the next attempt isn't a guess. it also leaves out `11.out.LATENT`, which is a `LATENT` output and looks valid, because node 10 already feeds node 11 and that wire would close a loop.
+the part i care about is `allowed`. instead of only saying what went wrong, it tells the agent the two moves that would have been valid: feed the sampler from node 5, which makes an empty latent, or send the image to node 19, which takes images. it also quietly leaves out `11.out.LATENT`, which is the right type and looks fine, because node 10 already feeds node 11 and that wire would make a loop. the agent's next attempt is a choice between real options rather than another guess.
 
-<Note>a refusal names the rule and the alternatives. an error message names only the failure, and leaves the agent to search.</Note>
+runs work the same way. an agent asked nodeship for a music bed with seed `9563392`, and thirty-two seconds later this came back:
 
-runs follow the same rule. nodeship reports what code can compute: per-node time, peak vram, weight bytes copied from host to gpu, frame counts, durations, and whether a video keeps the same face as its source. it never says whether an output is *good*. taste belongs to the agent that asked, and to people.
+```json
+"status": "succeeded",
+"artifacts": [{ "kind": "audio", "mime": "audio/flac",
+                "sha256": "87818855c9ab…", "bytes": 14079553 }],
+"timings": { "queue": 0.11, "cold_start": 0, "run": 32.36 },
+"provenance": { "workflow_hash": "28dfc06f8988…", "seed": 9563392 }
+```
+
+<Note>the hashes are cut short here. the real answer carries full sha-256s for the file, the workflow and every model it loaded.</Note>
+
+`succeeded` on its own would be worth as little as comfyui's `success`. what matters is everything around it: the file has a hash, the run has a time, and the workflow that made it has a hash too, so tomorrow's run of the same request can be checked against today's. beyond that, nodeship measures what code can measure, like time and memory per node, how much of the model had to be loaded onto the gpu, frame counts, durations, and whether a video keeps the same face as its source. what it never does is say whether the output is good. that judgment belongs to the agent that asked, and in the end to people.
 
 ## <Icon name="bug" />three bugs that defined it
 
-each of these looked fine from the outside. each one would have made an agent confidently wrong.
+most of what i understand about this problem i learned from nodeship getting it wrong. these three bugs each looked fine from the outside, and each would have left an agent confidently wrong.
 
 ### 1. the node that wasn't there
 
-every node in a comfyui graph has an id, a number handed out when the node is added. ids go up as nodes are added, so in a graph that's been edited for a while you'll see nodes like 10, 11 and 53.
+every node in a workflow has an id, a number handed out as nodes are added, so a workflow that has been edited for a while has nodes like 10, 11 and 53.
 
-here's what happened, step by step:
+an agent read a workflow at revision 0, which had a sampler as node 10 and a decoder as node 11. while it was thinking, a second editor added an upscaler, a node that enlarges the image, which got id 53 and moved the workflow to revision 1. the first agent, still working from revision 0, then sent an op that mentioned node 53.
 
-1. an agent reads a graph at revision 0. it has a sampler (node 10) and a decoder (node 11), and nothing else of interest.
-2. meanwhile, a second editor adds an upscaler, a node that enlarges the image. nodeship gives it id 53, and the graph moves to revision 1.
-3. the first agent, which last read revision 0, sends an op that mentions node 53. maybe it learned about the upscaler from the second editor, maybe it guessed. either way, it's asking about a graph it hasn't read.
-
-nodeship checked the ops first, and answered `UNKNOWN_NODE`: there's no node 53. against the agent's copy, that's true. against the real graph, it's false. and it's the worst possible answer, because the obvious next move for the agent is to add an upscaler itself, which gives the graph two.
+nodeship checked the ops first and answered `UNKNOWN_NODE`, there's no node 53. that was true of the agent's copy and false of the real workflow, and it was about the worst thing it could have said, because the obvious next move for the agent was to add an upscaler of its own and leave the workflow with two.
 
 <FigStale />
 
-the right answer is "your copy is out of date", whatever the ops say. nodeship now compares revisions before it looks at any op. if the agent's revision isn't the current one, the call refuses with `STALE_REVISION` and tells the agent the current revision, so it re-reads the graph and tries again. the test sends four batches at the old revision (one mentioning node 53, one with a bad value, one removing a node that doesn't exist, and one that's perfectly valid) and all four must come back stale:
+the honest answer was that the agent's copy was out of date, whatever its ops said. so nodeship now compares revisions before it looks at a single op, and a stale call is refused with `STALE_REVISION` and the current revision number, which tells the agent to read the workflow again before doing anything else. the test sends four batches from the old revision, one mentioning node 53, one with a bad value, one removing a node that doesn't exist and one that's perfectly valid, and expects all four to come back stale:
 
 ```python
 assert (refused.value.code, refused.value.refusal.current_revision) == ("STALE_REVISION", 1)
@@ -179,29 +156,23 @@ assert (refused.value.code, refused.value.refusal.current_revision) == ("STALE_R
 
 ### 2. the gpu that said resident
 
-a model's weights, the billions of numbers it's made of, have to be on the gpu's own memory to be used. loading them there is slow: they come from the machine's main memory over a link called pci-e. so the first run of a workflow is slow, and the next runs are fast, because the weights are already on the card. when they are, they're called resident.
+a model's weights, the billions of numbers it's made of, have to sit in the gpu's own memory before the gpu can use them, and getting them there is slow, because they travel from the machine's main memory over a link called pci-e. so the first run of a workflow is slow and the next ones are fast, because the weights are already on the card. weights that are already there are called resident, and nodeship reports for every node whether its weights were, because that's how an agent tells a run that was slow because it was loading from a run that's slow because something is broken.
 
-nodeship's run observer reports, for every node, whether its weights were resident. that's how an agent can tell a slow run that was just loading from a slow run that's actually broken.
-
-on a t4, a small cloud gpu with 16 gb of memory, a run at 2048 px moved 16.9 gb of weights over pci-e, and the observer still said resident. it had judged residency by checking, at the end of each node, whether the memory the node used was still on the card. but comfyui, when memory is tight, pushes weights off the card in the middle of a node and pulls them back as it needs them. by the time the node ended, they were back, the check passed, and all that loading never showed up.
+on a t4, a small cloud gpu with 16 gb of memory, a run at 2048 pixels moved 16.9 gb of weights over pci-e, and nodeship still reported them as resident. it had been checking, at the end of each node, whether the memory that node used was still on the card. what it didn't know is that comfyui, when memory gets tight, pushes weights off the card in the middle of a node and pulls them back as it needs them, so by the time the node finished they were back, the check passed, and every one of those gigabytes went unseen.
 
 <FigResident />
 
-nodeship now hooks the function comfyui uses to copy weights to the card and counts the bytes. a node is resident only if it copied zero. when the hook isn't there, residency is reported as unknown, never true.
-
-<Note>this rule matters more than the fix. an observer that can't see something should say so, not default to the comfortable answer.</Note>
+nodeship now hooks the function comfyui uses to copy weights onto the card and counts the bytes, and a node only counts as resident if it copied none. when that hook isn't available, residency is reported as unknown rather than true. that last rule matters more to me than the fix itself, because a tool that can't see something should say so instead of defaulting to the comfortable answer.
 
 ### 3. the job that ran twice
 
-remember the retry problem: the connection drops, the agent sends the same job again. nodeship's answer is an idempotency key, a name the agent picks for the job and sends with it, such as `k`. if a job with that key already exists, nodeship returns it instead of starting a new one. sending the same key twice gives the same job once.
+the retry problem from earlier, where the connection drops and the agent sends the same job again, is what idempotency keys are for. the agent picks a name for the job, say `k`, and sends it along, and if a job called `k` already exists nodeship hands back that job instead of starting another. the same key sent twice means the same job, once.
 
-to answer fast, nodeship kept job status on a quick in-memory board, with the permanent record in a postgres database behind it. when a retry came in, it checked the board.
-
-the board can lose entries: it can be cleared, and entries expire. when one was lost, a retry with key `k` found nothing on the board and started the job again, even though postgres knew it had already finished. a finished job ran, and was paid for, a second time.
+to answer quickly, nodeship kept the status of each job on a fast in-memory board, with the permanent record in a postgres database behind it, and checked the board when a retry came in. but the board can lose entries, because it can be cleared and entries expire, and when that happened a retry with key `k` found nothing, started the job again, and a job that had already finished ran and was paid for a second time, even though postgres knew all along that it was done.
 
 <FigTwice />
 
-now nodeship asks postgres before it starts anything, and the process that runs a job also has to claim it in postgres first, so a runner started by mistake exits without running. the test that guards it is short:
+nodeship now asks postgres before it starts anything, and whatever runs a job has to claim it in postgres first, so a run started by mistake stops before doing any work. the test that guards it is four lines:
 
 ```python
 rig.board.data.clear()
@@ -210,26 +181,19 @@ assert again.json()["job"]["status"] == "succeeded"
 assert len(rig.calls.spawned) == 1
 ```
 
-the idempotency rules are also written as tla+ models, with deliberately broken configs that have to fail, so each rule is checked in every reachable state, not only in the ones a test thought of. that's part 3.
+i've also written these rules as tla+ models, a way of checking a rule against every state a system can reach rather than only the ones a test happens to try, and each model comes with deliberately broken versions that must fail. that's what part 3 is about.
 
 ## <Icon name="unlocked" />limitations
 
-the custom-node risk became concrete the same week. the runner stopped passing secrets to comfyui through its environment, and the test confirmed exactly that. but comfyui ran as root beside the runner, so a custom node could still read the runner's environment from `/proc/1/environ`, database url included. the test checked what it was told to check, and the leak was one directory over. comfyui now runs as its own user, uid 10001, and can only read its inputs. a real sandbox for untrusted nodes doesn't exist yet.
+the custom node risk turned real the same week. nodeship had stopped passing secrets to comfyui through its environment, and its test confirmed exactly that, but comfyui was still running as the same all-powerful user as the process holding the secrets, so a custom node could read them anyway from `/proc/1/environ`, database address included. the test checked what it was told to check, and the leak was one directory over. comfyui now runs as its own restricted user and can only read its inputs, but a proper sandbox for untrusted nodes doesn't exist yet.
 
-the checks have known gaps. the lip-sync check has no face detector, so the clip must already frame one face. weight bytes counted at the copy are a lower bound on pci-e traffic, not the full number.
-
-and the engineer itself, one mcp surface over all of this that an agent can hand a whole task to, isn't built.
+some of the checks have gaps i haven't closed. the lip-sync check has no face detector, so the clip has to already be framed on one face, and the bytes nodeship counts when weights are copied are a lower bound on what crossed pci-e rather than the full amount. and the engineer itself, a single tool an agent can hand a whole task to, isn't built.
 
 ## <Icon name="series" />what comes next
 
-each part takes one piece apart, with the code and the bugs:
+the next parts take the pieces apart one at a time, with the code and the bugs that shaped them. part 1 is about edits that refuse, the typed workflow, revisions, and why an `allowed` list beats an error message. part 2 is about runs that prove themselves, the observer, the output checks, and the residency bug in full. part 3 is about records that survive, idempotency, limits on running jobs, rollback, and the tla+ models, and it's the one i'll write first. part 4 is the engineer, once it exists.
 
-- **part 1, edits that refuse:** the typed graph, revisions, and why `allowed` beats an error message.
-- **part 2, runs that prove themselves:** the observer, output probes, and the residency bug in full.
-- **part 3, records that survive:** idempotency, the running cap, rollback, and the tla+ models. this one comes first.
-- **part 4, the engineer:** when it exists.
-
-if you're building agents that make media, or you've fought comfyui in production, i'd like to hear what broke for you. i'm [@V_J_S_1](https://x.com/V_J_S_1) on x.
+if you're building agents that make media, or you've fought comfyui in production, i'd really like to hear what broke for you. i'm [@V_J_S_1](https://x.com/V_J_S_1) on x.
 
 <div class="appendix">
 
