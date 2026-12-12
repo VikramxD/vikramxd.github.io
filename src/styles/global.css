@@ -244,3 +244,28 @@ section { margin-top: 3.25rem; }
 /* footnote and heading jumps: briefly mark where you landed */
 :target { animation: landed 1.2s var(--ease-out); border-radius: 4px; }
 @keyframes landed { from { background-color: color-mix(in srgb, var(--accent) 22%, transparent); } }
+
+/* distill-style long reads: hand-drawn figures, byline, margin notes */
+.dek { font-size: 1.05rem; color: var(--muted); margin-top: 1rem; }
+.sketch { margin: 2.75rem 0; }
+@media (min-width: 980px) { .sketch { width: min(900px, calc(100vw - 4rem)); margin-left: 50%; transform: translateX(-50%); } }
+.sketch-card { background: #fff; border: 1px solid var(--faint); border-radius: 10px; overflow: hidden; }
+.sketch svg { display: block; width: 100%; height: auto; }
+.sketch figcaption { max-width: 70ch; margin-inline: auto; padding: 0 0.25rem; }
+.sketch .fig-n { color: var(--fg); font-weight: 600; }
+.sketch text { font-family: Caveat, "Comic Sans MS", cursive; font-size: 27px; font-weight: 500; fill: #161616; }
+.sketch text.sm { font-size: 21px; }
+.sketch text.mono { font: 15px "Geist Mono", ui-monospace, monospace; }
+.sketch text.r { fill: #d63a2f; } .sketch text.o { fill: #e8711a; } .sketch text.b { fill: #2f6fd6; }
+.sketch .ln, .sketch .o-ln, .sketch .r-ln, .sketch .b-ln { fill: none; stroke: #161616; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sketch .ln.thin { stroke-width: 1.4; }
+.sketch .ln.fillw { fill: #fff; }
+.sketch .o-ln { stroke: #e8711a; stroke-width: 2.4; } .sketch .r-ln { stroke: #d63a2f; } .sketch .b-ln { stroke: #2f6fd6; }
+.byline { display: grid; grid-template-columns: repeat(4, auto); gap: 0.5rem 1.5rem; border-block: 1px solid var(--faint); padding: 0.85rem 0; margin: 0 0 2.5rem; font: 0.78rem var(--font-meta); }
+.byline span { display: block; color: var(--muted); font-size: 0.7rem; margin-bottom: 0.15rem; }
+@media (max-width: 540px) { .byline { grid-template-columns: 1fr 1fr; } }
+.note { font: 0.78rem/1.55 var(--font-meta); color: var(--muted); border-left: 2px solid var(--accent-2); padding-left: 0.85rem; margin: 0 0 1.25rem; }
+@media (min-width: 1200px) { .note { float: right; clear: right; width: 210px; margin: 0.2rem -250px 1rem 0; border-left: 0; padding-left: 0; } }
+article h2 .icon { display: inline-block; vertical-align: -3px; margin-right: 0.55rem; color: var(--accent); }
+.appendix { margin-top: 4rem; border-top: 1px solid var(--faint); padding-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+.appendix h3 { color: var(--fg); font-size: 0.9rem; margin-top: 1.75rem; }

@@ -1,0 +1,30 @@
+---
+import Sketch from "./Sketch.astro";
+import X from "./Xiaohei.astro";
+const id = "fig-stale";
+---
+<Sketch n={3} id={id} title="reading an old map of the graph"
+  desc="The worker holds a map of the graph at revision 0, with nodes 10 and 11, while the real graph at revision 1 has gained node 53."
+  caption="the agent's map is revision 0. the graph moved to revision 1 when node 53 arrived. the old answer, no node 53, sent the agent the wrong way.">
+  <g filter={`url(#${id}-wobble)`}>
+    <path class="ln fillw" d="M96 238 L292 226 L300 358 L104 370 Z" />
+    <rect class="ln fillw" x="132" y="282" width="52" height="34" rx="4" />
+    <rect class="ln fillw" x="216" y="276" width="52" height="34" rx="4" />
+    <path class="ln" d="M184 299 H216" marker-end={`url(#${id}-k)`} />
+    <path class="ln" d="M206 360 C214 380 222 390 230 398 M300 300 C300 340 280 380 260 398" />
+    <X x={244} y={470} s={1.05} look={1} />
+    <path class="ln thin" d="M450 300 H940" />
+    <rect class="ln fillw" x="480" y="216" width="96" height="56" rx="6" />
+    <rect class="ln fillw" x="620" y="216" width="96" height="56" rx="6" />
+    <rect class="ln fillw" x="770" y="208" width="140" height="72" rx="6" />
+    <path class="ln" d="M576 244 H620 M716 244 H770" />
+    <path class="r-ln" d="M762 202 l-12 -12 M840 200 v-16 M918 202 l12 -12" />
+    <path class="o-ln" d="M316 270 C420 200 560 180 760 200" stroke-dasharray="7 6" marker-end={`url(#${id}-o)`} />
+  </g>
+  <text x="120" y="262">rev 0</text><text class="sm" x="146" y="305">10</text><text class="sm" x="230" y="299">11</text>
+  <text x="514" y="252">10</text><text x="654" y="252">11</text><text x="784" y="242">53</text><text class="sm" x="784" y="266">ImageScaleBy</text>
+  <text x="840" y="330">rev 1</text>
+  <text class="r" x="800" y="162">new</text>
+  <text class="r" x="108" y="206">"no node 53"</text><path class="r-ln" d="M104 198 H262" />
+  <text class="b" x="480" y="396">STALE_REVISION:</text><text class="b" x="480" y="424">your map is old, it's rev 1 now</text>
+</Sketch>

@@ -1,0 +1,33 @@
+---
+import Sketch from "./Sketch.astro";
+import X from "./Xiaohei.astro";
+const id = "fig-twice";
+---
+<Sketch n={5} id={id} title="the job that ran twice"
+  desc="An eraser wipes the job board, so the worker holding a retry slip for key k pulls the machine's lever again and a second identical file comes out, while the ledger that knew sits closed on the floor."
+  caption="the board forgot the job, so a retry with the same key started it again. the ledger in postgres knew; nobody asked it.">
+  <g filter={`url(#${id}-wobble)`}>
+    <rect class="ln fillw" x="60" y="110" width="300" height="210" rx="6" />
+    <path class="ln" d="M120 320 V380 M300 320 V380" />
+    <rect x="160" y="196" width="120" height="44" fill="#fff" />
+    <path class="ln thin" d="M158 206 c20 8 40 -8 60 0 s40 8 64 0 M158 228 c20 6 40 -6 60 0 s40 6 64 0" />
+    <rect x="270" y="150" width="70" height="22" rx="4" style="fill:#161616" /><rect class="ln fillw" x="270" y="172" width="70" height="14" rx="2" />
+    <path class="ln thin" d="M262 166 h-24 M262 176 h-34" />
+    <rect class="ln fillw" x="640" y="196" width="210" height="200" rx="8" />
+    <circle class="ln" cx="745" cy="290" r="34" />
+    <path class="ln" d="M640 236 L596 196" /><circle cx="592" cy="192" r="9" fill="#161616" />
+    <path class="ln" d="M542 352 C560 300 578 230 590 200" />
+    <path class="ln" d="M494 354 C480 340 470 330 458 320" />
+    <X x={520} y={430} s={1.1} look={1} />
+    <path class="ln fillw" d="M394 270 L470 262 L476 322 L400 330 Z" />
+    <path class="ln fillw" d="M874 300 h46 l14 14 v44 h-60 Z M874 376 h46 l14 14 v44 h-60 Z" />
+    <path class="o-ln" d="M850 340 H868" marker-end={`url(#${id}-o)`} />
+    <path class="ln fillw" d="M660 446 L760 446 L770 470 L650 470 Z" />
+  </g>
+  <text x="90" y="146">board</text><text x="100" y="190">job k:</text>
+  <text class="sm" x="404" y="292">retry:</text><text class="sm" x="404" y="314">key k</text>
+  <text class="mono" x="886" y="340">♪</text><text class="mono" x="886" y="416">♪</text>
+  <text class="r" x="880" y="262">ran</text><text class="r" x="880" y="288">again</text>
+  <text x="674" y="464" class="sm">postgres</text><text class="sm" x="745" y="372" text-anchor="middle">runner</text>
+  <text class="b" x="790" y="470">it knew</text>
+</Sketch>

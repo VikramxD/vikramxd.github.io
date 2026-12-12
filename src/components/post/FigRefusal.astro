@@ -1,0 +1,32 @@
+---
+import Sketch from "./Sketch.astro";
+import X from "./Xiaohei.astro";
+const id = "fig-refuse";
+---
+<Sketch n={2} id={id} title="a refusal that says what would work"
+  desc="The worker blocks an IMAGE plug from entering the latent_image socket of node 10, and holds up a sign listing the two connections that would be valid."
+  caption="a refusal, drawn. the plug from node 17 carries IMAGE; the socket on node 10 wants LATENT. nothing is applied, and the sign is the allowed list.">
+  <g filter={`url(#${id}-wobble)`}>
+    <rect class="ln fillw" x="70" y="206" width="150" height="86" rx="8" />
+    <circle class="ln fillw" cx="220" cy="250" r="6" />
+    <path class="ln" d="M226 250 C300 250 330 300 400 262 C420 252 430 250 452 250" />
+    <rect x="452" y="241" width="30" height="18" rx="3" fill="#161616" />
+    <path class="ln" d="M482 245 H494 M482 255 H494" />
+    <rect class="ln fillw" x="660" y="170" width="200" height="150" rx="8" />
+    <circle class="ln fillw" cx="660" cy="214" r="6" /><circle class="ln fillw" cx="660" cy="250" r="6" /><circle class="ln fillw" cx="660" cy="286" r="6" />
+    <path class="ln" d="M534 340 C520 300 512 280 500 262" />
+    <path class="ln" d="M588 342 C600 360 606 372 612 384" />
+    <X x={560} y={414} s={1.15} look={-1} />
+    <rect class="ln fillw" x="600" y="370" width="228" height="96" rx="4" />
+    <path class="r-ln" d="M600 238 L622 262 M622 238 L600 262" />
+  </g>
+  <text x="92" y="240">node 17</text><text class="mono" x="92" y="270">IMAGE ●</text>
+  <text x="690" y="200">node 10</text>
+  <text class="sm" x="676" y="221">model</text><text class="sm" x="676" y="257">latent_image</text><text class="sm" x="676" y="293">positive</text>
+  <text x="620" y="400">allowed:</text>
+  <text class="mono" x="620" y="428">5.out.LATENT</text><text class="mono" x="620" y="452">19.in.images</text>
+  <text class="r" x="368" y="186">TYPE_MISMATCH</text>
+  <path class="r-ln" d="M430 194 C440 210 452 222 462 236" marker-end={`url(#${id}-r)`} />
+  <text class="r" x="250" y="350">nothing applied</text>
+  <text class="b" x="846" y="410">what</text><text class="b" x="846" y="436">would</text><text class="b" x="846" y="462">work</text>
+</Sketch>

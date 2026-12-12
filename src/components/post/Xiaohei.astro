@@ -1,0 +1,14 @@
+---
+// The little black worker, adapted from Ian Xiaohei Illustrations (MIT, by Ian).
+// Origin is the point between its feet. look shifts the pupils (-1 left, 1 right).
+interface Props { x: number; y: number; s?: number; flip?: boolean; look?: number }
+const { x, y, s = 1, flip = false, look = 0 } = Astro.props;
+const px = look * 2.2;
+---
+<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+  <path d="M-9 -12 L-11 0 M9 -12 L11 0 M-15 0 h7 M8 0 h7" fill="none" stroke="#161616" stroke-width="2" stroke-linecap="round" />
+  <path d="M-27 -18 C-33 -66 -21 -112 1 -113 C25 -113 33 -68 28 -20 C26 -8 -24 -7 -27 -18 Z" fill="#161616" />
+  <circle cx="-9" cy="-84" r="6.5" fill="#fff" /><circle cx="9" cy="-84" r="6.5" fill="#fff" />
+  <circle cx={-9 + px} cy="-84" r="2.6" fill="#161616" /><circle cx={9 + px} cy="-84" r="2.6" fill="#161616" />
+  <slot />
+</g>

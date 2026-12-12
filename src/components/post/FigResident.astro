@@ -1,0 +1,28 @@
+---
+import Sketch from "./Sketch.astro";
+import X from "./Xiaohei.astro";
+const id = "fig-vram";
+---
+<Sketch n={4} id={id} title="the gpu that said resident"
+  desc="The worker sits on a gpu holding a sign saying resident, while a pipe from host ram carries weight crates across pci-e into the card."
+  caption="what the observer said, and what was happening. the sign read resident while 16.9 gb of weights crossed pci-e on a t4.">
+  <g filter={`url(#${id}-wobble)`}>
+    <rect class="ln fillw" x="60" y="268" width="170" height="112" rx="6" />
+    <path class="ln thin" d="M80 300 H210 M80 324 H210 M80 348 H210" />
+    <path class="o-ln" d="M230 304 H420 M230 344 H420" />
+    <rect class="ln fillw" x="262" y="312" width="24" height="24" rx="2" /><rect class="ln fillw" x="318" y="312" width="24" height="24" rx="2" /><rect class="ln fillw" x="374" y="312" width="24" height="24" rx="2" />
+    <rect class="ln fillw" x="420" y="260" width="360" height="140" rx="8" />
+    <circle class="ln" cx="520" cy="330" r="44" /><circle class="ln" cx="680" cy="330" r="44" />
+    <path class="ln thin" d="M520 286 V374 M476 330 H564 M680 286 V374 M636 330 H724" />
+    <path class="ln thin" d="M470 400 v12 M500 400 v12 M530 400 v12 M560 400 v12 M590 400 v12 M620 400 v12 M650 400 v12" />
+    <path class="ln" d="M612 214 L640 168" />
+    <X x={600} y={260} s={0.95} look={1} />
+    <rect class="ln fillw" x="610" y="96" width="170" height="70" rx="4" />
+  </g>
+  <text x="80" y="292">host ram</text><text x="430" y="252">gpu</text>
+  <text x="634" y="141">resident ✓</text>
+  <text class="o" x="246" y="288">16.9 gb over pci-e</text>
+  <text class="r" x="810" y="120">it said</text><text class="r" x="810" y="146">resident</text>
+  <path class="r-ln" d="M806 134 H788" marker-end={`url(#${id}-r)`} />
+  <text class="b" x="300" y="470">now: count every weight byte copied to the card</text>
+</Sketch>

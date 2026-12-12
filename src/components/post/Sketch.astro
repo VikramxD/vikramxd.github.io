@@ -1,0 +1,25 @@
+---
+// A numbered, full-bleed figure in the hand-drawn style. The SVG goes in the slot.
+interface Props { n: number; caption: string; title: string; desc: string; id: string }
+const { n, caption, title, desc, id } = Astro.props;
+---
+<figure class="sketch">
+  <div class="sketch-card">
+    <svg viewBox="0 0 960 520" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+      <title id={`${id}-title`}>{title}</title>
+      <desc id={`${id}-desc`}>{desc}</desc>
+      <defs>
+        <filter id={`${id}-wobble`} x="-2%" y="-2%" width="104%" height="104%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed={n * 7} />
+          <feDisplacementMap in="SourceGraphic" scale="2.2" />
+        </filter>
+        <marker id={`${id}-o`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#e8711a" stroke-width="1.6" stroke-linecap="round" /></marker>
+        <marker id={`${id}-r`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#d63a2f" stroke-width="1.6" stroke-linecap="round" /></marker>
+        <marker id={`${id}-b`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2f6fd6" stroke-width="1.6" stroke-linecap="round" /></marker>
+        <marker id={`${id}-k`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#161616" stroke-width="1.6" stroke-linecap="round" /></marker>
+      </defs>
+      <slot />
+    </svg>
+  </div>
+  <figcaption><span class="fig-n">figure {n}.</span> {caption}</figcaption>
+</figure>
