@@ -1,0 +1,23 @@
+---
+// A captioned video. loop=true is a short silent clip that plays only while on screen
+// and never for reduced-motion readers; otherwise it gets controls and loads on demand.
+interface Props { src: string; poster?: string; caption?: string; n?: number; wide?: boolean; loop?: boolean; label: string; type?: string }
+const { src, poster, caption, n, wide = false, loop = false, label, type = "video/mp4" } = Astro.props;
+---
+<figure class:list={["media", { wide }]}>
+  {loop
+    ? <video data-loop muted loop playsinline preload="none" poster={poster} aria-label={label}><source src={src} type={type} /></video>
+    : <video controls playsinline preload="metadata" poster={poster} aria-label={label}><source src={src} type={type} /></video>}
+  {caption && <figcaption>{n && <span class="fig-n">figure {n}.</span>} {caption}</figcaption>}
+</figure>
+<script>
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting && !still.matches) v.play().catch(() => {});
+      else v.pause();
+    }
+  }, { threshold: 0.4 });
+  for (const v of document.querySelectorAll("video[data-loop]")) io.observe(v);
+</script>

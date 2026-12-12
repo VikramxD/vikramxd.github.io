@@ -37,6 +37,30 @@ const { Content } = await render(post);
       a.setAttribute("aria-label", "link to this section");
       h.prepend(a);
     }
+    // side rail: one tick per section, the current one lit
+    const heads = [...document.querySelectorAll<HTMLElement>("article h2[id], article h3[id]")].filter((h) => !h.closest(".appendix") && h.id !== "footnote-label");
+    if (heads.length >= 4) {
+      const rail = Object.assign(document.createElement("nav"), { className: "rail" });
+      rail.setAttribute("aria-label", "sections");
+      const ticks = heads.map((h) => {
+        const copy = h.cloneNode(true) as HTMLElement;
+        copy.querySelector(".anchor")?.remove();
+        const a = Object.assign(document.createElement("a"), { href: `#${h.id}`, className: h.tagName.toLowerCase() });
+        a.append(Object.assign(document.createElement("span"), { textContent: copy.textContent?.trim() ?? "" }));
+        rail.append(a);
+        return a;
+      });
+      document.body.append(rail);
+      let frame = 0;
+      const update = () => {
+        frame = 0;
+        let i = 0;
+        heads.forEach((h, k) => { if (h.getBoundingClientRect().top < 140) i = k; });
+        ticks.forEach((t, k) => t.classList.toggle("active", k === i));
+      };
+      addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+      update();
+    }
     // copy buttons on code blocks
     for (const pre of document.querySelectorAll("article pre")) {
       const wrap = document.createElement("div");

@@ -269,3 +269,26 @@ section { margin-top: 3.25rem; }
 article h2 .icon { display: inline-block; vertical-align: -3px; margin-right: 0.55rem; color: var(--accent); }
 .appendix { margin-top: 4rem; border-top: 1px solid var(--faint); padding-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
 .appendix h3 { color: var(--fg); font-size: 0.9rem; margin-top: 1.75rem; }
+
+/* side rail: a tick per section on wide screens */
+.rail { display: none; }
+@media (min-width: 1100px) {
+  .rail { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 9px; margin: 0; padding: 0; position: fixed; left: 28px; top: 50%; transform: translateY(-50%); z-index: 5; }
+  .rail a { display: flex; align-items: center; height: 8px; text-decoration: none; }
+  .rail a::before { content: ""; flex: none; width: 14px; height: 2px; border-radius: 1px; background: var(--faint); }
+  .rail a.h3::before { width: 8px; margin-right: 6px; }
+  .rail:hover a::before { background: var(--muted); }
+  .rail a.active::before, .rail:hover a.active::before { width: 22px; margin-right: 0; background: var(--accent); }
+  .rail span { margin-left: 12px; font: 0.72rem var(--font-meta); color: var(--muted); white-space: nowrap; opacity: 0; transform: translateX(-4px); pointer-events: none; }
+  .rail a:hover span, .rail a:focus-visible span { opacity: 1; transform: none; color: var(--fg); }
+}
+@media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+  .rail a::before { transition: width 0.2s var(--ease-out), background 0.2s var(--ease-out); }
+  .rail span { transition: opacity 0.15s var(--ease-out), transform 0.15s var(--ease-out); }
+}
+
+/* images and video in posts */
+.media { margin: 2.5rem 0; }
+.media img, .media video { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--faint); background: var(--code-bg); }
+.media .fig-n { color: var(--fg); font-weight: 600; }
+@media (min-width: 980px) { .media.wide { width: min(900px, calc(100vw - 4rem)); margin-left: 50%; transform: translateX(-50%); } .media.wide figcaption { max-width: 70ch; margin-inline: auto; } }
