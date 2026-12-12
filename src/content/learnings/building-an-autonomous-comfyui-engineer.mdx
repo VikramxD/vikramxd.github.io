@@ -8,6 +8,7 @@ tags: [nodeship, comfyui, agents]
 import Icon from "../../components/Icon.astro";
 import Byline from "../../components/post/Byline.astro";
 import Note from "../../components/post/Note.astro";
+import StageClear from "../../components/post/StageClear.astro";
 import FigSlot from "../../components/post/FigSlot.astro";
 import FigRefusal from "../../components/post/FigRefusal.astro";
 import FigNotice from "../../components/post/FigNotice.astro";
@@ -161,6 +162,8 @@ nodeship is a long way from done, and a few things are worth saying plainly. it 
 the next parts take the pieces apart one at a time, each built around a bug that shaped it. part 1 is about edits that refuse: the typed workflow, revisions, and the time nodeship told an agent a node didn't exist when it did. part 2 is about runs that prove themselves: the observer, the output checks, and a gpu that claimed its model was already loaded while 16.9 gb of it was being copied in. part 3 is about records that survive: idempotency, rollback, the job that ran and was paid for twice, and the tla+ models that now guard it, and it's the one i'll write first. part 4 is the engineer, once it exists.
 
 if you're building agents that make media, or you've fought comfyui in production, i'd really like to hear what broke for you. i'm [@V_J_S_1](https://x.com/V_J_S_1) on x.
+
+<StageClear stage="part 0" next="part 3, records that survive" />
 
 <div class="appendix">
 

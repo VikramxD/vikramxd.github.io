@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import Sprite from "../../components/post/Sprite.astro";
 import { getPosts, fmtDate, readingTime } from "../../lib";
 
 export async function getStaticPaths() {
@@ -15,6 +16,7 @@ const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
 ---
 <Base title={post.data.title} description={post.data.description}>
+  <div class="progress" aria-hidden="true"><div class="progress-fill"></div><div class="progress-rider"><Sprite /></div></div>
   <article>
     <h1>{post.data.title}</h1>
     <p class="meta">
@@ -60,6 +62,27 @@ const { Content } = await render(post);
       };
       addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
       update();
+    }
+    // pixel reading bar: blocks fill as you read, the sprite walks while you scroll
+    const bar = document.querySelector<HTMLElement>(".progress");
+    const art = document.querySelector("article");
+    if (bar && art) {
+      let raf = 0, idle = 0;
+      const paint = () => {
+        raf = 0;
+        const r = art.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+        bar.style.setProperty("--p", p.toFixed(4));
+        bar.classList.toggle("done", p > 0.995);
+      };
+      addEventListener("scroll", () => {
+        if (!raf) raf = requestAnimationFrame(paint);
+        bar.classList.add("walking");
+        clearTimeout(idle);
+        idle = setTimeout(() => bar.classList.remove("walking"), 160);
+      }, { passive: true });
+      paint();
+      bar.classList.add("on");
     }
     // copy buttons on code blocks
     for (const pre of document.querySelectorAll("article pre")) {

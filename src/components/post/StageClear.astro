@@ -1,0 +1,11 @@
+---
+// A pixel "stage clear" card for the end of a series part.
+import Sprite from "./Sprite.astro";
+interface Props { stage: string; next: string }
+const { stage, next } = Astro.props;
+---
+<div class="stage-clear" role="note">
+  <Sprite class="stage-sprite" />
+  <p class="stage-title">{stage} clear <span aria-hidden="true">★</span></p>
+  <p class="stage-next">next: {next}</p>
+</div>
