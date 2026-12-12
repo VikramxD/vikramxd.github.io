@@ -1,0 +1,28 @@
+---
+import Sketch from "./Sketch.astro";
+import X from "./Xiaohei.astro";
+const id = "fig-notice";
+---
+<Sketch n={2} id={id} title="who notices a black image"
+  desc="On the left a person looks at a monitor showing a solid black image and notices. On the right the worker holds up a slip that says success while the black image lies face down behind it, unopened."
+  caption="the same failed run, twice. a person looks at the output and sees it's black. an agent reads the status, which says success.">
+  <g filter={`url(#${id}-wobble)`}>
+    <rect class="ln fillw" x="80" y="150" width="240" height="160" rx="8" />
+    <rect x="112" y="176" width="176" height="108" rx="2" style="fill:#161616" />
+    <path class="ln" d="M190 310 V338 M210 310 V338 M150 340 H250" />
+    <path class="ln fillw" d="M370 410 V292 C370 240 384 214 402 214 C420 214 432 240 430 292 V410" />
+    <path class="ln" d="M388 410 V440 M414 410 V440" />
+    <circle cx="384" cy="252" r="3" fill="#161616" />
+    <path class="ln thin" d="M480 120 V470" stroke-dasharray="3 9" />
+    <path class="ln" d="M720 350 C736 320 748 300 760 288" />
+    <X x={700} y={440} s={1.1} look={1} />
+    <rect class="ln fillw" x="740" y="230" width="180" height="70" rx="4" />
+    <path d="M552 448 L642 432 L648 452 L558 468 Z" style="fill:#161616" />
+  </g>
+  <text class="r" x="110" y="130">that's black.</text>
+  <path class="r-ln" d="M368 250 C340 240 320 232 296 226" marker-end={`url(#${id}-r)`} />
+  <text class="mono" x="756" y="272">"success"</text>
+  <text class="r" x="520" y="410">never opened</text>
+  <text class="b" x="120" y="480">a person looks</text>
+  <text class="b" x="640" y="200">an agent reads</text>
+</Sketch>

@@ -13,14 +13,87 @@ import FigRefusal from "../../components/post/FigRefusal.astro";
 import FigStale from "../../components/post/FigStale.astro";
 import FigResident from "../../components/post/FigResident.astro";
 import FigTwice from "../../components/post/FigTwice.astro";
+import FigNotice from "../../components/post/FigNotice.astro";
 
-<p class="dek">comfyui gave people a way to build generative media without knowing how the models work. agents never got the same tool. this is the opening note on nodeship, a system that lets an agent change, run and keep comfyui workflows, and only ever tells it things code can check.</p>
+<p class="dek">comfyui gave people a way to build generative media without knowing how the models work. agents never got the same tool, because everything that keeps comfyui safe assumes a person is looking. this is the opening note on nodeship, a system that lets an agent change, run and keep comfyui workflows, and only ever tells it things code can check.</p>
 
 <FigSlot />
 
 <Byline published="12 december 2026" series="nodeship, part 0" status="in progress since january" />
 
-an agent asked nodeship for a music bed with seed `9563392`. thirty-two seconds later, this came back:
+## <Icon name="about" />comfyui, for people
+
+comfyui is an open-source tool for building generative media pipelines out of nodes. one node loads a model, one turns a prompt into numbers the model understands, one samples an image out of noise, one decodes it into pixels, and one saves the file. you wire them together on a canvas, output to input, and press queue.
+
+over the last year and a half it has become the place where the craft of generative media gets written down. someone who understands samplers and vaes builds a graph once, shares it, and after that anyone can run it to make a story, a song or a moving character without knowing how any of it works. that's why it matters: it turns expertise into something other people can use.
+
+agents never got that. an agent that can hold a story's continuity and plan a shot list still mostly gets a text-to-image endpoint and a prompt box (figure 1). if agents are going to distil a craft and do it well, they need the graph too. the next section is about why handing it to them is harder than it sounds.
+
+## <Icon name="search" />the problem, from the agent's side
+
+### what a workflow looks like to an agent
+
+a person sees boxes and coloured wires. an agent sees json. this is part of comfyui's default text-to-image workflow, in the format its api accepts:
+
+```json
+"3": { "class_type": "KSampler",
+       "inputs": { "seed": 156680208700286, "steps": 20, "cfg": 8,
+                   "sampler_name": "euler", "scheduler": "normal", "denoise": 1,
+                   "model": ["4", 0], "positive": ["6", 0],
+                   "negative": ["7", 0], "latent_image": ["5", 0] } },
+"4": { "class_type": "CheckpointLoaderSimple",
+       "inputs": { "ckpt_name": "v1-5-pruned-emaonly.safetensors" } }
+```
+
+every wire is a pair like `["4", 0]`: node 4, output number 0. nothing in the file says what output 0 is. you have to know that a checkpoint loader's outputs are, in order, the model, the clip text encoder and the vae. change one digit, `["4", 1]` instead of `["4", 2]` on the decoder, and you've handed a text encoder to something that expects a vae.
+
+the format people save from the canvas is worse. widget values are a plain list matched by position, so a sampler's settings look like `[156680208700286, "randomize", 20, 8, "euler", "normal", 1]`. that `"randomize"` isn't an input at all. it's the canvas's setting for what to do with the seed after each run, and it sits at position 1, so anything that counts positions without knowing about it reads every value after it in the wrong slot.
+
+<Note>a person never sees any of this. the canvas draws the wires, colours them by type, and won't let you drop an image wire onto a latent socket.</Note>
+
+### what can go wrong when it edits
+
+say an agent is asked to make the picture 1024 wide and add an upscaler. it has to find the right node, change the right value, add a node, give it an id nobody else is using, and wire it in by output number. there are three ways that goes wrong:
+
+- **it's caught late.** comfyui checks wire types when you queue the job, not when you edit. by then the agent has made five changes and gets one error about one of them.
+- **it's not caught at all.** wiring the negative prompt into the positive input is type-correct. the job runs and the picture is wrong.
+- **someone else changed it.** if a second agent, or a person, edited the same graph in the meantime, the first agent is working from a copy that no longer exists, and nothing tells it so.
+
+### what "success" means
+
+when a job ends, comfyui's history says something like `"status_str": "success"` and lists the files it wrote. success means no node threw an exception. it doesn't mean the output is right.
+
+a vae that overflows in half precision decodes to a solid black image, and the job still says success. a video can come out with the wrong number of frames, and audio can come out silent. a run that should take 9 seconds can take 90, because the model fell off the gpu and reloaded, and nothing in the history says why.
+
+### what happens when it retries
+
+agents call tools over networks, and networks drop. if the connection dies after comfyui accepted the job but before the agent heard back, the agent does the sensible thing and sends it again. comfyui has no way to know that's a retry. it queues the job a second time, on a gpu someone is paying for by the second.
+
+### what it installs
+
+a lot of comfyui's power is in custom nodes, packs of python that anyone can publish. installing one means running its code, at import time, in the same process as everything else on the machine, including whatever keys are there. in october 2025, a node pack posing as a 4k upscaler shipped an infostealer and was downloaded 790 times before it was pulled.[^upscaler] some agent tools let the agent install node packs directly.
+
+### the common thread
+
+every one of these is caught, in practice, by a person looking. the canvas refuses the bad wire. the person sees the black image, notices the run was slow, doesn't click queue twice, and thinks before installing a node pack from a stranger.
+
+<FigNotice />
+
+an agent doesn't look. it reads `success`, moves on, and does it again at scale. so the job isn't to give agents comfyui. it's to give them comfyui with the person's checks built in, as code, so the agent gets told what a person would have noticed.
+
+## <Icon name="sparkles" />what already exists
+
+queueing a workflow from an agent is solved. comfy org's own mcp server (mcp is the protocol agents use to call tools) has 42 tools in beta. it validates graphs, reports the failing node with a traceback, and asks before it spends money on paid models.[^comfy-mcp] that's good work, and nodeship doesn't rebuild it.
+
+research has mostly asked whether an agent can *write* a workflow. on comfybench, the best agent got 56% of 200 tasks to execute, and a judge model said 32.5% did what was asked. on creative tasks it was 15%.[^comfybench]
+
+nodeship works on the part after that: changing a workflow safely, knowing whether a run worked, and keeping a record a retry can't fool. it's an engineer for comfyui that other agents call over mcp, and it has been in progress since january.
+
+<Note>the first commit is from 23 january 2026. the main file was called <code>we_vibin.py</code>. it became <code>nodeship_cli.py</code> a month later.</Note>
+
+## <Icon name="shield" />the bet: refusals and facts
+
+nodeship never tells an agent something code didn't check. here's what an answer looks like. an agent asked nodeship for a music bed with seed `9563392`. thirty-two seconds later, this came back:
 
 ```json
 "status": "succeeded",
@@ -32,31 +105,9 @@ an agent asked nodeship for a music bed with seed `9563392`. thirty-two seconds 
 
 <Note>the hashes are cut short here. the real answer carries full sha-256s for the file, the workflow and every model it loaded.</Note>
 
-nothing in that answer is a guess. the file has a hash, the run has a time, and the workflow that made it has a hash too, so the same call tomorrow can be checked against today's. the rest of this note is about why that matters, and what it took to make answers like that true.
+`succeeded` on its own would mean as little as comfyui's `success`. what's different is everything around it, and none of it is a guess. the file has a hash, the run has a time, and the workflow that made it has a hash too, so the same call tomorrow can be checked against today's. edits work the same way.
 
-## <Icon name="sparkles" />why build this
-
-over the last year and a half, comfyui has become the place where the craft of generative media gets written down. a workflow is a graph of nodes, such as load a model, encode a prompt, sample and decode, wired output to input. someone who understands samplers and vaes builds the graph once, and after that anyone can run it to make a story, a song or a moving character.
-
-agents didn't get that. an agent that can hold a story's continuity and plan a shot list still gets a text-to-image endpoint and a prompt box (figure 1). if agents are going to distil a craft and do it well, they need a tool as strong as the one people got, and it has to be safe to use without a person watching every step.
-
-so nodeship is an engineer for comfyui that other agents call over mcp, the protocol agents use to call tools. it changes graphs, runs them on a gpu, checks what came out, and keeps a record that survives a crash.
-
-<Note>the first commit is from 23 january 2026. the main file was called <code>we_vibin.py</code>. it became <code>nodeship_cli.py</code> a month later.</Note>
-
-## <Icon name="search" />what already exists
-
-queueing a workflow from an agent is solved. comfy org's own mcp server has 42 tools in beta, validates graphs, reports the failing node with a traceback, and asks before it spends money on paid models.[^comfy-mcp]
-
-research has mostly asked whether an agent can *write* a workflow. on comfybench, the best agent got 56% of 200 tasks to execute, and a judge model said 32.5% did what was asked. on creative tasks it was 15%.[^comfybench]
-
-the question nodeship asks starts after that. once an agent has a workflow, can it change one input without breaking a wire three nodes away? can it tell a run that worked from a run that merely finished? if the network drops after a job is accepted, does the retry start a second, paid, identical job?
-
-there's also the question of trust. in october 2025, a node pack posing as a 4k upscaler shipped an infostealer and was downloaded 790 times before it was pulled.[^upscaler] every custom node is a stranger's python running next to your keys.
-
-## <Icon name="shield" />the bet: refusals and facts
-
-an agent never edits workflow json in nodeship. it sends ops, and every batch applies at a known revision or not at all. when an op is wrong, the agent gets a refusal it can act on.
+an agent never edits workflow json in nodeship. it names ports instead of counting outputs, so a wrong `["4", 1]` can't slip through: a wire is either the right type or refused. it sends ops, and every batch applies at a known revision or not at all. when an op is wrong, the agent gets a refusal it can act on.
 
 here is an agent trying to wire an image output into a sampler's latent input:
 
