@@ -28,8 +28,8 @@ const { Content } = await render(post);
   </article>
   {(newer || older) && (
     <nav class="pager" aria-label="more posts">
-      {older && <a class="prev" href={`/learnings/${older.id}/`}><small>← older</small><span class="pager-title">{older.data.title}</span></a>}
-      {newer && <a class="next" href={`/learnings/${newer.id}/`}><small>newer →</small><span class="pager-title">{newer.data.title}</span></a>}
+      {older && <a class="prev" href={`/learnings/${older.id}/`}><small>◀ older</small><span class="pager-title">{older.data.title}</span></a>}
+      {newer && <a class="next" href={`/learnings/${newer.id}/`}><small>newer ▶</small><span class="pager-title">{newer.data.title}</span></a>}
     </nav>
   )}
   <script>

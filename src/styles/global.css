@@ -61,7 +61,7 @@ header a:hover, footer a:hover { color: var(--fg); }
 .icon-link:hover { color: var(--fg); }
 .icon { display: block; }
 nav a[aria-current="page"] { color: var(--accent); }
-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
+nav a[aria-current="page"]::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 0; background: var(--accent); }
 footer .links { display: flex; gap: 0.5rem; margin-right: -6px; }
 button#theme { background: none; border: 0; font: inherit; cursor: pointer; }
 button#theme:hover { color: var(--fg); }
@@ -160,7 +160,7 @@ sup a { text-decoration: none; color: var(--accent-2); padding: 0 0.1em; }
 
 /* now line */
 .now { display: flex; align-items: baseline; gap: 0.6rem; margin: 1.75rem 0 2.5rem; }
-.now .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; transform: translateY(-1px); }
+.now .dot { width: 8px; height: 8px; border-radius: 0; background: var(--accent); flex: none; transform: translateY(-1px); }
 .now-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   .now .dot { animation: rec 2.4s ease-in-out infinite; }
@@ -204,7 +204,7 @@ section { margin-top: 3.25rem; }
 .work li { position: relative; display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; padding: 0 0 1.4rem 1.25rem; }
 .work li::before { content: ""; position: absolute; left: 3px; top: 0.6rem; bottom: -0.6rem; width: 1px; background: var(--faint); }
 .work li:last-child::before { display: none; }
-.work li::after { content: ""; position: absolute; left: 0; top: 0.55rem; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); }
+.work li::after { content: ""; position: absolute; left: 0; top: 0.55rem; width: 6px; height: 6px; border-radius: 0; background: var(--accent-2); }
 .work li.current::after { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 .work .when { font-size: 0.78rem; color: var(--muted); padding-top: 0.1rem; }
 .work li.current .when { color: var(--accent); }
@@ -346,3 +346,39 @@ article h2 .icon { display: inline-block; vertical-align: -3px; margin-right: 0.
   .stage-clear .stage-title span { display: inline-block; animation: blink 1.2s steps(1) infinite; }
 }
 @keyframes blink { 50% { opacity: 0; } }
+
+/* pixel tidbits across the site */
+.eyebrow, .year, .now-label, .when, .p-stars, .pager small, .contrib figcaption, footer .build, ul.posts time, .meta time, .meta span { font-family: var(--font-pixel); letter-spacing: 0.02em; }
+footer .build { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.68rem; }
+.foot-sprite { width: 12px; height: 15px; }
+.foot-sprite .sprite-body { fill: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  footer:hover .foot-sprite { animation: hop 0.5s steps(2) 1; }
+}
+@keyframes hop { 50% { transform: translateY(-3px); } }
+
+/* game-menu cursor on lists */
+ul.posts li { position: relative; }
+ul.posts li > a::before {
+  content: "▶"; position: absolute; left: -1.1rem; top: calc(0.35rem + 0.45em); font-size: 0.6rem; line-height: 1; color: var(--accent);
+  opacity: 0; transform: translateX(-3px);
+}
+ul.posts li > a:hover::before, ul.posts li > a:focus-visible::before { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  ul.posts li > a::before { transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out); }
+}
+@media (max-width: 540px) { ul.posts li > a::before { display: none; } }
+
+/* 404 */
+.game-over { text-align: center; padding: 3rem 0 1rem; }
+.over-sprite { width: 48px; height: 60px; margin: 0 auto 1.5rem; }
+.game-over h1 { font-family: var(--font-pixel); font-size: 2.2rem; text-transform: uppercase; color: var(--accent); margin: 0 0 1rem; }
+.game-over .continue { font-family: var(--font-pixel); margin-top: 2rem; }
+.game-over .continue a { margin: 0 0.6rem; text-decoration: none; }
+@media (prefers-reduced-motion: no-preference) { .game-over .continue { animation: blink 1.2s steps(1) infinite; } .game-over .continue:hover, .game-over .continue:focus-within { animation: none; } }
+
+/* project cards and focus chips get notched pixel corners */
+.projects a, .chips li { border-radius: 0; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+.projects a { position: relative; }
+.p-name::before { content: "▶"; position: absolute; left: 0.3rem; font-size: 0.55rem; margin-top: 0.3em; color: var(--accent); opacity: 0; }
+.projects a:hover .p-name::before, .projects a:focus-visible .p-name::before { opacity: 1; }

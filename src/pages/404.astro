@@ -1,8 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
+import Sprite from "../components/post/Sprite.astro";
 ---
 <Base title="not found">
-  <h1>404</h1>
-  <p>this page doesn't exist. maybe i never wrote it down.</p>
-  <p><a href="/" class="more">← back home</a> &nbsp; <a href="/learnings/" class="more">browse learnings →</a></p>
+  <div class="game-over">
+    <Sprite class="over-sprite" />
+    <h1>game over</h1>
+    <p>404. this page doesn't exist. maybe i never wrote it down.</p>
+    <p class="continue">continue? <a href="/">▶ home</a> <a href="/learnings/">▶ learnings</a></p>
+  </div>
 </Base>
