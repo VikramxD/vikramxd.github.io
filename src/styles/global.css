@@ -269,3 +269,9 @@ section { margin-top: 3.25rem; }
 article h2 .icon { display: inline-block; vertical-align: -3px; margin-right: 0.55rem; color: var(--accent); }
 .appendix { margin-top: 4rem; border-top: 1px solid var(--faint); padding-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
 .appendix h3 { color: var(--fg); font-size: 0.9rem; margin-top: 1.75rem; }
+.contents { margin: 0 0 2.75rem; }
+.contents ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+.contents a { display: flex; align-items: center; gap: 0.85rem; padding: 0.4rem 0.5rem; margin-inline: -0.5rem; border-radius: 6px; text-decoration: none; color: var(--fg); }
+.contents a:hover { background: var(--code-bg); }
+.contents .icon { flex: none; color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .contents a { transition: background 0.15s var(--ease-out); } }

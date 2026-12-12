@@ -14,12 +14,23 @@ import FigStale from "../../components/post/FigStale.astro";
 import FigResident from "../../components/post/FigResident.astro";
 import FigTwice from "../../components/post/FigTwice.astro";
 import FigNotice from "../../components/post/FigNotice.astro";
+import Contents from "../../components/post/Contents.astro";
 
 <p class="dek">comfyui gave people a way to build generative media without knowing how the models work. agents never got the same tool, because everything that keeps comfyui safe assumes a person is looking. this is the opening note on nodeship, a system that lets an agent change, run and keep comfyui workflows, and only ever tells it things code can check.</p>
 
 <FigSlot />
 
 <Byline published="12 december 2026" series="nodeship, part 0" status="in progress since january" />
+
+<Contents items={[
+  { icon: "graph", title: "comfyui, for people", id: "comfyui-for-people" },
+  { icon: "blind", title: "the problem, from the agent's side", id: "the-problem-from-the-agents-side" },
+  { icon: "slot", title: "what already exists", id: "what-already-exists" },
+  { icon: "plug", title: "the bet: refusals and facts", id: "the-bet-refusals-and-facts" },
+  { icon: "bug", title: "three bugs that defined it", id: "three-bugs-that-defined-it" },
+  { icon: "unlocked", title: "limitations", id: "limitations" },
+  { icon: "series", title: "what comes next", id: "what-comes-next" },
+]} />
 
 ## <Icon name="graph" />comfyui, for people
 
