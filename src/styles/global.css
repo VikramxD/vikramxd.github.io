@@ -312,7 +312,8 @@ article h2 .icon { display: inline-block; vertical-align: -3px; margin-right: 0.
   height: 100%; width: calc(var(--p) * 100%);
   background: repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 12px);
 }
-.progress-rider { position: absolute; top: 7px; left: calc(var(--p) * (100% - 20px)); }
+.progress-rider { position: absolute; top: 7px; left: calc(var(--p) * (100% - 20px)); opacity: 0; transition: opacity 200ms var(--ease-out); }
+.progress.started .progress-rider { opacity: 1; }
 .progress.walking .f2 { display: inline; animation: step 0.24s steps(1) infinite; }
 .progress.walking .f1 { animation: step 0.24s steps(1) -0.12s infinite; }
 .progress.done .sprite-body { fill: var(--accent); }

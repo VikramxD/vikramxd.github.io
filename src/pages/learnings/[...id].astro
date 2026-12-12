@@ -66,7 +66,8 @@ const { Content } = await render(post);
     // pixel reading bar: blocks fill as you read, the sprite walks while you scroll
     const bar = document.querySelector<HTMLElement>(".progress");
     const art = document.querySelector("article");
-    if (bar && art) {
+    // only on posts long enough to need it
+    if (bar && art && art.scrollHeight > innerHeight * 2) {
       let raf = 0, idle = 0;
       const paint = () => {
         raf = 0;
@@ -74,6 +75,7 @@ const { Content } = await render(post);
         const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
         bar.style.setProperty("--p", p.toFixed(4));
         bar.classList.toggle("done", p > 0.995);
+        bar.classList.toggle("started", p > 0.01);
       };
       addEventListener("scroll", () => {
         if (!raf) raf = requestAnimationFrame(paint);
