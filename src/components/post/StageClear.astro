@@ -1,11 +1,11 @@
 ---
-// A pixel "stage clear" card for the end of a series part.
+// End-of-part card. "checkpoint" because in comfyui that's what you load to pick up where you left off.
 import Sprite from "./Sprite.astro";
-interface Props { stage: string; next: string }
-const { stage, next } = Astro.props;
+interface Props { stage: string; next: string; href?: string }
+const { stage, next, href } = Astro.props;
 ---
 <div class="stage-clear" role="note">
   <Sprite class="stage-sprite" />
-  <p class="stage-title">{stage} clear <span aria-hidden="true">★</span></p>
-  <p class="stage-next">next: {next}</p>
+  <p class="stage-title">checkpoint saved · {stage}</p>
+  <p class="stage-next">load next: {href ? <a href={href}>{next}</a> : next}</p>
 </div>

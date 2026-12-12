@@ -299,6 +299,11 @@ article h2 .icon { display: inline-block; vertical-align: -3px; margin-right: 0.
 .sprite-body { fill: var(--fg); }
 .sprite-eye { fill: var(--bg); }
 .sprite .f2 { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sprite-eye { transform-box: fill-box; transform-origin: center; animation: lid 6.5s infinite; }
+  .foot-sprite .sprite-eye { animation-delay: -2.4s; }
+}
+@keyframes lid { 0%, 95%, 100% { transform: none; } 96.5% { transform: scaleY(0.15); } }
 
 /* reading bar: chunky blocks, sprite rides the end */
 .progress { position: fixed; inset: 0 0 auto 0; height: 6px; z-index: 20; opacity: 0; pointer-events: none; --p: 0; }
@@ -316,7 +321,7 @@ article h2 .icon { display: inline-block; vertical-align: -3px; margin-right: 0.
 @media (max-width: 540px) { .progress-rider { display: none; } }
 
 /* pixel labels */
-.byline span, .sketch .fig-n, .media .fig-n, .copy, .rail span, .note-tag { font-family: var(--font-pixel); letter-spacing: 0.02em; }
+.byline span, .note-tag { font-family: var(--font-pixel); letter-spacing: 0.02em; }
 .byline span { text-transform: lowercase; color: var(--accent); font-size: 0.66rem; }
 
 /* notes as pixel dialog boxes: a 2px border with stepped corners */
@@ -336,19 +341,18 @@ article h2 .icon { display: inline-block; vertical-align: -3px; margin-right: 0.
 @media (min-width: 1200px) { .note { border: 0; padding: 0.7rem 0.85rem 0.75rem; } }
 
 /* stage clear card at the end of a part */
-.stage-clear { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.2rem 1rem; margin: 3.5rem 0 2.5rem; padding: 1rem 1.25rem;
-  border: 2px dashed var(--accent); font-family: var(--font-pixel); }
+.stage-clear { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.25rem 1rem; margin: 3.5rem 0 2.5rem; padding: 0.9rem 1.1rem;
+  border: 1px solid var(--faint); }
 .stage-clear p { margin: 0; }
-.stage-sprite { grid-row: span 2; width: 32px; height: 40px; }
-.stage-title { font-size: 1.05rem; color: var(--accent); text-transform: uppercase; }
-.stage-next { font-size: 0.7rem; color: var(--muted); }
-@media (prefers-reduced-motion: no-preference) {
-  .stage-clear .stage-title span { display: inline-block; animation: blink 1.2s steps(1) infinite; }
-}
+.stage-sprite { grid-row: span 2; width: 24px; height: 30px; }
+.stage-title { font: 0.72rem var(--font-pixel); color: var(--accent); letter-spacing: 0.04em; }
+.stage-next { font-size: 0.85rem; color: var(--fg); }
+.stage-next a { text-decoration-color: var(--accent); }
+
 @keyframes blink { 50% { opacity: 0; } }
 
 /* pixel tidbits across the site */
-.eyebrow, .year, .now-label, .when, .p-stars, .pager small, .contrib figcaption, footer .build, ul.posts time, .meta time, .meta span { font-family: var(--font-pixel); letter-spacing: 0.02em; }
+.eyebrow, .now-label, footer .build { font-family: var(--font-pixel); letter-spacing: 0.02em; }
 footer .build { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.68rem; }
 .foot-sprite { width: 12px; height: 15px; }
 .foot-sprite .sprite-body { fill: var(--muted); }
@@ -371,14 +375,22 @@ ul.posts li > a:hover::before, ul.posts li > a:focus-visible::before { opacity: 
 
 /* 404 */
 .game-over { text-align: center; padding: 3rem 0 1rem; }
-.over-sprite { width: 48px; height: 60px; margin: 0 auto 1.5rem; }
-.game-over h1 { font-family: var(--font-pixel); font-size: 2.2rem; text-transform: uppercase; color: var(--accent); margin: 0 0 1rem; }
-.game-over .continue { font-family: var(--font-pixel); margin-top: 2rem; }
-.game-over .continue a { margin: 0 0.6rem; text-decoration: none; }
-@media (prefers-reduced-motion: no-preference) { .game-over .continue { animation: blink 1.2s steps(1) infinite; } .game-over .continue:hover, .game-over .continue:focus-within { animation: none; } }
+
+.game-over h1 { font-size: 1.4rem; margin: 0 0 0.75rem; }
+.game-over .code { font: 0.72rem var(--font-pixel); color: var(--accent); letter-spacing: 0.06em; margin: 0 0 0.5rem; }
+.game-over .wire { display: block; margin: 0 auto 1.25rem; }
+.game-over .continue { margin-top: 1.75rem; color: var(--muted); }
+.game-over .continue a { text-decoration-color: var(--accent); }
+
 
 /* project cards and focus chips get notched pixel corners */
 .projects a, .chips li { border-radius: 0; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
 .projects a { position: relative; }
 .p-name::before { content: "▶"; position: absolute; left: 0.3rem; font-size: 0.55rem; margin-top: 0.3em; color: var(--accent); opacity: 0; }
 .projects a:hover .p-name::before, .projects a:focus-visible .p-name::before { opacity: 1; }
+
+.contrib .sprite rect { animation: none; stroke: none; }
+.contrib .perch { cursor: help; }
+@media (prefers-reduced-motion: no-preference) {
+  .contrib .perch:hover { animation: hop 0.5s steps(2) 1; }
+}

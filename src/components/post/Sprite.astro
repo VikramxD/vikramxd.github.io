@@ -1,11 +1,11 @@
 ---
 // The little worker as a pixel sprite. Two leg frames; .walk swaps them.
-interface Props { class?: string }
-const { class: cls } = Astro.props;
+interface Props { class?: string; [attr: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
 const body = ["..XXXX..", ".XXXXXX.", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", ".XXXXXX."];
 const px = body.flatMap((row, y) => [...row].flatMap((c, x) => (c === "X" ? [[x, y]] : [])));
 ---
-<svg class:list={["sprite", cls]} viewBox="0 0 8 10" width="16" height="20" shape-rendering="crispEdges" aria-hidden="true">
+<svg class:list={["sprite", cls]} viewBox="0 0 8 10" width="16" height="20" shape-rendering="crispEdges" aria-hidden="true" {...rest}>
   <g class="sprite-body">{px.map(([x, y]) => <rect x={x} y={y} width="1" height="1" />)}</g>
   <g class="sprite-eye"><rect x="2" y="3" width="1" height="2" /><rect x="5" y="3" width="1" height="2" /></g>
   <g class="sprite-body f1"><rect x="2" y="8" width="1" height="2" /><rect x="5" y="8" width="1" height="2" /></g>

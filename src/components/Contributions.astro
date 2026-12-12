@@ -2,6 +2,7 @@
 // GitHub contribution graph, fetched at build time and drawn in the site's accent.
 // Quiet days are purple, busy days are neon green. Refreshed by the daily rebuild job.
 // If GitHub can't be reached, it renders nothing.
+import Sprite from "./post/Sprite.astro";
 interface Props { user: string }
 const { user } = Astro.props;
 
@@ -31,12 +32,18 @@ try {
 const total = days.reduce((n, d) => n + d.count, 0);
 const weeks = days.length ? Math.max(...days.map((d) => d.week)) + 1 : 0;
 const cell = 10, gap = 3, step = cell + gap;
+// the sprite perches on the busiest week
+const byWeek = new Map<number, number>();
+for (const d of days) byWeek.set(d.week, (byWeek.get(d.week) ?? 0) + d.count);
+const [peakWeek, peakCount] = [...byWeek].reduce((a, b) => (b[1] > a[1] ? b : a), [0, 0]);
+const peakDate = days.find((d) => d.week === peakWeek)?.date;
+const lift = 15;
 const fmt = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).toLowerCase();
 ---
 {days.length > 0 && (
   <figure class="contrib">
     <a href={`https://github.com/${user}`} aria-label={`${total} github contributions in the last year`}>
-      <svg viewBox={`0 0 ${weeks * step - gap} ${7 * step - gap}`} role="img" aria-hidden="true">
+      <svg viewBox={`0 -${lift} ${weeks * step - gap} ${7 * step - gap + lift}`} role="img" aria-hidden="true">
         {days.map((d) => (
           <rect
             x={d.week * step} y={d.weekday * step} width={cell} height={cell} rx="2"
@@ -45,6 +52,12 @@ const fmt = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en
             <title>{d.count === 0 ? "no" : d.count} contribution{d.count === 1 ? "" : "s"} on {fmt(d.date)}</title>
           </rect>
         ))}
+        {peakDate && (
+          <g class="perch">
+            <title>busiest week: {peakCount} contributions, from {fmt(peakDate)}</title>
+            <Sprite x={peakWeek * step} y={-lift + 1} width={cell} height={lift - 2} />
+          </g>
+        )}
       </svg>
     </a>
     <figcaption>
