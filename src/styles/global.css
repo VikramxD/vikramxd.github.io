@@ -186,6 +186,21 @@ figcaption { font: 0.78rem var(--font-meta); color: var(--muted); margin-top: 0.
 .fig-forward .frame { fill: var(--code-bg); }
 .fig-forward .pts circle { fill: var(--accent-2); }
 .fig-forward text { font: 10px var(--font-meta); fill: var(--muted); }
+.fig-sys, .fig-rounds { display: block; width: 100%; height: auto; }
+.fig-sys text, .fig-rounds text { font: 13px var(--font-meta); fill: var(--fg); }
+.fig-sys text.m { font-size: 11.5px; fill: var(--muted); }
+.fig-sys .b { fill: var(--code-bg); stroke: var(--faint); }
+.fig-sys .core { fill: color-mix(in srgb, var(--accent-2) 10%, var(--bg)); stroke: var(--accent-2); }
+.fig-sys .gpu { fill: color-mix(in srgb, var(--accent) 16%, var(--bg)); stroke: var(--accent); }
+.fig-sys .a { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.fig-rounds rect { stroke-width: 1.2; }
+.fig-rounds .fail { fill: color-mix(in srgb, #e5534b 14%, var(--bg)); stroke: #e5534b; }
+.fig-rounds .ok { fill: color-mix(in srgb, var(--accent) 16%, var(--bg)); stroke: var(--accent); }
+.fig-rounds .run { fill: color-mix(in srgb, var(--accent-2) 14%, var(--bg)); stroke: var(--accent-2); }
+details.toc { border: 1px solid var(--faint); border-radius: 6px; padding: 0.6rem 1rem; margin: 0 0 2rem; font-size: 0.9em; }
+details.toc summary { cursor: pointer; color: var(--muted); }
+details.toc ol { margin: 0.5rem 0 0.2rem; }
+details.toc a { text-decoration: none; }
 article table { margin: 1.5rem 0; }
 
 /* about */
