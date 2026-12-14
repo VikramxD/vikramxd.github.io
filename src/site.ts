@@ -8,7 +8,8 @@ export const SITE = {
   intro:
     "at work i build the machinery behind sokii's stories: characters that remember you, agents that run a scene live, and pipelines that turn a story into a short episode. on the side i take papers in video generation, image generation, and rl to production: implement, beat a baseline, serve. these notes are where that gets written down.",
   // one line, shown next to the record dot on the home page
-  now: "re-implementing generative video papers against a baseline",
+  now: "building nodeship, an engineer for comfyui that other agents call.",
+  nowLink: { label: "part 1 is out", href: "/learnings/building-an-autonomous-comfyui-engineer/" },
   github: "VikramxD", // drives the contribution graph on the home page
   links: [
     { label: "github", href: "https://github.com/VikramxD" },

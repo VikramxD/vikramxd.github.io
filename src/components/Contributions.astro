@@ -37,11 +37,41 @@ const byWeek = new Map<number, number>();
 for (const d of days) byWeek.set(d.week, (byWeek.get(d.week) ?? 0) + d.count);
 const [peakWeek, peakCount] = [...byWeek].reduce((a, b) => (b[1] > a[1] ? b : a), [0, 0]);
 const peakDate = days.find((d) => d.week === peakWeek)?.date;
-const lift = 15;
+const lift = 6;
+// The ghost walks through the grid: in each week it steps to that week's busiest day, so its
+// path traces the year's activity. It hops once at the busiest week, then walks back.
+// The path depends on the data, so the keyframes are built here at build time.
+const busiestDay = (w: number) => days.filter((d) => d.week === w).reduce((a, b) => (b.count > a.count ? b : a)).weekday;
+const path: [number, number][] = [];
+for (let w = 0; w < weeks; w++) {
+  const row = busiestDay(w);
+  if (path.length && path[path.length - 1][1] !== row) path.push([w * step, path[path.length - 1][1]]);
+  path.push([w * step, row * step]);
+}
+const lens = path.map((p, i) => (i ? Math.abs(p[0] - path[i - 1][0]) + Math.abs(p[1] - path[i - 1][1]) : 0));
+const length = lens.reduce((a, b) => a + b, 0);
+const walk = 92, rest = 8; // % of one leg spent walking vs resting at the peak
+const peakIdx = path.findIndex(([x, y]) => x === peakWeek * step && y === busiestDay(peakWeek) * step);
+let run = 0;
+const frames: string[] = [];
+const pct = (n: number) => Math.round(n * 100) / 100;
+path.forEach(([x, y], i) => {
+  run += lens[i];
+  let t = (run / Math.max(length, 1)) * walk + (i > peakIdx ? rest : 0);
+  frames.push(`${pct(t)}% { transform: translate(${x}px, ${y}px); }`);
+  if (i === peakIdx) {
+    frames.push(`${pct(t + rest / 2)}% { transform: translate(${x}px, ${y - 4}px); }`);
+    frames.push(`${pct(t + rest)}% { transform: translate(${x}px, ${y}px); }`);
+  }
+});
+const [peakX, peakY] = path[peakIdx] ?? [0, 0];
+const walkCss = `@keyframes ghost-walk { ${frames.join(" ")} }
+.contrib .walker { transform: translate(${peakX}px, ${peakY}px); --walk: ${Math.round(length / 38)}s; }`;
 const fmt = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).toLowerCase();
 ---
 {days.length > 0 && (
   <figure class="contrib">
+    <style is:inline set:html={walkCss}></style>
     <a href={`https://github.com/${user}`} aria-label={`${total} github contributions in the last year`}>
       <svg viewBox={`0 -${lift} ${weeks * step - gap} ${7 * step - gap + lift}`} role="img" aria-hidden="true">
         {days.map((d) => (
@@ -53,9 +83,9 @@ const fmt = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en
           </rect>
         ))}
         {peakDate && (
-          <g class="perch">
+          <g class="perch walker">
             <title>busiest week: {peakCount} contributions, from {fmt(peakDate)}</title>
-            <Sprite tone="mint" x={peakWeek * step} y={-lift + 1} width={cell} height={lift - 2} />
+            <Sprite tone="mint" x="0" y="-2.5" width={cell} height="12.5" />
           </g>
         )}
       </svg>

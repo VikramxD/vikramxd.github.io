@@ -18,6 +18,7 @@ import FigResident from "../../components/post/FigResident.astro";
 import FigTwice from "../../components/post/FigTwice.astro";
 import Img from "../../components/post/Img.astro";
 import PixelHero from "../../components/post/PixelHero.astro";
+import KeyPoints from "../../components/post/KeyPoints.astro";
 import figComfyBench from "./img/nodeship-0/comfybench.png";
 import figComfyGen from "./img/nodeship-0/comfygen.png";
 import figComfySearch from "./img/nodeship-0/comfysearch.png";
@@ -29,6 +30,16 @@ import figComfyClaw from "./img/nodeship-0/comfyclaw.png";
 
 
 <Byline published="12 december 2026" series="nodeship, part 1" status="in progress since november" />
+
+<KeyPoints>
+
+1. **agents break comfyui in ways a person never would**: a wire into the wrong slot, a black image, the same job run twice. then they report success.
+2. **the checks live in a person's eyes.** the canvas refuses bad wires and a person sees the black image. an agent gets json, and a `success` that only means nothing crashed.
+3. **nodeship writes those checks down as code.** edits are typed ops checked against the install. every edit names the revision it read. every run comes back with timings, hashes and measurements.
+4. **the boring parts are decided.** postgres holds the truth, comfyui runs as its own user, and a person picks what agents can call.
+5. **not done yet:** there's no real sandbox for custom nodes, no benchmark run, and the engineer itself isn't built.
+
+</KeyPoints>
 
 <details class="toc">
 <summary>contents</summary>

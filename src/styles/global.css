@@ -392,8 +392,14 @@ ul.posts li > a:hover::before, ul.posts li > a:focus-visible::before { opacity: 
 
 .contrib .sprite rect { animation: none; stroke: none; }
 .contrib .perch { cursor: help; }
+/* the ghost walks through the year: legs swap frames, the body follows the keyframes built in Contributions.astro */
+.contrib .walker .sprite { filter: drop-shadow(0 0 1.5px var(--bg)); }
 @media (prefers-reduced-motion: no-preference) {
-  .contrib .perch:hover { animation: hop 0.5s steps(2) 1; }
+  .contrib .walker { animation: ghost-walk var(--walk, 40s) linear 1.2s infinite alternate backwards; }
+  .contrib .walker .f2 { display: inline; }
+  .contrib .walker .f1, .contrib .walker .f2 { animation: step 0.5s steps(1) infinite; }
+  .contrib .walker .f2 { animation-delay: -0.25s; }
+  .contrib a:hover .walker, .contrib a:hover .walker g { animation-play-state: paused; }
 }
 
 .media.paper img { background: #fff; padding: 14px; border-color: transparent; }

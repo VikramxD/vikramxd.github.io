@@ -11,7 +11,7 @@ const posts = (await getPosts()).slice(0, 8);
     <h1 class="hello" set:html={SITE.tagline} />
   </section>
   <p class="lead">{SITE.intro}</p>
-  <p class="now"><span class="dot" aria-hidden="true"></span><span class="now-label">now</span> {SITE.now}</p>
+  <p class="now"><span class="dot" aria-hidden="true"></span><span class="now-label">now</span><span>{SITE.now} {SITE.nowLink && <a href={SITE.nowLink.href}>{SITE.nowLink.label} →</a>}</span></p>
   <Contributions user={SITE.github} />
   <section>
     <h2 class="eyebrow">latest notes</h2>
