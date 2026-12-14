@@ -402,7 +402,7 @@ ul.posts li > a:hover::before, ul.posts li > a:focus-visible::before { opacity: 
 
 /* pixel hero */
 .pixel-hero { margin: 0 0 2.25rem; }
-.pixel-hero svg { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--faint); }
+.pixel-hero > svg { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--faint); }
 .pixel-hero figcaption { font: 0.66rem var(--font-pixel); letter-spacing: 0.04em; color: var(--muted); }
 .ph-bg { fill: var(--code-bg); }
 .ph-dot { fill: var(--faint); }
@@ -516,3 +516,20 @@ ul.posts li > a::before {
 .writing { list-style: none; padding: 0; margin: 0; }
 .writing li { margin-bottom: 1rem; }
 .writing .muted-text { margin: 0.2rem 0 0; }
+
+/* part 1 hero: requests in, a checked picture out */
+.ph-ask { fill: none; stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 2 1.5; }
+.ph-ask-box { fill: var(--bg); stroke: var(--faint); stroke-width: 0.6; }
+.ph-edit { fill: var(--accent); opacity: 0.22; }
+.ph-tiny.on { fill: var(--fg); }
+.ph-spark { fill: #f5d55e; }
+.ph-sky { fill: #7cc8f5; }
+.ph-sun { fill: #f5d55e; }
+.ph-hill { fill: #4fb873; }
+.ph-hill.far { fill: #b89bff; }
+.ph-hill.near { fill: #2f8a52; }
+.ph-ok-box { fill: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .ph-spark { animation: say 1.2s steps(1) infinite; }
+  .ph-spark:nth-of-type(2n) { animation-delay: -0.6s; }
+}

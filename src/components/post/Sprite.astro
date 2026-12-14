@@ -3,11 +3,11 @@
 // tone picks a colour; the hem has two frames (.f1/.f2) that .walk swaps, so it wiggles when it moves.
 import type { Tone } from "../../lib";
 interface Props { class?: string; tone?: Tone; [attr: string]: unknown }
-const { class: cls, tone, ...rest } = Astro.props;
+const { class: cls, tone, width = "16", height = "20", ...rest } = Astro.props;
 const body = ["..XXXX..", ".XXXXXX.", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX"];
 const px = body.flatMap((row, y) => [...row].flatMap((c, x) => (c === "X" ? [[x, y]] : [])));
 ---
-<svg class:list={["sprite", cls]} data-tone={tone} viewBox="0 0 8 10" width="16" height="20" shape-rendering="crispEdges" aria-hidden="true" {...rest}>
+<svg class:list={["sprite", cls]} data-tone={tone} viewBox="0 0 8 10" width={width} height={height} shape-rendering="crispEdges" aria-hidden="true" {...rest}>
   <g class="sprite-body">{px.map(([x, y]) => <rect x={x} y={y} width="1" height="1" />)}</g>
   <g class="sprite-shine"><rect x="2" y="1" width="1" height="1" /></g>
   <g class="sprite-eye"><rect x="2" y="3" width="1" height="2" /><rect x="5" y="3" width="1" height="2" /></g>
