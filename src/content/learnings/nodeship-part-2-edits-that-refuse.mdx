@@ -1,0 +1,257 @@
+---
+title: "edits that refuse"
+date: 2026-12-14
+description: "part 2 of the nodeship series. agents never write comfyui json. they send typed ops, every op is checked against the install, a failed check comes back with moves that will work, and a list of ops lands whole or not at all."
+tags: [nodeship, comfyui, agents]
+draft: true
+---
+
+import Icon from "../../components/Icon.astro";
+import Byline from "../../components/post/Byline.astro";
+import Note from "../../components/post/Note.astro";
+import StageClear from "../../components/post/StageClear.astro";
+import KeyPoints from "../../components/post/KeyPoints.astro";
+import PixelHeroRefuse from "../../components/post/PixelHeroRefuse.astro";
+import FigWidgets from "../../components/post/FigWidgets.astro";
+import FigCopy from "../../components/post/FigCopy.astro";
+import FigRefusal from "../../components/post/FigRefusal.astro";
+import FigStale from "../../components/post/FigStale.astro";
+
+<PixelHeroRefuse />
+
+<p class="dek">part 2 of building an autonomous comfyui engineer. an agent that edits a comfyui workflow by writing json breaks it in ways nobody sees until a run fails. nodeship takes the json away and gives the agent fifteen typed commands instead. this post is how those work, and what broke while building them.</p>
+
+<Byline published="draft" series="nodeship, part 2" status="draft, not published" />
+
+<KeyPoints>
+
+1. **agents never write workflow json.** they send ops, typed commands like `set 10.steps = 20`, and nodeship writes the json.
+2. **every op is checked against the install it will run on**, using comfyui's own description of its 1,885 node classes.
+3. **a refusal comes with next moves.** at most five values or a range, and every move it suggests is tested to apply.
+4. **a list of ops lands whole or not at all**, and only on the revision the agent read.
+5. **not measured yet:** there's no evaluation of agents with this against agents writing json. the case here is an argument, not a result.
+
+</KeyPoints>
+
+<details class="toc">
+<summary>contents</summary>
+
+1. [the problem, in one request](#the-problem-in-one-request)
+2. [a workflow file is stranger than the canvas](#a-workflow-file-is-stranger-than-the-canvas)
+3. [settings are stored by position](#settings-are-stored-by-position)
+4. [fifteen ops, in five groups](#fifteen-ops-in-five-groups)
+5. [every op is checked against the install](#every-op-is-checked-against-the-install)
+6. [a refusal is a list of moves that work](#a-refusal-is-a-list-of-moves-that-work)
+7. [a list lands whole or not at all](#a-list-lands-whole-or-not-at-all)
+8. [five bugs that shaped revisions](#five-bugs-that-shaped-revisions)
+9. [how it's tested, and what isn't](#how-its-tested-and-what-isnt)
+
+</details>
+
+## <Icon name="learnings" />the problem, in one request
+
+**an agent asked to change a workflow will edit the json, and the json is easy to get wrong without any error.**
+
+[part 1](/learnings/building-an-autonomous-comfyui-engineer/) walked one request through comfyui from an agent's side: make the image 1024 wide and add an upscaler. a person does that on the canvas in under a minute. the agent did it by editing the saved file, and three things went wrong that a person at the canvas would never have hit:
+
+1. a value landed in the wrong setting, and comfyui loaded the file without complaint.
+2. the mistake only showed up when the run failed, minutes later on a gpu.
+3. two editors working on one workflow could overwrite each other without either noticing.
+
+nodeship's answer for that half of the problem is one rule: an agent never writes workflow json. it sends ops, and nodeship checks every one before anything changes. that sounds like a thin wrapper. it isn't, because the hard part isn't the commands. the hard part is the file underneath them.
+
+## <Icon name="graph" />a workflow file is stranger than the canvas
+
+**nodeship edits the ui format, because it's the only one a person can open again.**
+
+comfyui saves a workflow in two shapes:
+
+| format | what it holds | who reads it |
+|---|---|---|
+| ui format | nodes, links, positions, groups, subgraphs | the canvas |
+| api format | nodes and inputs only, flattened | the server that runs it |
+
+a subgraph is a piece of workflow packed into a single node, which you can reuse. the api format has lost the layout and the subgraph definitions, and the canvas can import it, but the original layout, groups and subgraphs don't come back. so nodeship edits the ui format and refuses to open the api format at all. the ui format is the messier of the two, but an agent that hands back a workflow nobody can open on the canvas hasn't really edited anything.
+
+nodes are addressed the way the api format addresses them:
+
+- `10` is node 10 at the top level.
+- `33:8` is node 8 inside the subgraph that node 33 is an instance of.
+- `33:7:8` is one level deeper.
+
+only exact ids count. `" 10"`, `"010"` and `"10 "` are all refused, because an id that almost matches is the kind of mistake that should fail loudly. and because the canvas renumbers the inside of a subgraph when two definitions share ids, nodeship also keeps a second key for every node that no renumbering can change. that second key comes back in the bugs.
+
+<Note>a subgraph definition can have many instances. setting a value on `33:8` changes it in every instance, which is what the canvas does too.</Note>
+
+## <Icon name="blind" />settings are stored by position
+
+**a node's settings are a list matched by position, and the canvas adds slots the server doesn't know about.**
+
+this is the single worst thing about the ui format. settings aren't stored by name. they're a flat list called `widgets_values`, and the positions don't line up with the settings comfyui reports.
+
+the seed is the classic case. ask comfyui's server what a ksampler takes and it lists six inputs: seed, steps, cfg, sampler, scheduler and denoise. the seed carries one extra flag, `control_after_generate`, and the canvas turns that flag into a seventh widget: what to do with the seed after each run, fixed, increment, decrement or randomize. the server never receives a value for it. the file still stores one, in its own slot:
+
+```json
+[0, "fixed", 20, 8.0, "euler", "simple", 1.0]
+```
+
+an agent that counts positions from the server's list writes 20 steps into position 1. that's the seed control, and every value after it lands one slot off. comfyui loads the file without complaint. other settings take no slot at all, and some take two.
+
+<FigWidgets n={1} />
+
+nodeship doesn't guess at this. it copies the rules the canvas itself uses to lay out the slots, including this one:
+
+```python
+def _controlled(kind, name, options):
+    """The frontend gives an INT named seed or noise_seed a control widget unless told not to."""
+    flag = options.get("control_after_generate")
+    if kind == "INT" and flag is None:
+        return name in ("seed", "noise_seed")
+    return bool(flag) and kind in ("INT", "FLOAT", "COMBO")
+```
+
+from those rules it knows which slot each named setting lives in. when it adds a node, it writes `"fixed"` into the control slot, so the node looks exactly like one a person dragged onto the canvas. the agent only ever says `set 10.steps = 20`. it never sees a position.
+
+## <Icon name="plug" />fifteen ops, in five groups
+
+**everything an agent can do to a workflow is one of fifteen ops.**
+
+| group | ops | what they do |
+|---|---|---|
+| wiring | `connect`, `disconnect`, `insert_between` | link an output to an input by name, drop a link, or splice a node into an existing link |
+| values | `set`, `swap_model`, `expose` | set one setting by name, point a loader at another model file, or make a setting an input of the finished workflow |
+| nodes | `add`, `remove`, `set_title`, `set_mode` | add a node with comfyui's defaults, remove one with its links, rename it, or mute or bypass it |
+| structure | `subgraph_extract`, `subgraph_inline`, `add_block`, `inline_vars` | wrap nodes into a subgraph, dissolve one, drop in a saved package, or replace "wireless" helper nodes with real links |
+| history | `revert_to` | restore an earlier revision, as the only op in its list |
+
+ports are named, never counted. an output is a node and an output name, and an input is a node and an input name. an op can also refer to a node added earlier in the same list by a local name like `$up`, so an agent can add a node and wire it in one go.
+
+here's the real batch from the tests for the upscaler in part 1's request. it adds the upscaler, splices it in front of the save node, and exposes its scale:
+
+```json
+[{"op": "add", "class_name": "ImageScaleBy", "as_name": "up",
+  "widgets": [{"name": "scale_by", "value": 2.0}]},
+ {"op": "insert_between", "input": {"node": "19", "input": "images"}, "node": "$up"},
+ {"op": "expose", "node": "$up", "widget": "scale_by", "name": "scale",
+  "default": 2.0, "min": 1.0, "max": 4.0}]
+```
+
+<Note>trimmed for reading. the real schema makes every field explicit, with nulls where nothing is set.</Note>
+
+the schema is closed. an extra key fails, a missing key fails, and writing a port as the string `"19.images"` fails. a test checks that the published schema and the parser reject exactly the same inputs, so an agent reading the schema is never told one thing and held to another.
+
+## <Icon name="bug" />every op is checked against the install
+
+**edits are checked against the install the workflow will run on, so a missing node is caught at edit time, not on the gpu.**
+
+every check reads a recorded snapshot of `/object_info`, comfyui's own description of every node class an install has, with its inputs, types and limits. the snapshots in the tests describe 1,885 node classes each. a node that exists on my machine but not on the gpu worker is refused when the agent adds it, with its own code: the class exists, just not here.
+
+per op, nodeship checks five things:
+
+1. **numbers** are finite, in range, and whole when the setting is whole. `true` doesn't count as 1.
+2. **choices** are in the list.
+3. **port types** meet. comfyui's wildcard type matches anything.
+4. **links** stay inside one graph. a link can't cross into or out of a subgraph.
+5. **loops** don't form. a depth-first search from the target looks for the source, and a node linked to itself counts.
+
+some problems are worth reporting without refusing the edit. nodeship calls those findings. a value off a setting's step grid gets the two nearest values that are on it. a model file that isn't pinned to an exact version gets flagged. and an input left unconnected is reported when the edit commits, not per op, because halfway through a list, a node you just added is supposed to be unconnected.
+
+## <Icon name="slot" />a refusal is a list of moves that work
+
+**when a check fails, the agent gets a code, what went wrong, and at most five moves, each tested to apply.**
+
+there are eighteen refusal codes, each meaning one thing. a refusal looks like this:
+
+```json
+{"code": "VALUE_NOT_IN_LIST",
+ "node": {"path": "10", "class": "KSampler"},
+ "detail": "sampler_name 'eulerr' is not one of the sampler's choices",
+ "allowed": {"values": ["euler", "euler_cfg_pp", "euler_ancestral", "..."], "total": 46, "view": "params"},
+ "op_index": 0,
+ "applied": false,
+ "note": "nothing was applied, and later ops were not checked"}
+```
+
+<Note>illustrative, built from the shape and a real test case. the exact detail text and list differ.</Note>
+
+`allowed` is the part that matters. it takes one of two forms:
+
+- **a range**, for a number out of range. `cfg = 1000` comes back with the minimum, maximum and step.
+- **at most five values**, for everything else, plus the total and which read call lists them all. handing an agent all forty-six samplers is another way of not helping.
+
+how the five are picked depends on the mistake. for a typo like `eulerr`, or a class called `KSamplr`, they're ranked by string similarity with python's `difflib`:
+
+```python
+def ranked(given, choices, limit=ALLOWED_LIMIT):
+    text = str(given).lower()
+    return tuple(sorted(choices, key=lambda c: -SequenceMatcher(None, text, str(c).lower()).ratio())[:limit])
+```
+
+for a wire of the wrong type, they're the ports the wire could legally go to instead, starting with the two ends the agent named. each of those ports is also checked for loops, so `allowed` never suggests a move that would itself be refused. a test enforces that: it takes every port a type mismatch suggests, applies each one, and all of them have to land.
+
+<FigRefusal n={2} />
+
+that property is the point of the whole design. a refusal isn't a dead end. it's a short list of moves, and every one of them works.
+
+## <Icon name="plug" />a list lands whole or not at all
+
+**nodeship runs every list of ops on a copy, and swaps the copy in only when every op passed.**
+
+an agent sends ops as a list. if op 3 of 5 sets `upscale_method = "bicubik"`, the agent gets back:
+
+1. `op_index: 3`, so it knows which op failed.
+2. `bicubic` among the allowed values, so it knows the fix.
+3. a workflow exactly as it was before op 0, so there's nothing to clean up.
+
+<FigCopy n={3} />
+
+once one op is refused, the whole edit is refused. trying to commit it anyway raises the same refusal again. that wasn't always true, and it's the first of the bugs below.
+
+## <Icon name="series" />five bugs that shaped revisions
+
+**an agent names the revision it read, and its ops apply only if that's still the current one.**
+
+every workflow carries a revision number that goes up by one each time a list of ops changes it. three rules sit on top of that:
+
+1. a list that changes nothing doesn't bump the revision.
+2. sending the same list again at the same revision returns the first result, marked as a replay, instead of applying it twice. that's what makes retries safe.
+3. undo is an edit. `revert_to` copies an older revision forward as a new one and reports what it undid, so history only grows.
+
+most of that came from it being wrong first. five bugs, each from the git history:
+
+| bug | what happened | the fix |
+|---|---|---|
+| a refusal didn't end the edit | code that caught a refusal and carried on could still commit the earlier ops | removed every hand-written rollback. a refusal is final for the whole edit |
+| a replay answered for the wrong revision | after someone else committed, replaying an old list still returned its old result instead of "stale" | one condition: a replay counts only if its commit is still the latest |
+| `allowed` suggested loops | a type mismatch suggested every port of the right type, including ones that closed a loop | loop-check every suggestion, and test that every suggestion applies |
+| an out-of-date edit was told the node didn't exist | an agent on revision 0 sent an op for node 53, added at revision 1, and was told node 53 didn't exist | check the revision before any op. and only a real integer counts, so `true` isn't revision 1 |
+| ids moved mid-list | an edit in one subgraph renumbered a later one, so a later op in the same list hit a different node | pin every id to what it meant when the list started, and refuse with the id it should have used |
+
+<FigStale n={4} />
+
+the fourth one is the bug from part 1. the agent was told the right fact, node 53 doesn't exist on the revision you read, in the wrong order, so it went looking for the wrong fix.
+
+the revisions now live in postgres, in a draft store that keeps every revision's ops and result. committing is one conditional update that succeeds only if the revision is still the one the writer read, so two writers can't both win. a draft nobody touches for thirty days is collected, and an edit that arrives after that gets its own refusal.
+
+<Note>the draft store is on a branch that isn't merged yet. everything else in this post is on main.</Note>
+
+## <Icon name="unlocked" />how it's tested, and what isn't
+
+**185 tests check nodeship against comfyui's own behaviour. nothing yet checks it against random input, or measures whether agents do better with it.**
+
+the edit model is about 3,700 lines. the tests i trust most are the ones that compare against comfyui itself, not against nodeship's idea of comfyui:
+
+1. every edit is converted to the api format through a recording of the canvas's own conversion. if nodeship writes something the canvas would read differently, the test fails.
+2. every refusal code has a case that produces it.
+3. an empty edit leaves eighteen real workflows exactly as they were, checked by hashing their parsed contents.
+4. two threads committing at once queue up instead of interleaving.
+
+three gaps, in the order i'd close them:
+
+1. **no randomised tests.** every test is a case someone wrote down. a generator throwing random op lists at real workflows would probably have found the five bugs above sooner.
+2. **no evaluation.** nobody has measured agents editing with nodeship against agents writing json. until that exists, this post is an argument, not a result.
+3. **similarity is spelling, not meaning.** `difflib` is good at `eulerr` and bad at "a different sampler", so it can suggest `euler_cfg_pp` when you wanted something else entirely.
+
+part 3 moves to the other half of the problem: the workflow runs, and nodeship has to know whether the run actually worked.
+
+<StageClear stage="part 2" next="part 3, runs that prove themselves" />

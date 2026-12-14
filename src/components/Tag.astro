@@ -1,0 +1,12 @@
+---
+// A tag as a little ghost wearing the tag's colour. count adds a small tally after the name.
+import Sprite from "./post/Sprite.astro";
+import { toneFor } from "../lib";
+interface Props { name: string; count?: number; current?: boolean }
+const { name, count, current } = Astro.props;
+---
+<a class="tag" href={`/tags/${name}/`} data-tone={toneFor(name)} aria-current={current ? "page" : undefined}>
+  <Sprite class="tag-ghost" tone={toneFor(name)} />
+  <span class="tag-name">{name}</span>
+  {count !== undefined && <span class="tag-count">{count}</span>}
+</a>

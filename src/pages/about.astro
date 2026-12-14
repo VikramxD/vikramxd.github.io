@@ -1,6 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
 import { SITE } from "../site";
+import Sprite from "../components/post/Sprite.astro";
+import { toneFor } from "../lib";
 
 const work = [
   { when: "now", role: "founding ml engineer", org: "dreamflux", href: "https://dreamflux.ai", product: { name: "sokii.tv", href: "https://sokii.tv/" }, note: "generated stories you can step into. i work on characters with long-term memory, agents that run a scene live, and the pipeline from story to world, cast, storyboard, and a finished short episode." },
@@ -11,6 +13,12 @@ const work = [
 const focus = ["video generation", "image generation", "rl for generative models", "multi-agent systems", "memory", "inference"];
 
 const side = { name: "learnharness", href: "https://learnharness.ai" };
+
+const writing = [
+  { title: "building an autonomous comfyui engineer", href: "/learnings/building-an-autonomous-comfyui-engineer/", note: "nodeship, part 1. why agents break comfyui workflows, and how nodeship is built so they can't." },
+  { title: "diffusion, from noise up", href: "/learnings/diffusion-from-noise-up/", note: "how diffusion models learn to undo noise, and the tricks that make sampling fast." },
+  { title: "scaled dot-product attention, written down", href: "/learnings/attention-from-scratch/", note: "a short note on why attention divides by the square root of d_k." },
+];
 
 const built = [
   { repo: "PicPilot", note: "image generation and visual storytelling for brands" },
@@ -36,10 +44,16 @@ const elsewhere = [
 ];
 ---
 <Base title="about" description={`about ${SITE.author}: ml engineer working on diffusion, video, and agents.`}>
-  <p class="eyebrow">about</p>
+  <div class="about-head">
+    <Sprite tone="mint" class="about-ghost" />
+    <p class="eyebrow">about</p>
+  </div>
   <h1 class="statement">i take models from papers to production, and write down what i learn on the way.</h1>
   <p class="lede">
-    i'm vikram, an ml engineer in bangalore. at dreamflux i work on stories made by models and held together by agents: characters, worlds, and short episodes you can step into. outside work i'm training myself to go from a paper to a served model in video generation, image generation, and rl for generative models.
+    i'm vikram, an ml engineer in bangalore. i was the first ml hire at <a href="https://dreamflux.ai">dreamflux</a>, where models make the stories and agents hold them together.
+  </p>
+  <p class="lede">
+    outside work, i practise one loop: read a paper, rebuild it, beat a baseline, serve it. mostly in video and image generation, and lately in agents that edit comfyui without breaking it.
   </p>
 
   <section>
@@ -59,12 +73,28 @@ const elsewhere = [
 
   <section>
     <h2 class="eyebrow">focus</h2>
-    <ul class="chips">{focus.map((f) => <li>{f}</li>)}</ul>
+    <ul class="focus">{focus.map((f) => <li><Sprite tone={toneFor(f)} class="focus-ghost" /><span>{f}</span></li>)}</ul>
   </section>
 
   <section>
     <h2 class="eyebrow">on the side</h2>
-    <p>a paper-to-production harness, built on <a href={side.href}>{side.name}</a>. a stage ledger follows each paper from understood to implemented to beating a baseline to served. training runs launch on modal and report back from w&amp;b, and every attempt, pass or fail, is kept as evidence.</p>
+    <p><a href={side.href}>{side.name}</a> is the harness for that loop. every paper moves through four stages, and it only moves when there's evidence:</p>
+    <ol class="stages">
+      <li>understood</li>
+      <li>implemented</li>
+      <li>beats a baseline</li>
+      <li>served</li>
+    </ol>
+    <p class="muted-text">training runs launch on modal and report back from w&amp;b. failed attempts are kept too. they're usually the more useful record.</p>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">writing</h2>
+    <ul class="writing">
+      {writing.map((w) => (
+        <li><a href={w.href}>{w.title}</a><p class="muted-text">{w.note}</p></li>
+      ))}
+    </ul>
   </section>
 
   <section>
@@ -97,7 +127,7 @@ const elsewhere = [
   <section>
     <h2 class="eyebrow">colophon</h2>
     <p class="muted-text">
-      set in geist mono. built with astro, math by katex, hosted on github pages. the contribution grid and star counts refresh every morning at 06:00 ist. rendered {SITE.rendered} in {SITE.location}.
+      set in geist mono, with silkscreen for the small labels. built with astro, maths by katex, hosted on github pages. the ghosts are drawn by hand on an 8×10 grid, one rect per pixel. the contribution grid and star counts refresh every morning at 06:00 ist. rendered {SITE.rendered} in {SITE.location}.
     </p>
   </section>
 </Base>

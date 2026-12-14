@@ -55,7 +55,7 @@ const fmt = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en
         {peakDate && (
           <g class="perch">
             <title>busiest week: {peakCount} contributions, from {fmt(peakDate)}</title>
-            <Sprite x={peakWeek * step} y={-lift + 1} width={cell} height={lift - 2} />
+            <Sprite tone="mint" x={peakWeek * step} y={-lift + 1} width={cell} height={lift - 2} />
           </g>
         )}
       </svg>

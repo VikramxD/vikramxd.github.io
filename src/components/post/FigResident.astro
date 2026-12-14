@@ -3,7 +3,7 @@ import Sketch from "./Sketch.astro";
 import X from "./Xiaohei.astro";
 const id = "fig-vram";
 ---
-<Sketch n={10} id={id} title="the gpu that said resident"
+<Sketch n={Astro.props.n ?? 10} id={id} title="the report said the weights were already on the gpu"
   desc="The worker sits on a gpu holding a sign saying resident, while a pipe from host ram carries weight crates across pci-e into the card."
   caption="what the observer said, and what was happening. the sign read resident while 16.9 gb of weights crossed pci-e on a t4.">
   <g filter={`url(#${id}-wobble)`}>

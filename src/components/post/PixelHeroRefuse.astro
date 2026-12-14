@@ -1,0 +1,55 @@
+---
+// Pixel hero for nodeship part 1: the worker tries to plug an IMAGE wire into a socket
+// that wants a LATENT. The socket refuses, and says what would fit.
+import Sprite from "./Sprite.astro";
+const dots: [number, number][] = [];
+for (let x = 4; x < 200; x += 8) for (let y = 4; y < 84; y += 8) dots.push([x, y]);
+---
+<figure class="pixel-hero">
+  <svg viewBox="0 0 200 84" shape-rendering="crispEdges" role="img" aria-labelledby="ph1-t ph1-d">
+    <title id="ph1-t">a wire that doesn't fit</title>
+    <desc id="ph1-d">a small pixel comfyui canvas. the worker carries a wire from a load image node towards a sampler's latent input. the socket is blocked in red, and a speech bubble above it says it wants a latent and suggests node 5.</desc>
+    <rect width="200" height="84" class="ph-bg" />
+    {dots.map(([x, y]) => <rect x={x} y={y} width="1" height="1" class="ph-dot" />)}
+
+    <!-- load image -->
+    <rect x="10" y="30" width="44" height="26" class="ph-node" />
+    <rect x="10" y="30" width="44" height="6" class="ph-head" />
+    <text x="13" y="34.6" class="ph-label">load image</text>
+    <rect x="15" y="41" width="22" height="10" class="ph-field" />
+    <rect x="53" y="44" width="2" height="2" class="ph-port" />
+
+    <!-- empty latent, the right answer, sitting quietly -->
+    <rect x="10" y="64" width="44" height="14" class="ph-node" />
+    <rect x="10" y="64" width="44" height="6" class="ph-head ok" />
+    <text x="13" y="68.6" class="ph-label">5 · empty latent</text>
+    <rect x="53" y="72" width="2" height="2" class="ph-port" />
+
+    <!-- the wire, carried by the worker -->
+    <path d="M55 45 H70 V40 H92" class="ph-wire w1" />
+    <rect x="92" y="38" width="4" height="4" class="ph-plug" />
+    <Sprite x="86" y="42" width="10" height="13" />
+
+    <!-- ksampler -->
+    <rect x="128" y="22" width="62" height="40" class="ph-node" />
+    <rect x="128" y="22" width="62" height="6" class="ph-head" />
+    <text x="131" y="26.6" class="ph-label">10 · ksampler</text>
+    {["model", "positive", "negative", "latent_image"].map((n, i) => (
+      <g>
+        <rect x={127} y={32 + i * 7} width="2" height="2" class={i === 3 ? "ph-bad" : "ph-port"} />
+        <text x={132} y={34.4 + i * 7} class="ph-tiny">{n}</text>
+      </g>
+    ))}
+    <rect x="121" y="51" width="5" height="5" class="ph-bad" />
+    <path d="M121 51 l5 5 M126 51 l-5 5" class="ph-x" />
+
+    <!-- the refusal -->
+    <g class="ph-bubble">
+      <rect x="104" y="3" width="70" height="13" class="ph-bubble-box" />
+      <rect x="124" y="16" width="2" height="2" class="ph-bubble-box" />
+      <text x="107" y="8.6" class="ph-say bad">✗ wants latent</text>
+      <text x="107" y="13.6" class="ph-say">try 5.out.LATENT</text>
+    </g>
+  </svg>
+  <figcaption>the wire doesn't fit. the refusal says what would.</figcaption>
+</figure>

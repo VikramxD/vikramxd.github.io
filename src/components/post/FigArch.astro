@@ -3,7 +3,7 @@ import Sketch from "./Sketch.astro";
 import X from "./Xiaohei.astro";
 const id = "fig-arch";
 ---
-<Sketch n={7} id={id} title="how nodeship is put together"
+<Sketch n={Astro.props.n ?? 7} id={id} title="how nodeship is put together"
   desc="An agent calls the gateway. The gateway records the job in postgres, the source of truth, and in a fast board that can forget. It spawns a runner on a gpu worker, which claims the job in postgres before running comfyui as its own user, with an observer inside measuring every node. Workflows reach the gateway only as hashed packages that a person promoted from the edit model."
   caption="nodeship, end to end. edits happen in the edit model and only become callable when a person promotes them. runs go through the gateway, are written down in postgres before anything starts, and are watched from inside comfyui.">
   <g filter={`url(#${id}-wobble)`}>

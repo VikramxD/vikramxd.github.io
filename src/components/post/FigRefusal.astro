@@ -3,7 +3,7 @@ import Sketch from "./Sketch.astro";
 import X from "./Xiaohei.astro";
 const id = "fig-refuse";
 ---
-<Sketch n={8} id={id} title="a refusal that says what would work"
+<Sketch n={Astro.props.n ?? 8} id={id} title="a refusal that says what would work"
   desc="The worker blocks an IMAGE plug from entering the latent_image socket of node 10, and holds up a sign listing the two connections that would be valid."
   caption="a refusal, drawn. the plug from node 17 carries IMAGE; the socket on node 10 wants LATENT. nothing is applied, and the sign is the allowed list.">
   <g filter={`url(#${id}-wobble)`}>

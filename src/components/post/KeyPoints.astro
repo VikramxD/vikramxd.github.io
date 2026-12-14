@@ -1,0 +1,10 @@
+---
+// The short version of a post, up top: a ghost holding the list. Full width, never in the margin.
+import Sprite from "./Sprite.astro";
+interface Props { title?: string; tone?: "mint" | "lilac" | "peach" | "sky" | "butter" | "rose" }
+const { title = "the short version", tone = "lilac" } = Astro.props;
+---
+<section class="keypoints" aria-label={title}>
+  <header><Sprite tone={tone} class="kp-ghost" /><span>{title}</span></header>
+  <slot />
+</section>

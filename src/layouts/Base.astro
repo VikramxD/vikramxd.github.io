@@ -45,7 +45,7 @@ const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
     </header>
     <main><slot /></main>
     <footer>
-      <span class="build"><Sprite class="foot-sprite" />rendered {SITE.rendered} · {SITE.location}</span>
+      <span class="build"><span class="foot-ghosts"><Sprite tone="mint" /><Sprite tone="lilac" /><Sprite tone="peach" /></span>rendered {SITE.rendered} · {SITE.location}</span>
       <span class="links">{SITE.links.map((l) => <a href={l.href} class="icon-link" aria-label={l.label} title={l.label}><Icon name={l.label} size={16} /></a>)}</span>
     </footer>
     <script is:inline>

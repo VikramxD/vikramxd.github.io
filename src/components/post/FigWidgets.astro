@@ -1,0 +1,29 @@
+---
+import Sketch from "./Sketch.astro";
+import X from "./Xiaohei.astro";
+const id = "fig-widgets";
+const names = ["seed", "steps", "cfg", "sampler_name", "scheduler", "denoise"];
+const slots = ["0", '"fixed"', "20", "8.0", '"euler"', '"simple"', "1.0"];
+const map = [0, 2, 3, 4, 5, 6];
+const ny = (i: number) => 112 + i * 52, sy = (i: number) => 76 + i * 50;
+---
+<Sketch n={Astro.props.n ?? 1} id={id} title="six settings, seven slots"
+  desc="On the left, the six settings comfyui's server lists for ksampler. On the right, the seven values the saved file stores. Each setting maps to a slot, except slot 1, which holds the seed control the frontend adds. The worker writes 20 into position 1, meaning steps, and it lands on the seed control instead."
+  caption="the server says ksampler has six settings. the file stores seven values, because the frontend adds a seed control in slot 1. count positions from the server's list and every value after the seed lands one slot off.">
+  <g filter={`url(#${id}-wobble)`}>
+    {names.map((_, i) => <rect class="ln thin fillw" x="80" y={ny(i)} width="200" height="38" rx="4" />)}
+    {map.map((s, i) => <path class="ln thin" d={`M282 ${ny(i) + 19} C440 ${ny(i) + 19} 440 ${sy(s) + 19} 598 ${sy(s) + 19}`} />)}
+    {slots.map((_, i) => <rect class={i === 1 ? "o-ln" : "ln thin fillw"} x="600" y={sy(i)} width="140" height="38" rx="4" />)}
+    <path class="o-ln" d="M744 95 C770 90 780 70 790 56" />
+    <path class="r-ln" d="M836 420 C800 360 780 200 746 104" marker-end={`url(#${id}-r)`} />
+    <X x={868} y={490} s={0.9} look={-1} />
+  </g>
+  <text x="80" y="92">ksampler, per the server</text>
+  {names.map((n, i) => <text class="mono" x="96" y={ny(i) + 24}>{n}</text>)}
+  <text x="600" y="56">the file</text>
+  {slots.map((v, i) => <text class="mono" x="616" y={sy(i) + 24}>{v}</text>)}
+  {slots.map((_, i) => <text class="sm" x="752" y={sy(i) + 26}>{i}</text>)}
+  <text class="o sm" x="770" y="46">added by the canvas</text>
+  <text class="r sm" x="80" y="460">write "steps = 20" at position 1,</text>
+  <text class="r sm" x="80" y="488">and it lands on the seed control.</text>
+</Sketch>
