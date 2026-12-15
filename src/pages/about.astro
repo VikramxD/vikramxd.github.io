@@ -5,7 +5,7 @@ import Sprite from "../components/post/Sprite.astro";
 import { toneFor } from "../lib";
 
 const work = [
-  { when: "now", role: "founding engineer", org: "sokii.tv", href: "https://sokii.tv/", note: "generated stories you can step into. i work on characters with long-term memory, agents that run a scene live, and the pipeline from story to world, cast, storyboard, and a finished short episode." },
+  { when: "now", role: "founding engineer", org: "sokii.tv", href: "https://sokii.tv/", note: "stories you can step into. i work on characters with long-term memory, and on turning a story into a short episode." },
   { when: "2025", role: "ml engineer", org: "playjump", note: "comfyui pipelines as serverless gpu jobs on modal: character consistency, face swaps, skin detail. memory snapshots cut the cold starts, and a video upscaler took footage from 1× to 4× in under 90 seconds." },
   { when: "2025", role: "ai resident", org: "lossfunk", href: "https://lossfunk.com/", note: "fine-tuned small language models to plan trips, and built a multi-gpu video upscaler that gets footage to 4k in under two minutes." },
 ];
@@ -48,12 +48,12 @@ const elsewhere = [
     <Sprite tone="mint" class="about-ghost" />
     <p class="eyebrow">about</p>
   </div>
-  <h1 class="statement">i take models from papers to production, and write down what i learn on the way.</h1>
+  <h1 class="statement">i'm vikram, an engineer in bangalore working on generative video.</h1>
   <p class="lede">
-    i'm vikram, an ml engineer in bangalore and a founding engineer at <a href="https://sokii.tv/">sokii.tv</a>, where models make the stories and agents hold them together.
+    i'm a founding engineer at <a href="https://sokii.tv/">sokii.tv</a>, interactive stories where the characters remember you.
   </p>
   <p class="lede">
-    outside work, i practise one loop: read a paper, rebuild it, beat a baseline, serve it. mostly in video and image generation, and lately in agents that edit comfyui without breaking it.
+    outside work i rebuild papers in video and image generation, mostly to find out which ones hold up. lately that has turned into nodeship, an agent that edits comfyui workflows without breaking them.
   </p>
 
   <section>
@@ -78,14 +78,14 @@ const elsewhere = [
 
   <section>
     <h2 class="eyebrow">on the side</h2>
-    <p><a href={side.href}>{side.name}</a> is the harness for that loop. every paper moves through four stages, and it only moves when there's evidence:</p>
+    <p><a href={side.href}>{side.name}</a> tracks every paper i rebuild. a paper moves to the next stage only when there's evidence for it:</p>
     <ol class="stages">
       <li>understood</li>
       <li>implemented</li>
       <li>beats a baseline</li>
       <li>served</li>
     </ol>
-    <p class="muted-text">training runs launch on modal and report back from w&amp;b. failed attempts are kept too. they're usually the more useful record.</p>
+    <p class="muted-text">training runs launch on modal and report back from w&amp;b. failed attempts stay in the record, and they're usually the more useful part.</p>
   </section>
 
   <section>
