@@ -1,21 +1,42 @@
 ---
 import Base from "../../layouts/Base.astro";
-import PostList from "../../components/PostList.astro";
-import { getPosts, type Post } from "../../lib";
+import { getPosts, fmtDate, readingTime, type Post } from "../../lib";
 
+const posts = await getPosts();
 const byYear = new Map<number, Post[]>();
-for (const p of await getPosts()) {
+for (const p of posts) {
   const y = p.data.date.getUTCFullYear();
   byYear.set(y, [...(byYear.get(y) ?? []), p]);
 }
+const tagCount = new Set(posts.flatMap((p) => p.data.tags ?? [])).size;
+
+// The series label already says "part n", so drop a leading "part n of ..." sentence from the description.
+const blurb = (d = "") => d.replace(/^part \d+ of [^.]*\.\s*/i, "");
 ---
 <Base title="learnings" description="every post, newest first: derivations, paper notes, and production lessons.">
   <h1>learnings</h1>
   <p class="tagline">derivations, paper notes, and production lessons. newest first.</p>
-  {[...byYear].map(([year, posts]) => (
+  <p class="l-count">{posts.length} notes · {tagCount} tags</p>
+  {[...byYear].map(([year, list]) => (
     <>
       <h2 class="year">{year}</h2>
-      <PostList posts={posts} />
+      <ul class="built notes">
+        {list.map((p) => (
+          <li>
+            <a href={`/learnings/${p.id}/`}>
+              <span class="b-head">
+                <span class="b-name">{p.data.title}</span>
+                {p.data.draft && <span class="b-year">draft</span>}
+                <span class="leader" aria-hidden="true"></span>
+                <time class="n-date" datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time>
+              </span>
+              <span class="b-note">{blurb(p.data.description)}</span>
+              <span class="n-meta">{p.data.series && <span class="n-series">{p.data.series}</span>}<span>{readingTime(p.body)}</span></span>
+            </a>
+            {p.data.tags?.length ? <p class="n-tags">{p.data.tags.map((t) => <a href={`/tags/${t}/`}>{t}</a>)}</p> : null}
+          </li>
+        ))}
+      </ul>
     </>
   ))}
 </Base>
