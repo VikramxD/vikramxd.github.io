@@ -21,11 +21,10 @@ const writing = [
 ];
 
 const built = [
-  { repo: "PicPilot", note: "image generation and visual storytelling for brands" },
-  { repo: "Daifuku", note: "serving text-to-video models in production" },
-  { repo: "VEnhancer-ComfyUI-Wrapper", label: "venhancer for comfyui", note: "video super-resolution inside comfyui" },
-  { repo: "pixelupbench", note: "benchmarking ai upscalers on video" },
-  { repo: "The-Transformer-Paper", label: "the transformer, from scratch", note: "attention is all you need, in pytorch" },
+  { repo: "PicPilot", note: "product photos for brands from a single image. flux inpainting, sdxl outpainting and cogvideox image-to-video behind one batched api.", stack: ["flux", "sdxl", "cogvideox", "docker"] },
+  { repo: "VEnhancer-ComfyUI-Wrapper", label: "venhancer for comfyui", note: "vchitect's venhancer as comfyui nodes: up to 8× video super-resolution and frame interpolation, on one gpu or several.", stack: ["comfyui", "video sr", "multi-gpu"] },
+  { repo: "Daifuku", note: "one api in front of several text-to-video models, mochi and ltx among them, with batching, bf16, gpu offload and prometheus metrics.", stack: ["mochi", "ltx", "prometheus", "s3"] },
+  { repo: "pixelupbench", note: "a dozen video upscalers timed and scored on one a40, at 2× and 4×, so you can pick by speed, ssim or vram instead of by vibes.", stack: ["benchmark", "esrgan", "aura-sr"] },
 ];
 
 // Star counts, fetched at build time. Missing if the GitHub API is unreachable or rate-limited.
@@ -99,15 +98,17 @@ const elsewhere = [
 
   <section>
     <h2 class="eyebrow">built</h2>
-    <ul class="projects">
+    <ul class="built">
       {built.map((b) => (
         <li>
           <a href={`https://github.com/${SITE.github}/${b.repo}`}>
-            <span class="p-head">
-              <span class="p-name">{b.label ?? b.repo.toLowerCase()}</span>
-              {stars.get(b.repo) ? <span class="p-stars">★ {stars.get(b.repo)}</span> : null}
+            <span class="b-head">
+              <span class="b-name">{b.label ?? b.repo.toLowerCase()}</span>
+              <span class="leader" aria-hidden="true"></span>
+              {stars.get(b.repo) ? <span class="b-stars">★ {stars.get(b.repo)}</span> : <span class="b-stars">github</span>}
             </span>
-            <span class="p-note">{b.note}</span>
+            <span class="b-note">{b.note}</span>
+            <span class="b-stack">{b.stack.join(" · ")}</span>
           </a>
         </li>
       ))}
