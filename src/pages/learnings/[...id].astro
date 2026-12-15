@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
 ---
-<Base title={post.data.title} description={post.data.description}>
+<Base title={post.data.title} description={post.data.description} card={post.id}>
   <div class="progress" aria-hidden="true"><div class="progress-fill"></div><div class="progress-rider"><Sprite /></div></div>
   <article>
     <h1>{post.data.title}</h1>

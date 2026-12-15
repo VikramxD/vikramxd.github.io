@@ -10,6 +10,8 @@ const learnings = defineCollection({
     description: z.string().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    // shown above the title on the social card, e.g. "nodeship, part 1"
+    series: z.string().optional(),
   }),
 });
 

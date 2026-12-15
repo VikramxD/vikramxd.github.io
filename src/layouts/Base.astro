@@ -6,8 +6,10 @@ import { SITE } from "../site";
 import Mark from "../components/Mark.astro";
 import Icon from "../components/Icon.astro";
 
-interface Props { title?: string; description?: string }
-const { title, description = SITE.description } = Astro.props;
+interface Props { title?: string; description?: string; card?: string }
+const { title, description = SITE.description, card = "site" } = Astro.props;
+const cardUrl = new URL(`/og/${card}.png`, Astro.site).href;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const section = Astro.url.pathname.split("/").filter(Boolean)[0];
 const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 ---
@@ -26,8 +28,18 @@ const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Silkscreen&family=Geist+Mono:wght@400;500;600&display=swap" />
-    <meta property="og:title" content={fullTitle} />
+    <link rel="canonical" href={pageUrl} />
+    <meta property="og:type" content={card === "site" ? "website" : "article"} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={title ?? SITE.title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={cardUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title ?? SITE.title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@V_J_S_1" />
     <script is:inline>
       const t = localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       document.documentElement.dataset.theme = t;
