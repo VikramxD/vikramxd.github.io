@@ -27,13 +27,13 @@ const built = [
   { repo: "pixelupbench", note: "a dozen video upscalers timed and scored on one a40, at 2× and 4×, so you can pick by speed, ssim or vram instead of by vibes.", stack: ["benchmark", "esrgan", "aura-sr"] },
 ];
 
-// Star counts, fetched at build time. Missing if the GitHub API is unreachable or rate-limited.
-const stars = new Map<string, number>();
+// Star counts and last-push years, fetched at build time. Missing if the GitHub API is unreachable or rate-limited.
+const repos = new Map<string, { stars: number; year: string }>();
 try {
   const res = await fetch(`https://api.github.com/users/${SITE.github}/repos?per_page=100`, {
     headers: { Accept: "application/vnd.github+json" },
   });
-  if (res.ok) for (const r of await res.json()) stars.set(r.name, r.stargazers_count);
+  if (res.ok) for (const r of await res.json()) repos.set(r.name, { stars: r.stargazers_count, year: String(r.pushed_at ?? "").slice(0, 4) });
 } catch {}
 
 const elsewhere = [
@@ -97,22 +97,28 @@ const elsewhere = [
   </section>
 
   <section>
-    <h2 class="eyebrow">built</h2>
+    <h2 class="eyebrow">projects</h2>
     <ul class="built">
-      {built.map((b) => (
-        <li>
-          <a href={`https://github.com/${SITE.github}/${b.repo}`}>
-            <span class="b-head">
-              <span class="b-name">{b.label ?? b.repo.toLowerCase()}</span>
-              <span class="leader" aria-hidden="true"></span>
-              {stars.get(b.repo) ? <span class="b-stars">★ {stars.get(b.repo)}</span> : <span class="b-stars">github</span>}
-            </span>
-            <span class="b-note">{b.note}</span>
-            <span class="b-stack">{b.stack.join(" · ")}</span>
-          </a>
-        </li>
-      ))}
+      {built.map((b) => {
+        const meta = repos.get(b.repo);
+        return (
+          <li>
+            <a href={`https://github.com/${SITE.github}/${b.repo}`}>
+              <Sprite tone={toneFor(b.repo)} class="b-ghost" />
+              <span class="b-head">
+                <span class="b-name">{b.label ?? b.repo.toLowerCase()}</span>
+                <span class="leader" aria-hidden="true"></span>
+                {meta?.year && <span class="b-year">{meta.year}</span>}
+                <span class="b-stars">{meta?.stars ? `★ ${meta.stars}` : "github"}</span>
+              </span>
+              <span class="b-note">{b.note}</span>
+              <span class="b-stack">{b.stack.map((t) => <span>{t}</span>)}</span>
+            </a>
+          </li>
+        );
+      })}
     </ul>
+    <p class="b-more"><a href={`https://github.com/${SITE.github}?tab=repositories`}>everything else is on github →</a></p>
   </section>
 
   <section>
