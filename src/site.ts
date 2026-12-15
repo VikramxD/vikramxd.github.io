@@ -2,7 +2,7 @@
 export const SITE = {
   title: "vikram",
   author: "vikram",
-  tagline: "founding ml engineer at <a href=\"https://dreamflux.ai\">dreamflux</a>, building <a href=\"https://sokii.tv/\">sokii.tv</a>.",
+  tagline: "founding engineer at <a class=\"with-logo\" href=\"https://sokii.tv/\"><img src=\"/sokii.svg\" alt=\"\" width=\"22\" height=\"22\" />sokii.tv</a>.",
   description:
     "vikram's notes on video and image generation, rl for generative models, inference, and multi-agent systems, written while taking papers to production.",
   intro:
