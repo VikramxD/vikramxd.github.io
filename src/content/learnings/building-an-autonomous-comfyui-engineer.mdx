@@ -38,7 +38,7 @@ import figComfyClaw from "./img/nodeship-0/comfyclaw.png";
 2. **the checks live in a person's eyes.** the canvas refuses bad wires and a person sees the black image. an agent gets json, and a `success` that only means nothing crashed.
 3. **nodeship writes those checks down as code.** edits are typed ops checked against the install. every edit names the revision it read. every run comes back with timings, hashes and measurements.
 4. **the boring parts are decided.** postgres holds the truth, comfyui runs as its own user, and a person picks what agents can call.
-5. **not done yet:** there's no real sandbox for custom nodes, no benchmark run, and the engineer itself isn't built.
+5. **not done yet:** there's no real sandbox for custom nodes, no benchmark run, and the engineer itself works but isn't finished.
 
 </KeyPoints>
 
@@ -214,7 +214,7 @@ every workflow carries a revision number, which starts at 0 and goes up by one e
 
 ### a person decides what agents can call
 
-a package is identified by a hash over its parts, the workflow, its models, its inputs and outputs, so the library refuses a file that's been tampered with, and moving a node around on the canvas doesn't count as a new version. promoting a package into the library is a button on an operator page, not a tool, so an agent can build and test a workflow all day but can't make its own work callable. anything that will run unattended for other agents should be something a person chose.
+a package is identified by a hash over its parts, the workflow, its models, its inputs and outputs, so the library refuses a file that's been tampered with, and moving a node around on the canvas doesn't count as a new version. promoting a package into the library is a button on an operator page, not a tool, so an agent can build and test a workflow all day, and even call an unpromoted version by its exact number, but it can't make its own work the version other agents get by default. anything that will run unattended for other agents should be something a person chose.
 
 ### postgres decides, the board only remembers
 
@@ -297,19 +297,19 @@ assert again.json()["job"]["status"] == "succeeded"
 assert len(rig.calls.spawned) == 1
 ```
 
-i've also written these rules as tla+ models, a way of checking a rule against every state a system can reach rather than only the ones a test happens to try, and each model comes with deliberately broken versions that must fail. that's what part 4 is about.
+i've also written these rules as tla+ models, a way of checking a rule against every state a system can reach rather than only the ones a test happens to try, and each model comes with deliberately broken versions that must fail. that's what part 5 is about.
 
 ## <Icon name="unlocked" />limitations
 
-nodeship is a long way from done, and a few things are worth saying plainly. it runs untrusted custom nodes as their own restricted user now, after one of them could read secrets it shouldn't have, but there's no real sandbox for them yet. some of its checks have gaps i haven't closed, like the lip-sync check, which has no face detector and needs the clip already framed on one face. and the engineer itself, a single tool an agent can hand a whole task to, isn't built.
+nodeship is a long way from done, and a few things are worth saying plainly. it runs untrusted custom nodes as their own restricted user now, after one of them could read secrets it shouldn't have, but there's no real sandbox for them yet. some of its checks have gaps i haven't closed, like the lip-sync check, which has no face detector and needs the clip already framed on one face. and the engineer itself, a single tool an agent can hand a whole task to, wasn't built when i first wrote this. it is now, it isn't finished, and [part 2](/learnings/regression-testing-our-comfyui-engineer/) is about a job it got wrong.
 
 ## <Icon name="series" />what comes next
 
-the next parts take each half of this apart properly, with the code. part 2 is about edits that refuse: the typed edit model, revisions, and how the `allowed` list gets ranked. part 3 is about runs that prove themselves: the observer, the output probes, and what can and can't be measured from inside comfyui. part 4 is about records that survive: idempotency, the running cap, rollback, and the tla+ models that check those rules in every state a system can reach. part 5 is the engineer, once it exists.
+the next parts take each half of this apart properly, with the code. [part 2](/learnings/regression-testing-our-comfyui-engineer/) is about the engineer, and what happened when it reported a fix that made things worse. part 3 is about edits that refuse: the typed edit model, revisions, and how the `allowed` list gets ranked. part 4 is about runs that prove themselves: the observer, the output probes, and what can and can't be measured from inside comfyui. part 5 is about records that survive: idempotency, the running cap, rollback, and the tla+ models that check those rules in every state a system can reach. (updated 23 december 2026: the engineer was meant to come last, but it earned its post early.)
 
 if you're building agents that make media, or you've fought comfyui in production, i'd really like to hear what broke for you. i'm [@V_J_S_1](https://x.com/V_J_S_1) on x.
 
-<StageClear stage="part 1" next="part 2, edits that refuse" />
+<StageClear stage="part 1" next="part 2, regression testing our comfyui engineer" href="/learnings/regression-testing-our-comfyui-engineer/" />
 
 <div class="appendix">
 
