@@ -20,6 +20,16 @@ const { n, caption, title, desc, id } = Astro.props;
       </defs>
       <slot />
     </svg>
+    {Astro.slots.has("cast") && <svg class="cast" viewBox="0 0 960 520" aria-hidden="true"><slot name="cast" /></svg>}
   </div>
   <figcaption><span class="fig-n">figure {n}.</span> {caption}</figcaption>
 </figure>
+<script>
+  // plays each figure's motion once, the first time it is mostly on screen
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }, { threshold: 0.35 });
+    for (const f of document.querySelectorAll("figure.sketch")) if (f.querySelector("[data-a]")) { f.classList.add("anim"); io.observe(f); }
+  }
+</script>

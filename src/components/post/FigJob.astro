@@ -1,0 +1,58 @@
+---
+import Sketch from "./Sketch.astro";
+import Worker from "./Worker.astro";
+const id = "fig-job";
+const d = (ms: number) => `--d:${ms}ms`;
+---
+<Sketch n={Astro.props.n} id={id} title="one job, from brief to delivery"
+  desc="A brief goes in on the left. The worker writes back what it understood, and three small sketches hang on a line with one circled by the caller. The worker builds inside a fenced yard, the result passes under a measuring gate, and stops at a glass case that only a person can open."
+  caption="one job. the agent that asked chooses a sketch, the worker builds inside a fence, code does the checks, and a person decides what everyone else gets by default.">
+  <g filter={`url(#${id}-wobble)`}>
+    <path class="ln" d="M30 420 H930" />
+    <g data-a="pop" style={d(0)}>
+      <path class="ln fillw" d="M44 236 L128 228 L136 336 L52 344 Z" />
+      <path class="ln thin" d="M62 262 L112 257 M64 280 L118 275 M66 298 L104 294" />
+    </g>
+    <path data-a="slide" style={d(300)} class="o-ln" d="M148 288 H176" marker-end={`url(#${id}-o)`} />
+    <g data-a="pop" style={d(500)}>
+      <path class="ln fillw" d="M190 250 C214 238 232 240 246 250 C260 240 278 238 302 250 V340 C278 330 260 332 246 342 C232 332 214 330 190 340 Z M246 250 V342" />
+      <path class="ln thin" d="M202 268 L234 266 M202 284 L234 282 M202 300 L226 298 M258 266 L290 268 M258 282 L290 284" />
+    </g>
+    <g data-a="pop" style={d(850)}>
+      <path class="ln" d="M184 128 C240 146 330 146 392 122" />
+      <path class="ln fillw" d="M202 140 h48 v44 h-48 Z M266 146 h48 v44 h-48 Z M330 140 h48 v44 h-48 Z" />
+      <path class="ln thin" d="M208 170 l12 -14 l10 10 l8 -8 l10 14 M272 178 c8 -20 26 -20 34 0 M338 172 h30 M338 162 h30 M338 152 h18" />
+    </g>
+    <path data-a="draw" pathLength="1" style={d(1250)} class="b-ln" d="M258 166 C254 134 326 130 324 168 C322 206 262 206 258 166 Z" />
+    <path data-a="slide" style={d(1650)} class="o-ln" d="M314 288 C338 284 352 296 372 296 H398" marker-end={`url(#${id}-o)`} />
+    <g data-a="pop" style={d(1850)}>
+      <path class="ln" d="M418 210 V420 M462 206 V420 M506 210 V420 M550 206 V420 M594 210 V420 M638 206 V420 M682 210 V420 M408 246 H692 M408 384 H692" />
+      <rect x="436" y="256" width="230" height="122" fill="#fff" />
+      <path class="ln fillw" d="M540 326 H664 V342 H540 Z M554 342 V420 M650 342 V420" />
+      <rect class="ln fillw" x="556" y="290" width="34" height="24" rx="4" /><rect class="ln fillw" x="616" y="290" width="34" height="24" rx="4" />
+      <path class="o-ln" d="M590 302 H616" />
+    </g>
+    <path data-a="slide" style={d(2450)} class="o-ln" d="M700 340 H724" marker-end={`url(#${id}-o)`} />
+    <g data-a="pop" style={d(2600)}><path class="ln" d="M738 420 V252 H802 V420" /><path class="ln thin" d="M738 280 h12 M738 304 h8 M738 328 h12 M738 352 h8 M738 376 h12" /></g>
+    <path data-a="slide" style={d(2850)} class="o-ln" d="M812 340 H832" marker-end={`url(#${id}-o)`} />
+    <g data-a="pop" style={d(3000)}>
+      <rect class="ln fillw" x="844" y="286" width="82" height="134" rx="4" /><path class="ln thin" d="M856 348 L884 304 M866 366 L908 304" />
+      <rect class="ln fillw" x="868" y="376" width="34" height="26" rx="3" /><path class="ln" d="M876 376 V368 C876 356 894 356 894 368 V376" />
+    </g>
+  </g>
+  <text data-a="fade" style={d(100)} x="60" y="218">the brief</text>
+  <text data-a="fade" style={d(700)} x="182" y="376" class="sm">"here's what i heard"</text>
+  <text data-a="fade" style={d(1400)} class="b" x="196" y="106">the caller picks one</text>
+  <text data-a="fade" style={d(2000)} x="444" y="196">it builds in here</text>
+  <text data-a="fade" style={d(2650)} class="sm" x="726" y="238">measured</text>
+  <g data-a="fade" style={d(3200)}><text class="r" x="820" y="250">a person</text><text class="r" x="820" y="274">has the key</text></g>
+  <g slot="cast">
+    <Worker x={492} y={420} s={1.05} look={1} act="build">
+      <g slot="hold" class="w-arm">
+        <path class="ln" d="M505 357 C528 346 536 315 538 286 M533 286 L574 279" />
+        <path class="ln fillw" d="M567 269 h14 v20 h-14 Z" />
+      </g>
+    </Worker>
+    <path class="o-ln w-spark" d="M590 280 l9 -7 M592 288 l11 -1 M558 280 l-8 -8" />
+  </g>
+</Sketch>

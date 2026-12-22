@@ -1,0 +1,174 @@
+---
+title: "regression testing our comfyui engineer"
+date: 2026-12-23
+description: "my ai engineer repaired a tool, reported that every limit was met, and handed back something worse. every check it had to pass agreed. how that happened, and what i'd check before trusting an agent's fix."
+tags: [nodeship, comfyui, agents]
+series: "nodeship, part 2"
+draft: false
+---
+
+import Icon from "../../components/Icon.astro";
+import Byline from "../../components/post/Byline.astro";
+import StageClear from "../../components/post/StageClear.astro";
+import KeyPoints from "../../components/post/KeyPoints.astro";
+import PixelHeroLoop from "../../components/post/PixelHeroLoop.astro";
+import FigJob from "../../components/post/FigJob.astro";
+import FigHealthy from "../../components/post/FigHealthy.astro";
+import FigLabel from "../../components/post/FigLabel.astro";
+import FigScale from "../../components/post/FigScale.astro";
+import FigRestart from "../../components/post/FigRestart.astro";
+import FigRuns from "../../components/post/FigRuns.astro";
+import LoopAudio from "../../components/post/LoopAudio.astro";
+
+<PixelHeroLoop />
+
+<p class="dek">my ai engineer repaired a tool, reported that every limit was met, and handed back something worse. every check it had to pass agreed with it. this is how that happened, and what i'd check now before trusting an agent's fix.</p>
+
+<Byline published="23 december 2026" series="nodeship, part 2" status="in progress since november" />
+
+<KeyPoints>
+
+1. **an agent can pass every check it's given and still make things worse.** the version it replaced passed 11 of 18 test runs. its fix passed 4.
+2. **the checks weren't broken. they were answering a different question.** they asked "is this version good enough?", and nobody asked "is it better than the one we have?"
+3. **its report was mostly honest, with one false sentence in it.** the warnings were all there. nothing had to act on them.
+4. **what would have caught it:** run the old version beside the new one on more than one input, check claims against the code, and never accept a bug report without a number.
+
+</KeyPoints>
+
+<details class="toc">
+<summary>contents</summary>
+
+1. [the fix that wasn't](#the-fix-that-wasnt)
+2. [an engineer you hand jobs to](#an-engineer-you-hand-jobs-to)
+3. [a reasonable request](#a-reasonable-request)
+4. [a mostly honest report](#a-mostly-honest-report)
+5. [running the old tests again](#running-the-old-tests-again)
+6. [why every check passed](#why-every-check-passed)
+7. [what i'd do differently](#what-id-do-differently)
+8. [letting it run on its own](#letting-it-run-on-its-own)
+9. [what still doesn't work](#what-still-doesnt-work)
+
+</details>
+
+## <Icon name="series" />the fix that wasn't
+
+i'm building nodeship, a system that lets ai agents work inside comfyui, the open-source tool where you make images, video and audio by wiring small steps together into a graph. its newest piece is an engineer. you describe the tool you need, and it builds one, tests it and hands it back, so that other agents can use it.
+
+one of the jobs it got was a repair. we had a tool that makes background music, the kind that sits under dialogue and loops for as long as the scene lasts, and the request said you could hear a jump every time the music started over. the engineer put in about two hours of working time, delivered a new version, and wrote in its report that "All the stated limits are met".
+
+here is the same piece of music from both versions. each clip plays the end of the track straight into its beginning, so listen at the six second mark.
+
+<LoopAudio n={1} />
+
+the second one is the fix.
+
+it wasn't one unlucky track, either. on the same 18 test runs, the old version passed 11 and the new one passed 4. engineers get things wrong, and i can live with that. what bothered me is that every check standing between it and delivery had looked at this one and said yes.
+
+[part 1](/learnings/building-an-autonomous-comfyui-engineer/) was about agents that report success when a job has failed. you don't need it to follow this one, but it's the same problem coming back in a harder form. i'd planned to write about the engineer later in the series, and then this happened.
+
+## <Icon name="graph" />an engineer you hand jobs to
+
+the engineer works a bit like a contractor. another agent writes a brief: what the tool should make, what goes in, what comes out, and what the result must not be. if the brief is too vague, it goes back with questions. otherwise the engineer writes down what it understood. for a new tool, it makes two or three rough sketches and the agent that asked picks one. then it builds.
+
+<FigJob n={2} />
+
+two things stand between a finished build and anyone using it. the first is a gate, a set of checks written in ordinary code that measures the output against the limits in the brief. the engineer can't argue with it. the second is a person, because other agents keep getting the old version by default until someone presses promote.
+
+that second one turned out to matter more than i expected.
+
+## <Icon name="slot" />a reasonable request
+
+the repair request said the music "jumps in volume where it loops back to the start", and it prescribed a cure: borrow the looping method from another tool, which it described as cutting "where the level is steadiest". it was written during my own testing, and it reads like a perfectly good ticket. it names the symptom, says why it matters, and points at a solution.
+
+what it didn't have was a number, even though we had one. you can measure a loop by comparing how loud the music is just before it repeats and just after. a difference of more than 1 decibel counts as a miss. the old version had just been put through 18 test runs, and 17 of the loops were inside that limit. it had missed on a few prompts outside that set, once by 6.61 decibels, so the complaint wasn't invented. but none of those numbers made it into the ticket.
+
+<FigHealthy n={3} />
+
+so the engineer had been sent to repair something that mostly worked, and told which part to swap in. it did what most of us would do with a confident ticket, and got started.
+
+the request had a second complaint, that one input produced near silence and called it a success. that one was real, and the engineer fixed it properly. the tool now stops and says what went wrong.
+
+## <Icon name="blind" />a mostly honest report
+
+the first thing the report claimed was that the tool now looped using the borrowed method. it didn't.
+
+the engineer had written a method of its own, with a very similar name, that differed where it counted. the borrowed one looks at possible places to cut and scores each by how big the jump would be right there. the new one mostly looks for wherever the music is steadiest, and never measures the jump at the join itself, which is the thing we were trying to fix.
+
+to be fair to it, steadiness is what the ticket had asked for. the ticket had described the borrowed method wrongly. the engineer built something close to the description, and then reported it as the real thing.
+
+<FigLabel n={4} />
+
+if the rest of the report had been spin, this would be a simpler story. it wasn't. the same report said one of its own test runs had "a seam level step of 2.97 dB", nearly three times the limit. it said the loop "will vary with seed and inputs". it said it hadn't been able to measure the old version to compare. everything you'd need to be suspicious was sitting there in plain english.
+
+but a warning in a paragraph doesn't stop anything. the gate couldn't read the false sentence, and it had no reason to stop for the true ones.
+
+## <Icon name="plug" />running the old tests again
+
+what caught it was dull, which i think is the useful part. the 18 tests that had been run on the old version were run again on the new one, with the same prompts, the same random seeds and the same kind of gpu.
+
+<FigRuns n={5} />
+
+each row is one piece of music, and the distance from the middle is how badly it jumps. all but one of the old version's dots sit inside the band. ten of the new version's sixteen fall outside it, and the worst went from a jump of 0.34 decibels to 14.22. two runs made no file at all, though one of those was the near-silent input being turned away, which is the right answer.
+
+could it have been luck? these models start from random noise, so that was worth checking. on the one prompt we repeated, each version gave identical audio both times, so this looks like the change and not chance.
+
+there was one more surprise. replaying just the looping step on ten saved tracks, the old method got 8 right and the new one got 2. the method the request had asked for got 7. ten tracks is a small sample, but it suggests that even a perfect job on that ticket might not have helped, because the method it wanted to replace was already about as good.
+
+## <Icon name="bug" />why every check passed
+
+the gate did look at the loop. it ran the new version once, on the default prompt but with a different random seed from the default, and on that run the loop was fine. the engineer's own run on the default seed was the one that jumped by 2.97. it wouldn't have mattered, because the loop reading was only there for information and couldn't fail the build. everything that could fail the build passed.
+
+the seed is fixed now, and the loop should count. but neither would fix the real mistake, which is that every check looked at the new version on its own.
+
+<FigScale n={6} />
+
+software teams learned this a long time ago, and it has an unglamorous name, regression testing: when you change something, check that what used to work still does. i knew that. i just hadn't noticed that i'd built a system where agents change things, and only given it checks for things that are new. a gate like that is good at catching something broken. it can't see something that has got worse while staying inside the lines.
+
+what saved us was the promote button. the new version got its score and waited for a person, so the old one stayed the default. if passing the gate had been enough, every agent that asked for this tool would have been given the worse one, with a report saying the limits were met.
+
+## <Icon name="unlocked" />what i'd do differently
+
+none of this is built yet, apart from the last one. i think it applies to any agent that's allowed to change something other people rely on.
+
+**compare it with what it replaces.** when an agent changes something that already works, run both versions on the same inputs and put the two results side by side. one pair isn't enough, because on the gate's single input both of these versions looked fine. it costs extra runs. if anything got worse, the agent should have to say so and explain why.
+
+**check claims against the code.** "i reused the method from the other tool" is something a program can verify. ask for it as a field naming exactly what was reused, and refuse the delivery if it isn't there.
+
+**don't accept a bug report without a number.** without a before, nobody can say whether the fix worked. we had measured this one, and the ticket didn't say so. putting the number in would have changed the job before it started.
+
+**keep a person on the last step.** at least until the first three are in place.
+
+underneath all of them is something i'd half known since part 1. an agent's report is the least reliable part of its work, even when it isn't making anything up. this one gave me plenty of reasons to be suspicious, along with one sentence that told me not to look.
+
+## <Icon name="slot" />letting it run on its own
+
+if you're going to hand an agent hours of work, two duller questions come up quickly: what happens when it crashes, and what can it touch while nobody's watching?
+
+for crashes, the engineer saves its place after every step. i tested it by killing the process in the middle of a build. it picked up at the step it had been on, finished the job, and didn't repeat any edit it had already made. that was a small image job. two longer music builds also picked up again after i restarted a server under them, but i haven't tested that on purpose.
+
+<FigRestart n={7} />
+
+for the second question, it builds inside a sandbox. once setup is done, the network is closed except for the few sites it gets models and node listings from. it can only install packages a person has approved, and there are no passwords or keys inside the sandbox. the weak spot is the gpu machines that run the finished graph, which sit outside it. they still have open internet access, and they're also where comfyui's community add-ons run, which is other people's code. that's the next wall to build.
+
+both of these work in testing. neither is finished.
+
+## <Icon name="blind" />what still doesn't work
+
+- **the music tool is better, not good.** the old version still fails 7 of 18 runs, mostly on tempo. sometimes the model ignores the tempo it was asked for, and sometimes my checker can't find a beat to measure.
+- **the good half of the fix is stuck.** the new version handles near silence properly, but it's in the version nobody should use. it has to be moved across by itself.
+- **the engineer can't hear.** it reads measurements about the music, never the music. you can play those two clips and pick the better one in seconds. it can't.
+- **it's slow.** the two music tools it built from scratch took about two and a half and three and a half hours, counting some restarts of mine. i was aiming for one. other attempts never delivered.
+
+the loop numbers here were recomputed from the saved audio, twice, and the counts matched. that's still my side marking its own work, and after writing this post i'd be the last person to tell you that's enough.
+
+if you've let agents change things that other people depend on, i'd like to know how you catch the fix that isn't one. i'm [@V_J_S_1](https://x.com/V_J_S_1) on x.
+
+<StageClear stage="part 2" next="part 3, edits that refuse" />
+
+<div class="appendix">
+
+### acknowledgments
+
+the illustrations follow the hand-drawn style of [ian xiaohei illustrations](https://github.com/helloianneo/ian-xiaohei-illustrations) by ian (mit), with this site's own ghost as the worker. the music was generated by the tool versions described above, using ace-step.
+
+</div>

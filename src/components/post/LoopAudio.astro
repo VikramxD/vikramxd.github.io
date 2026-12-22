@@ -1,0 +1,38 @@
+---
+// The same loop on both versions: last six seconds, then the first six. Bars are the real level, half a second each.
+import before from "../../content/learnings/audio/nodeship-2/before.mp3?url";
+import after from "../../content/learnings/audio/nodeship-2/after.mp3?url";
+import data from "../../content/learnings/audio/nodeship-2/results.json";
+const { n } = Astro.props;
+const h = (db: number) => Math.max(3, (db + 40) * 2.2);
+const sides = [
+  { v: "1.1.0, before", src: before, bars: data.envelope.before, note: "0.0 dB across the loop", bad: false },
+  { v: "2.0.0, after", src: after, bars: data.envelope.after, note: "7.21 dB quieter after the loop", bad: true },
+];
+---
+<figure class="loop-audio">
+  <div class="la-pair">
+    {sides.map((s) => (
+      <div class="la">
+        <p><strong>{s.v}</strong><span>{s.note}</span></p>
+        <svg viewBox="0 0 240 72" role="img" aria-label={`sound level around the loop on ${s.v}: ${s.note}`}>
+          {s.bars.map((db, i) => <rect x={i * 10 + 1} y={60 - h(db)} width="8" height={h(db)} class:list={[(i === 11 || i === 12) && (s.bad ? "bad" : "ok")]} />)}
+          <path d="M120 2 V62" class="join" /><text x="120" y="71" text-anchor="middle">it loops here</text>
+          <path d="M0 2 V62" class="head" />
+        </svg>
+        <audio controls preload="none" src={s.src} aria-label={`loop on ${s.v}`}></audio>
+      </div>
+    ))}
+  </div>
+  <figcaption><span class="fig-n">figure {n}.</span> the last six seconds of the track, then the first six, which is what you hear each time it repeats. the loop is at the six second mark. same prompt and seed, piano and strings.</figcaption>
+</figure>
+<script>
+  const all = [...document.querySelectorAll<HTMLAudioElement>(".la audio")];
+  for (const a of all) {
+    const head = a.parentElement!.querySelector<SVGPathElement>(".head")!;
+    let frame = 0;
+    const tick = () => { head.style.transform = `translateX(${(a.currentTime / (a.duration || 12)) * 240}px)`; if (!a.paused) frame = requestAnimationFrame(tick); };
+    a.addEventListener("play", () => { for (const o of all) if (o !== a) o.pause(); cancelAnimationFrame(frame); tick(); });
+    a.addEventListener("seeked", tick);
+  }
+</script>

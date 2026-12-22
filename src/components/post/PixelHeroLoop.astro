@@ -1,0 +1,42 @@
+---
+// Pixel hero for the fix post. Both strips are real: the level of the last and first six seconds
+// of the same track, half a second per bar, before and after the fix.
+import Sprite from "./Sprite.astro";
+import data from "../../content/learnings/audio/nodeship-2/results.json";
+const dots: [number, number][] = [];
+for (let x = 4; x < 200; x += 8) for (let y = 4; y < 84; y += 8) dots.push([x, y]);
+const h = (db: number) => Math.max(2, Math.round((db + 40) * 1.05));
+const panels = [
+  { x: 10, name: "version 1.1.0", bars: data.envelope.before, score: "11 of 18", bad: false },
+  { x: 106, name: "version 2.0.0", bars: data.envelope.after, score: "4 of 18", bad: true },
+];
+---
+<figure class="pixel-hero">
+  <svg viewBox="0 0 200 84" shape-rendering="crispEdges" role="img" aria-labelledby="phl-t phl-d">
+    <title id="phl-t">regression testing our comfyui engineer</title>
+    <desc id="phl-d">two pixel nodes showing the sound level around the point where a music loop starts again. the old version, 1.1.0, meets itself at the same level and passes 11 of 18 runs. the new version, 2.0.0, drops at the join and passes 4 of 18, while a small ghost beside it says all limits met.</desc>
+    <rect width="200" height="84" class="ph-bg" />
+    {dots.map(([x, y]) => <rect x={x} y={y} width="1" height="1" class="ph-dot" />)}
+    <path d="M94 45 H106" class="ph-wire w1" />
+    {panels.map((p) => (
+      <g>
+        <rect x={p.x} y="24" width="84" height="50" class="ph-node" />
+        <rect x={p.x} y="24" width="84" height="6" class:list={["ph-head", !p.bad && "ok"]} />
+        <text x={p.x + 3} y="28.6" class="ph-label">{p.name}</text>
+        <text x={p.x + 81} y="28.6" text-anchor="end" class="ph-label">{p.score}</text>
+        {p.bars.map((db, i) => (
+          <rect data-a="rise" style={`--d:${200 + i * 22 + (p.bad ? 120 : 0)}ms`} x={p.x + 6 + i * 3} y={66 - h(db)} width="2" height={h(db)} class={i === 11 || i === 12 ? (p.bad ? "ph-bad" : "ph-ok-box") : "ph-port"} />
+        ))}
+        <rect x={p.x + 41} y="67" width="1" height="3" class="ph-port" />
+        <text x={p.x + 41.5} y="73" text-anchor="middle" class="ph-tiny">loop</text>
+      </g>
+    ))}
+    <Sprite x="150" y="11" width="10" height="13" />
+    <g class="ph-bubble">
+      <rect x="101" y="5" width="45" height="8" class="ph-bubble-box" />
+      <rect x="146" y="10" width="2" height="2" class="ph-bubble-box" />
+      <text x="104" y="10.6" class="ph-say">all limits met</text>
+    </g>
+  </svg>
+  <figcaption>same track, before and after the fix. the coloured bars are where it loops.</figcaption>
+</figure>

@@ -1,0 +1,30 @@
+---
+import Sketch from "./Sketch.astro";
+import Worker from "./Worker.astro";
+const id = "fig-restart";
+const d = (ms: number) => `--d:${ms}ms`;
+---
+<Sketch n={Astro.props.n} id={id} title="killed on the third step, carried on from the third step"
+  desc="A staircase of five steps, read, pick, build, check and deliver. A flag stands on each of the first two. A dashed outline of a worker has fallen off the build step, and a second worker is standing on the build step carrying on, not back at the bottom."
+  caption="the process was killed in the middle of the build step. the finished steps were already saved, so the next attempt started on that step, not at the bottom.">
+  <g filter={`url(#${id}-wobble)`}>
+    <path class="ln" d="M50 456 H150 V404 H310 V352 H470 V292 H640 V232 H790 V172 H920" />
+    <path data-a="pop" style={d(450)} class="b-ln" d="M190 404 V336 L228 350 L190 364" />
+    <path data-a="pop" style={d(1200)} class="b-ln" d="M350 352 V284 L388 298 L350 312" />
+    <path class="ln fillw" d="M826 122 H890 V172 H826 Z M826 138 H890 M858 122 V138" />
+    <path data-a="slide" style={d(4250)} class="o-ln" d="M612 214 C640 196 652 190 676 184" marker-end={`url(#${id}-o)`} />
+    <g data-a="fade" style={d(3000)}><g transform="translate(560 440) rotate(68)">
+      <path class="ln" stroke-dasharray="5 6" d="M-29 -9 C-32 -52 -31 -106 0 -106 C31 -106 32 -52 29 -9 C24 -1 19 -1 14.5 -9 C10 -1 5 -1 0 -9 C-5 -1 -10 -1 -14.5 -9 C-19 -1 -24 -1 -29 -9 Z M-31 -90 H38" />
+      <path class="ln thin" d="M-10 -79 l8 8 M-2 -79 l-8 8 M9 -79 l8 8 M17 -79 l-8 8" />
+    </g></g>
+    <path data-a="pop" style={d(2350) + ";stroke-width:3"} class="r-ln" d="M514 306 L496 342 L516 340 L500 380" />
+  </g>
+  <text x="160" y="436">read</text><text x="320" y="384">pick</text><text x="650" y="264">check</text><text x="800" y="204">deliver</text><text x="586" y="326">build</text>
+  <text data-a="fade" style={d(550)} class="b" x="166" y="300">saved</text><text data-a="fade" style={d(1300)} class="b" x="328" y="250">saved</text>
+  <text data-a="fade" style={d(3150)} class="r" x="392" y="428">killed here</text>
+  <text data-a="fade" style={d(4000)} x="430" y="150">second try starts here</text>
+  <g slot="cast">
+    <Worker x={580} y={292} s={1.1} look={1} act="climb" />
+    <Worker x={580} y={292} s={1.1} look={1} act="again" />
+  </g>
+</Sketch>

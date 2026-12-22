@@ -1,0 +1,37 @@
+---
+import Sketch from "./Sketch.astro";
+import Worker from "./Worker.astro";
+const id = "fig-label";
+const d = (ms: number) => `--d:${ms}ms`;
+---
+<Sketch n={Astro.props.n} id={id} title="the label and what was in the box"
+  desc="On a shelf at the left sit a pair of scissors tagged measures the join, untouched. At the right the worker sticks a label reading same cut as the other tool onto a crate, but the crate is open at the front and holds a saw tagged doesn't measure the join."
+  caption="the summary said the new version used the other tool's cut. that one was still on the shelf. what was in the box was new, had a similar name, and cut differently.">
+  <g filter={`url(#${id}-wobble)`}>
+    <path class="ln" d="M60 330 H330 M84 330 V356 M306 330 V356" />
+    <circle class="ln fillw" cx="150" cy="300" r="20" /><circle class="ln fillw" cx="206" cy="300" r="20" />
+    <path class="ln" d="M162 284 L222 176 M194 284 L134 176" /><circle cx="178" cy="255" r="4" fill="#161616" />
+    <path class="ln thin" d="M232 200 c14 -8 20 6 32 -2 M238 222 c12 -6 16 4 26 -2" />
+    <path class="ln fillw" d="M500 190 H800 V430 H500 Z M500 190 L540 156 H840 L800 190 M840 156 V396 L800 430" />
+    <path class="ln fillw" d="M526 278 H774 V408 H526 Z" />
+    <path class="ln fillw" d="M556 372 L560 340 L700 316 V352 Z" />
+    <path class="ln thin" d="M556 372 l10 -10 l8 7 l10 -10 l8 7 l10 -10 l8 7 l10 -10 l8 7 l10 -10 l8 7 l10 -10 l8 7 l10 -10 l8 7" />
+    <path class="ln fillw" d="M700 308 h34 c10 0 14 8 14 18 v18 c0 12 -6 18 -16 18 h-32 Z M712 324 h18 v20 h-18 Z" />
+    <path data-a="slide" style={d(1200)} class="r-ln" d="M470 366 C492 364 506 360 542 356" marker-end={`url(#${id}-r)`} />
+    <path class="ln thin" d="M440 430 H930" />
+  </g>
+  <text x="76" y="142">the cut it was asked for</text>
+  <text class="mono" x="104" y="384">measures the join</text>
+  <text data-a="fade" style={d(1600)} class="b" x="118" y="420">never left the shelf</text>
+  <g data-a="drop" style={d(350)}>
+    <g filter={`url(#${id}-wobble)`}><path class="ln fillw" d="M514 204 L772 198 L774 252 L516 258 Z" /></g>
+    <text x="530" y="238">"the other tool's cut"</text>
+  </g>
+  <text class="mono" x="548" y="398">doesn't measure the join</text>
+  <g data-a="fade" style={d(1300)}><text class="r" x="366" y="360">not the</text><text class="r" x="366" y="386">same one</text></g>
+  <g slot="cast">
+    <Worker x={872} y={432} s={1.15} look={-1} act="stick">
+      <path slot="hold" class="ln w-arm" d="M865 356 C838 318 808 276 778 236" />
+    </Worker>
+  </g>
+</Sketch>

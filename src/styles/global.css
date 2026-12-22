@@ -558,3 +558,145 @@ ul.posts li > a::before {
 @media (hover: hover) and (pointer: fine) { .built a:hover .b-ghost { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .b-ghost { transition: none; } }
 
+
+/* before/after chart and loop player */
+.chart .sketch-card { overflow-x: auto; }
+.chart svg { min-width: 540px; }
+.chart text.ax { font: 13px var(--font-meta); fill: #5c5a56; }
+.chart text.k { fill: #161616; font-weight: 600; }
+.chart .run:hover rect { fill: rgb(22 22 22 / 0.05); }
+.runs-table { max-width: 70ch; margin: 0.6rem auto 0; font-size: 0.8rem; }
+.runs-table summary { cursor: pointer; color: var(--muted); }
+.la-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+.la { border: 1px solid var(--faint); padding: 0.85rem; min-width: 0; }
+.la p { margin: 0 0 0.75rem; font-size: 0.8rem; display: grid; }
+.la p span { color: var(--muted); }
+.la svg { display: block; width: 100%; height: auto; }
+.la rect { fill: var(--muted); opacity: 0.6; }
+.la rect.ok { fill: var(--accent); opacity: 1; } .la rect.bad { fill: #d63a2f; opacity: 1; }
+.la text { font: 8px var(--font-meta); fill: var(--muted); }
+.la .join { stroke: var(--muted); stroke-dasharray: 2 2; }
+.la .head { stroke: var(--accent-2); stroke-width: 1.5; }
+.la audio { width: 100%; height: 36px; margin-top: 0.75rem; }
+.loop-audio .fig-n { color: var(--fg); font-weight: 600; }
+
+/* figure motion: each drawing plays once on first view. static without js or with reduced motion */
+[data-a] { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .anim:not(.in) [data-a] { visibility: hidden; }
+  .anim.in [data-a] { animation-duration: 480ms; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); animation-delay: var(--d, 0ms); animation-fill-mode: both; }
+  .anim.in [data-a="pop"] { animation-name: a-pop; }
+  .anim.in [data-a="fade"] { animation-name: a-fade; }
+  .anim.in [data-a="slide"] { animation-name: a-slide; }
+  .anim.in [data-a="drop"] { animation-name: a-drop; animation-duration: 700ms; animation-timing-function: cubic-bezier(0.34, 1.3, 0.64, 1); }
+  .anim.in [data-a="draw"] { stroke-dasharray: 1; animation-name: a-draw; animation-duration: 700ms; }
+  .anim.in [data-a="move"] { animation-name: a-move; animation-duration: 900ms; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+  .anim.in [data-a="tip"] { transform-box: view-box; animation-name: a-tip; animation-duration: 1200ms; animation-timing-function: cubic-bezier(0.34, 1.45, 0.64, 1); }
+  .anim.in [data-a="shift"] { animation-name: a-shift; animation-duration: 1200ms; animation-timing-function: cubic-bezier(0.34, 1.45, 0.64, 1); }
+  .pixel-hero [data-a="rise"] { transform-origin: bottom; animation: a-rise 520ms cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms) both; }
+}
+@keyframes a-pop { from { opacity: 0; transform: scale(0.92); } }
+@keyframes a-fade { from { opacity: 0; } }
+@keyframes a-slide { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes a-drop { from { opacity: 0; transform: translateY(-44px) rotate(-6deg); } }
+@keyframes a-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes a-move { from { transform: translateX(var(--dx)); } }
+@keyframes a-tip { from { transform: rotate(17.9deg); } }
+@keyframes a-shift { from { transform: translate(var(--dx), var(--dy)); } }
+@keyframes a-rise { from { transform: scaleY(0); } }
+
+/* the cast: workers sit on their own layer above the drawing, so moving them never redraws the wobble filter.
+   coordinates are the figure's (960x520); inside a worker, 0 0 is the floor point under it */
+.sketch-card:has(.cast) { display: grid; }
+.sketch-card:has(.cast) > svg { grid-area: 1 / 1; }
+.cast { pointer-events: none; will-change: transform; }
+.cast * { transform-box: view-box; transform-origin: 0 0; }
+.w-eyes { transform-origin: 0 -74px; }
+.w-build .w-arm { transform-origin: 505px 357px; }
+.w-stick .w-arm { transform-origin: 865px 356px; }
+.w-tick .w-arm { transform-origin: 126px 356px; }
+.w-climb, .w-spark, .w-dust { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .anim:not(.in) .cast { visibility: hidden; }
+  .anim.in .w-body { animation: w-idle 2.8s ease-in-out var(--rest, 0ms) infinite; }
+  .anim.in .w-eyes { animation: w-blink 4.6s linear infinite; }
+
+  /* figure 1: drops into the yard, then hammers in bursts of three */
+  .anim.in .w-build { animation: w-in 200ms linear 2150ms both; }
+  .anim.in .w-build .w-hop { animation: w-land 420ms cubic-bezier(0.55, 0, 1, 0.45) 2150ms both; }
+  .anim.in .w-build .w-body { animation: w-squash 380ms ease-out 2570ms, w-hit-body 3.6s linear 3000ms infinite; }
+  .anim.in .w-build .w-arm { animation: w-hit 3.6s linear 3000ms infinite; }
+  .anim.in .w-spark { animation: w-hit-spark 3.6s linear 3000ms infinite; }
+
+  /* figure 2: glides in with the saw, then cuts */
+  .anim.in .w-saw { animation: w-walk 1000ms cubic-bezier(0.3, 0, 0.4, 1) 1500ms both; }
+  .anim.in .w-saw .w-hop { animation: w-step 250ms ease-in-out 1500ms 4; }
+  .anim.in .w-saw .w-body { animation: w-cut-body 4s ease-in-out 2600ms infinite; }
+  .anim.in .w-saw .w-tool { animation: w-cut 4s ease-in-out 2600ms infinite; }
+  .anim.in .w-dust { animation: w-dust 4s linear 2600ms infinite; }
+
+  /* figure 3: slaps the label on, pats it twice */
+  .anim.in .w-stick { --rest: 2200ms; }
+  .anim.in .w-stick .w-body { animation: w-reach 1700ms ease-in-out 200ms both, w-idle 2.8s ease-in-out 2200ms infinite; }
+  .anim.in .w-stick .w-arm { animation: w-slap 1700ms ease-in-out 200ms both; }
+
+  /* figure 6: nods at each tick, then bounces as the pan drops */
+  .anim.in .w-tick .w-body { animation: w-nod 350ms ease-in-out 250ms 3, w-squash 420ms ease-out 1900ms, w-idle 2.8s ease-in-out 2600ms infinite; }
+  .anim.in .w-tick .w-hop { animation: w-jump 400ms linear 1500ms; }
+  .anim.in .w-tick .w-pupils { animation: w-look-up 1800ms ease-in-out 1450ms; }
+
+  /* figure 7: climbs three steps, is knocked off, and a second one lands where it stopped */
+  .anim.in .w-climb { animation: w-climb-x 2000ms linear both, w-gone 650ms linear 2400ms forwards; }
+  .anim.in .w-climb .w-hop { animation: w-climb-y 2000ms linear both; }
+  .anim.in .w-climb .w-body { animation: w-topple 650ms linear 2400ms forwards; }
+  .anim.in .w-again { animation: w-in 150ms linear 3600ms both; }
+  .anim.in .w-again .w-hop { animation: w-land 400ms cubic-bezier(0.55, 0, 1, 0.45) 3600ms both; }
+  .anim.in .w-again .w-body { animation: w-squash 420ms ease-out 4000ms, w-idle 2.8s ease-in-out 4500ms infinite; }
+}
+@keyframes w-idle { 50% { transform: scale(1.03, 0.945); } }
+@keyframes w-blink { 0%, 90%, 94%, 100% { transform: none; } 92% { transform: scaleY(0.08); } }
+@keyframes w-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes w-land { from { transform: translateY(-90px); } to { transform: none; } }
+@keyframes w-squash { 0% { transform: none; } 30% { transform: scale(1.14, 0.82); } 65% { transform: scale(0.96, 1.05); } 100% { transform: none; } }
+@keyframes w-hit {
+  0%, 24%, 48%, 72%, 100% { transform: none; }
+  15%, 39%, 63% { transform: rotate(-34deg); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.5); }
+  20%, 44%, 68% { transform: none; }
+}
+@keyframes w-hit-body {
+  0%, 26%, 50%, 74%, 87%, 100% { transform: none; }
+  15%, 39%, 63% { transform: rotate(-5deg) scale(0.98, 1.04); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.5); }
+  20%, 44%, 68% { transform: rotate(3deg) scale(1.04, 0.95); }
+}
+@keyframes w-hit-spark { 0%, 19.9%, 25%, 43.9%, 49%, 67.9%, 73%, 100% { opacity: 0; } 20%, 23%, 44%, 47%, 68%, 71% { opacity: 1; } }
+@keyframes w-walk { from { transform: translateX(300px); } to { transform: none; } }
+@keyframes w-step { 50% { transform: translateY(-7px); } }
+@keyframes w-cut { 0%, 16%, 32%, 48%, 64%, 100% { transform: none; } 8%, 24%, 40%, 56% { transform: translate(20px, 3px); } }
+@keyframes w-cut-body { 0%, 16%, 32%, 48%, 64% { transform: rotate(-2deg); } 8%, 24%, 40%, 56% { transform: rotate(2deg); } 72%, 100% { transform: none; } 86% { transform: scale(1.03, 0.945); } }
+@keyframes w-dust { 0%, 6% { opacity: 0; transform: none; } 12% { opacity: 1; } 56% { opacity: 1; transform: translateY(46px); } 68%, 100% { opacity: 0; transform: translateY(70px); } }
+@keyframes w-slap { 0% { transform: rotate(34deg); } 40%, 62%, 84%, 100% { transform: none; } 51%, 73% { transform: rotate(9deg); } }
+@keyframes w-reach { 0% { transform: rotate(4deg) scale(0.96, 1.07); } 40% { transform: rotate(-4deg) scale(1.04, 0.95); } 51%, 73% { transform: rotate(1deg); } 62%, 84% { transform: rotate(-3deg); } 100% { transform: none; } }
+@keyframes w-nod { 45% { transform: rotate(5deg) scale(1.02, 0.95); } }
+@keyframes w-jump { 0%, 100% { transform: none; animation-timing-function: cubic-bezier(0, 0.5, 0.5, 1); } 50% { transform: translateY(-26px); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5); } }
+@keyframes w-look-up { 15%, 80% { transform: translate(1px, -3px); } }
+@keyframes w-climb-x {
+  0% { opacity: 1; transform: translateX(-480px); } 22.5%, 37.5% { transform: translateX(-315px); }
+  60%, 75% { transform: translateX(-150px); } 97.5%, 100% { opacity: 1; transform: none; }
+}
+@keyframes w-climb-y {
+  0% { transform: translateY(164px); animation-timing-function: cubic-bezier(0, 0.5, 0.5, 1); }
+  13% { transform: translateY(62px); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5); }
+  22.5% { transform: translateY(112px); }
+  37.5% { transform: translateY(112px); animation-timing-function: cubic-bezier(0, 0.5, 0.5, 1); }
+  50.5% { transform: translateY(10px); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5); }
+  60% { transform: translateY(60px); }
+  75% { transform: translateY(60px); animation-timing-function: cubic-bezier(0, 0.5, 0.5, 1); }
+  88% { transform: translateY(-50px); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5); }
+  97.5%, 100% { transform: none; }
+}
+@keyframes w-topple {
+  0% { transform: none; animation-timing-function: cubic-bezier(0, 0.5, 0.5, 1); }
+  30% { transform: translate(-12px, -24px) rotate(16deg); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
+  100% { transform: translate(-18.2px, 134.5px) rotate(68deg) scale(0.909); }
+}
+@keyframes w-gone { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }

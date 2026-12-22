@@ -1,0 +1,44 @@
+---
+// Eighteen real runs of version 1.1.0 around one loop: 17 joined within 1 dB, one didn't.
+import Sketch from "./Sketch.astro";
+import Worker from "./Worker.astro";
+const id = "fig-healthy";
+const d = (ms: number) => `--d:${ms}ms`;
+const cx = 470, cy = 276, r = 142;
+const at = Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * 2 * Math.PI - Math.PI / 2 + 0.17; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+const bad = 7;
+// saw blade: straight back, fourteen teeth along the cutting edge
+const teeth = Array.from({ length: 14 }, (_, i) => { const x0 = 748 - (i * 148) / 14, y0 = 336 - (i * 23) / 14; return `L${(x0 - 7).toFixed(1)} ${(y0 + 6).toFixed(1)} L${(x0 - 10.7).toFixed(1)} ${(y0 - 1.7).toFixed(1)}`; }).join(" ");
+const blade = `M742 304 L748 336 ${teeth} L598 293 Z`;
+const order = at.map((_, i) => i).filter((i) => i !== bad);
+---
+<Sketch n={Astro.props.n} id={id} title="the loop that was sent for repair"
+  desc="A ring of tape carries eighteen marks, seventeen blue ticks and one red cross. A note on the left says the bed jumps in volume, with no number on it. The worker on the right is already sawing into the ring."
+  caption="each mark is one test run of the old version. seventeen of the eighteen loops already joined cleanly.">
+  <g filter={`url(#${id}-wobble)`}>
+    <circle class="ln" cx={cx} cy={cy} r="172" /><circle class="ln" cx={cx} cy={cy} r="112" />
+    {order.map((i, k) => { const [x, y] = at[i]; return <path data-a="pop" style={d(350 + k * 70) + ";stroke-width:3"} class="b-ln" d={`M${x - 9} ${y} l6 8 l12 -16`} />; })}
+    <path data-a="pop" style={d(350 + 17 * 70 + 150) + ";stroke-width:3.4"} class="r-ln" d={`M${at[bad][0] - 8} ${at[bad][1] - 8} l16 16 M${at[bad][0] + 8} ${at[bad][1] - 8} l-16 16`} />
+    <g data-a="drop" style={d(0)}>
+      <path class="ln fillw" d="M56 176 L236 160 L246 290 L66 306 Z" />
+      <path class="ln" d="M132 170 C130 144 154 142 154 164 V186" />
+    </g>
+    <path data-a="slide" style={d(250)} class="o-ln" d="M252 238 C268 240 276 242 286 246" marker-end={`url(#${id}-o)`} />
+    <path data-a="fade" style={d(2600)} class="r-ln" d="M640 270 l-10 -8 M634 340 l-10 8" />
+    <path class="ln thin" d="M690 430 H890" />
+  </g>
+  <g data-a="fade" style={d(150)}><text x="82" y="212">"the bed jumps</text><text x="84" y="242">in volume where</text><text x="86" y="272">it loops back"</text></g>
+  <g data-a="fade" style={d(1900)}><text class="r" x="86" y="350">by how much?</text><text class="r" x="86" y="378">it didn't say</text></g>
+  <g data-a="pop" style={d(1700)}><text class="b" x={cx} y="270" text-anchor="middle" style="font-size:44px">17 of 18</text><text class="b" x={cx} y="302" text-anchor="middle">already fine</text></g>
+  <text data-a="fade" style={d(2400)} x="730" y="264">on it.</text>
+  <g slot="cast">
+    <Worker x={800} y={430} s={1.2} look={-1} act="saw">
+      <g slot="hold" class="w-tool">
+        <path class="ln" d="M804 352 C788 350 776 340 762 322" />
+        <path class="ln fillw" d="M742 304 L764 300 L770 332 L748 336 Z" />
+        <path class="ln fillw" d={blade} />
+      </g>
+    </Worker>
+    <g class="w-dust" fill="#161616"><circle cx="634" cy="330" r="2" /><circle cx="642" cy="334" r="1.6" /><circle cx="627" cy="336" r="1.6" /></g>
+  </g>
+</Sketch>
