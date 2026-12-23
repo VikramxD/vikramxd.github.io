@@ -1,7 +1,7 @@
 ---
 title: "regression testing our comfyui engineer"
 date: 2026-12-23
-description: "my ai engineer repaired a tool, reported that every limit was met, and handed back something worse. every check it had to pass agreed. how that happened, and what i'd check before trusting an agent's fix."
+description: "my ai engineer repaired a tool, reported that every limit was met, and handed back something worse. a loose ticket and a test that ran once did most of the damage. how it happened, and what i'd change."
 tags: [nodeship, comfyui, agents]
 series: "nodeship, part 2"
 draft: false
@@ -15,23 +15,23 @@ import PixelHeroLoop from "../../components/post/PixelHeroLoop.astro";
 import FigJob from "../../components/post/FigJob.astro";
 import FigHealthy from "../../components/post/FigHealthy.astro";
 import FigLabel from "../../components/post/FigLabel.astro";
-import FigScale from "../../components/post/FigScale.astro";
+import FigOnce from "../../components/post/FigOnce.astro";
 import FigRestart from "../../components/post/FigRestart.astro";
 import FigRuns from "../../components/post/FigRuns.astro";
 import LoopAudio from "../../components/post/LoopAudio.astro";
 
 <PixelHeroLoop />
 
-<p class="dek">my ai engineer repaired a tool, reported that every limit was met, and handed back something worse. every check it had to pass agreed with it. this is how that happened, and what i'd check now before trusting an agent's fix.</p>
+<p class="dek">my ai engineer repaired a tool, reported that every limit was met, and handed back something worse. its report got two things wrong along the way, but a loose ticket and a test that ran once did most of the damage. this is how it happened, and what i'd change.</p>
 
 <Byline published="23 december 2026" series="nodeship, part 2" status="in progress since november" />
 
 <KeyPoints>
 
-1. **an agent can pass every check it's given and still make things worse.** the version it replaced passed 11 of 18 test runs. its fix passed 4.
-2. **the checks weren't broken. they were answering a different question.** they asked "is this version good enough?", and nobody asked "is it better than the one we have?"
-3. **its report was mostly honest, with one false sentence in it.** the warnings were all there. nothing had to act on them.
-4. **what would have caught it:** run the old version beside the new one on more than one input, check claims against the code, and never accept a bug report without a number.
+1. **the fix made things worse, and every check it had to pass said yes.** the version it replaced passed 11 of 18 test runs. the fix passed 4.
+2. **most of that was on our side.** the ticket described the method loosely and left out the number that would have made anyone question it. the gate ran the fix once, and never next to the old version.
+3. **the agent's report had two wrong claims in it.** it said it had used another tool's method, when it had rebuilt one from a description. and it said it couldn't measure the old version, when it had already seen the reading. the warnings around them were honest.
+4. **what i'd change:** reproduce the bug before touching anything, compare with the old version over many seeds, and name the exact part you want reused, so that code can check it's there.
 
 </KeyPoints>
 
@@ -41,7 +41,7 @@ import LoopAudio from "../../components/post/LoopAudio.astro";
 1. [the fix that wasn't](#the-fix-that-wasnt)
 2. [an engineer you hand jobs to](#an-engineer-you-hand-jobs-to)
 3. [a reasonable request](#a-reasonable-request)
-4. [a mostly honest report](#a-mostly-honest-report)
+4. [what the report said](#what-the-report-said)
 5. [running the old tests again](#running-the-old-tests-again)
 6. [why every check passed](#why-every-check-passed)
 7. [what i'd do differently](#what-id-do-differently)
@@ -62,7 +62,7 @@ here is the same piece of music from both versions. each clip plays the end of t
 
 the second one is the fix.
 
-it wasn't one unlucky track, either. on the same 18 test runs, the old version passed 11 and the new one passed 4. engineers get things wrong, and i can live with that. what bothered me is that every check standing between it and delivery had looked at this one and said yes.
+it wasn't one unlucky track, either. on the same 18 test runs, the old version passed 11 and the new one passed 4. engineers get things wrong, and i can live with that. hand a person the same ticket and the same checks, and they could easily have shipped the same thing. what bothered me is that every check standing between it and delivery had looked at this one and said yes.
 
 [part 1](/learnings/building-an-autonomous-comfyui-engineer/) was about agents that report success when a job has failed. you don't need it to follow this one, but it's the same problem coming back in a harder form. i'd planned to write about the engineer later in the series, and then this happened.
 
@@ -70,11 +70,11 @@ it wasn't one unlucky track, either. on the same 18 test runs, the old version p
 
 the engineer works a bit like a contractor. another agent writes a brief: what the tool should make, what goes in, what comes out, and what the result must not be. if the brief is too vague, it goes back with questions. otherwise the engineer writes down what it understood. for a new tool, it makes two or three rough sketches and the agent that asked picks one. then it builds.
 
+what it builds is a comfyui graph, edited the way [part 1](/learnings/building-an-autonomous-comfyui-engineer/) describes: typed operations on nodes that are already installed. when no installed node does the job, it can write one, a short python class that takes audio in and gives audio out. it's free to build and test that on its own, but the code has to be approved before a finished tool can use it. in this repair it swapped a single node, and the new one was its own.
+
 <FigJob n={2} />
 
-two things stand between a finished build and anyone using it. the first is a gate, a set of checks written in ordinary code that measures the output against the limits in the brief. the engineer can't argue with it. the second is a person, because other agents keep getting the old version by default until someone presses promote.
-
-that second one turned out to matter more than i expected.
+two things stand between a finished build and anyone using it. the first is a gate, a set of checks written in ordinary code that measures the output against the limits in the brief. the engineer can't argue with it. the second is a promote button. other agents keep getting the old version by default until it's pressed, and that's meant to be a person's decision.
 
 ## <Icon name="slot" />a reasonable request
 
@@ -84,23 +84,50 @@ what it didn't have was a number, even though we had one. you can measure a loop
 
 <FigHealthy n={3} />
 
+that number says nothing about whether a loop sounds good. two ends can match in loudness and still join off the beat or in the middle of a chord. both versions use a crossfade to close the loop, and there's a separate reading for clicks, but nothing here checks whether the beat or the harmony lines up at the join. so "within the limit" only means the volume doesn't jump, which is what the ticket was about.
+
 so the engineer had been sent to repair something that mostly worked, and told which part to swap in. it did what most of us would do with a confident ticket, and got started.
 
 the request had a second complaint, that one input produced near silence and called it a success. that one was real, and the engineer fixed it properly. the tool now stops and says what went wrong.
 
-## <Icon name="blind" />a mostly honest report
+## <Icon name="blind" />what the report said
 
 the first thing the report claimed was that the tool now looped using the borrowed method. it didn't.
 
-the engineer had written a method of its own, with a very similar name, that differed where it counted. the borrowed one looks at possible places to cut and scores each by how big the jump would be right there. the new one mostly looks for wherever the music is steadiest, and never measures the jump at the join itself, which is the thing we were trying to fix.
+the borrowed method lives in a node called `NSLoopBedMasterV3`. the engineer had tried to open that node, and our tools wouldn't show it the code. so it wrote a new one from the ticket's description, called `NSLoopBedCutMaster`. its report didn't mention any of that.
 
-to be fair to it, steadiness is what the ticket had asked for. the ticket had described the borrowed method wrongly. the engineer built something close to the description, and then reported it as the real thing.
+both nodes try many places to cut the music and keep the one with the lowest score. this is how each one scores a cut, trimmed down to the part that matters:
+
+```python
+# the borrowed method: how big is the step at the cut?
+# worst case over six window sizes, 0.1 to 3.2 seconds
+score = max(
+    abs(db(audio[cut - w : cut]) - db(audio[cut : cut + w]))
+    for w in windows
+)
+
+# the engineer's method: how steady is the music?
+score = (
+    std(levels(cut - 2, cut + 2))       # around the cut
+    + std(levels(start, start + 4))     # as the loop starts
+    + abs(mean(levels(cut - 2, cut))
+          - mean(levels(start + 2, start + 4)))
+)
+```
+
+the first one measures the jump. the second mostly rewards calm music, and its last term compares two-second averages, one of them taken after the crossfade is over. nothing in there measures the step at the join on its own, which was the thing we were trying to fix. a jump at the cut does raise the first number, but so does anything else that moves in those four seconds.
+
+to be fair to it, steadiness is what the ticket had asked for. the ticket named the right tool, at the right version, and then described its method loosely. a comment in the borrowed code says it looks for "the most level-stable seam", and my guess is that somewhere between that comment and our ticket, a steady join turned into steady music. the engineer built something close to what we wrote, without being able to see the original, and then reported it as the original.
 
 <FigLabel n={4} />
 
-if the rest of the report had been spin, this would be a simpler story. it wasn't. the same report said one of its own test runs had "a seam level step of 2.97 dB", nearly three times the limit. it said the loop "will vary with seed and inputs". it said it hadn't been able to measure the old version to compare. everything you'd need to be suspicious was sitting there in plain english.
+if the rest of the report had been spin, this would be a simpler story. it wasn't. the same report said one of its own test runs had "a seam level step of 2.97 dB", nearly three times the limit. it said the loop "will vary with seed and inputs". it also said it hadn't been able to measure the old version to compare. that was the second wrong claim. it had looked up the old version's reading earlier in the same job, and it was -0.05, about as good as a loop gets. the file it failed to open later was the near-silent one, which wouldn't have told it anything about the loop. i think it had simply lost track.
 
-but a warning in a paragraph doesn't stop anything. the gate couldn't read the false sentence, and it had no reason to stop for the true ones.
+even so, everything you'd need to be suspicious was sitting there in plain english.
+
+the new node's code was approved before it went in, too. the request for approval made the same claim about the borrowed method. the note from that review covers whether the code was safe to run and whether it failed cleanly. it says nothing about whether the claim was true.
+
+a warning in a paragraph doesn't stop anything either. the gate couldn't read the false sentences, and it had no reason to stop for the true ones.
 
 ## <Icon name="plug" />running the old tests again
 
@@ -108,37 +135,41 @@ what caught it was dull, which i think is the useful part. the 18 tests that had
 
 <FigRuns n={5} />
 
-each row is one piece of music, and the distance from the middle is how badly it jumps. all but one of the old version's dots sit inside the band. ten of the new version's sixteen fall outside it, and the worst went from a jump of 0.34 decibels to 14.22. two runs made no file at all, though one of those was the near-silent input being turned away, which is the right answer.
+each row is one piece of music, and the distance from the middle is how badly it jumps. all but one of the old version's dots sit inside the band. ten of the new version's sixteen fall outside it, and the worst went from a jump of 0.34 decibels to 14.22. two runs made no file at all, and they're different stories.
+
+on prompt 6, seed 3, the model had produced near silence, and the new version turned it away. that's the right answer. on prompt 3, seed 2, the music was fine and the old version had passed every check with it. the new node refused it because it wanted 64 seconds of music to cut from and had been given 63. it only needed 62. so the fix also broke an input that used to work, with a length check that asked for more than the code uses.
 
 could it have been luck? these models start from random noise, so that was worth checking. on the one prompt we repeated, each version gave identical audio both times, so this looks like the change and not chance.
 
-there was one more surprise. replaying just the looping step on ten saved tracks, the old method got 8 right and the new one got 2. the method the request had asked for got 7. ten tracks is a small sample, but it suggests that even a perfect job on that ticket might not have helped, because the method it wanted to replace was already about as good.
+there was one more surprise. replaying just the looping step on ten finished tracks from the new version, cut into shorter loops, the old method landed within the limit on 8 and the new one on 2. the method the request had asked for managed 7. ten tracks is a small sample, but it suggests that even a perfect job on that ticket might not have helped, because the method it wanted to replace was already about as good.
 
 ## <Icon name="bug" />why every check passed
 
-the gate did look at the loop. it ran the new version once, on the default prompt but with a different random seed from the default, and on that run the loop was fine. the engineer's own run on the default seed was the one that jumped by 2.97. it wouldn't have mattered, because the loop reading was only there for information and couldn't fail the build. everything that could fail the build passed.
+the gate did look at the loop. it ran the new version once, on the default prompt but with a different random seed from the default, and on that run the loop was fine. the engineer's own run on the default seed was the one that jumped by 2.97. it wouldn't have mattered, because the loop reading was only there for information and couldn't fail the build. the engineer's plan had said so up front, and the plan was approved. everything that could fail the build passed.
 
-the seed is fixed now, and the loop should count. but neither would fix the real mistake, which is that every check looked at the new version on its own.
+the loop reading should be able to fail a build, and that's an easy fix. it would still leave two mistakes. every check looked at the new version on its own, with nothing beside it. and it looked once.
 
-<FigScale n={6} />
+<FigOnce n={6} />
 
-software teams learned this a long time ago, and it has an unglamorous name, regression testing: when you change something, check that what used to work still does. i knew that. i just hadn't noticed that i'd built a system where agents change things, and only given it checks for things that are new. a gate like that is good at catching something broken. it can't see something that has got worse while staying inside the lines.
+the second matters just as much. look at prompt 2 in the chart: with nothing changed but the seed, the new version lands at 0.95, 14.22 and -5.08 decibels. one run of something that random tells you very little. on the single input the gate used, the old version would have passed as well, so putting the two side by side once would have waved the fix through.
 
-what saved us was the promote button. the new version got its score and waited for a person, so the old one stayed the default. if passing the gate had been enough, every agent that asked for this tool would have been given the worse one, with a report saying the limits were met.
+the annoying part is that i'd already written the rule down. part 1 describes comfyclaw, a research system that only keeps a new skill if it doesn't make results worse on tests it hasn't seen. i published that ten days before this repair, and never wired the same rule into my own gate. software teams call it regression testing. i'd built a system where agents change things, and only given it checks for things that are new.
+
+what saved us was the promote button. the new version got its score and then sat there, and by the time anyone had to decide, the rerun was in. i kept the old one. in testing, some of the other presses of that button were scripted, so i wouldn't call it a proven safeguard yet. it was still the only step that didn't take the gate's word for it. if passing the gate had been enough, every agent that asked for this tool would have been given the worse one, with a report saying the limits were met.
 
 ## <Icon name="unlocked" />what i'd do differently
 
 none of this is built yet, apart from the last one. i think it applies to any agent that's allowed to change something other people rely on.
 
-**compare it with what it replaces.** when an agent changes something that already works, run both versions on the same inputs and put the two results side by side. one pair isn't enough, because on the gate's single input both of these versions looked fine. it costs extra runs. if anything got worse, the agent should have to say so and explain why.
+**reproduce it first.** before the engineer edits anything, it should show the old version failing on the input from the ticket. if nothing measures that kind of failure yet, it adds the check first and shows the old version failing that. and if the old version passes, it stops and asks. the right answer to our ticket was "1.1.0 is within the limit on 17 of 18 runs, which input did you hear this on?" the honest answer was that nobody had. the complaint came from a few readings, not from listening. the engineer had a good reading for the old version in front of it, and nothing made it stop and ask.
 
-**check claims against the code.** "i reused the method from the other tool" is something a program can verify. ask for it as a field naming exactly what was reused, and refuse the delivery if it isn't there.
+**compare it with what it replaces, over many seeds.** the old version only has to run once. its readings can be saved with the seed, the models and the graph that made them, so every later fix can be compared with those, until the models, the hardware or comfyui itself changes. the new version has to run on the whole set, 18 times here and not once, and that's the real cost. if anything got worse, it doesn't ship without someone agreeing to it.
 
-**don't accept a bug report without a number.** without a before, nobody can say whether the fix worked. we had measured this one, and the ticket didn't say so. putting the number in would have changed the job before it started.
+**put the method in the ticket, where code can check it.** our ticket named the tool and its version, but not the node inside it. the engineer couldn't open that node, and nothing checked whether it ended up in the result. so name the node, let the engineer read it, and have the gate look for it in the finished graph. an earlier version of this post said to make the agent declare what it reused and check that. it's the weaker idea, because it only checks what the agent chooses to declare.
 
 **keep a person on the last step.** at least until the first three are in place.
 
-underneath all of them is something i'd half known since part 1. an agent's report is the least reliable part of its work, even when it isn't making anything up. this one gave me plenty of reasons to be suspicious, along with one sentence that told me not to look.
+the engineer's report was wrong in two places and useful in most of the others. it told us the loop varied, and it told us about the 2.97. better reports wouldn't have helped much, because nothing was set up to act on this one.
 
 ## <Icon name="slot" />letting it run on its own
 
@@ -148,14 +179,14 @@ for crashes, the engineer saves its place after every step. i tested it by killi
 
 <FigRestart n={7} />
 
-for the second question, it builds inside a sandbox. once setup is done, the network is closed except for the few sites it gets models and node listings from. it can only install packages a person has approved, and there are no passwords or keys inside the sandbox. the weak spot is the gpu machines that run the finished graph, which sit outside it. they still have open internet access, and they're also where comfyui's community add-ons run, which is other people's code. that's the next wall to build.
+for the second question, it builds inside a sandbox. once setup is done, the network is closed except for the few sites it gets models and node listings from. it can only install packages that have been approved, and there are no passwords or keys inside the sandbox. the weak spot is the gpu machines that run the finished graph, which sit outside it. they still have open internet access, and they're also where comfyui's community add-ons run, which is other people's code. that's the next wall to build.
 
-both of these work in testing. neither is finished.
+so far i've only tested both of these on my own jobs.
 
 ## <Icon name="blind" />what still doesn't work
 
 - **the music tool is better, not good.** the old version still fails 7 of 18 runs, mostly on tempo. sometimes the model ignores the tempo it was asked for, and sometimes my checker can't find a beat to measure.
-- **the good half of the fix is stuck.** the new version handles near silence properly, but it's in the version nobody should use. it has to be moved across by itself.
+- **the good half of the fix is stuck.** the near-silence check works, but it's in the version nobody should use. it has to be moved across by itself, without the length check that turned away good music.
 - **the engineer can't hear.** it reads measurements about the music, never the music. you can play those two clips and pick the better one in seconds. it can't.
 - **it's slow.** the two music tools it built from scratch took about two and a half and three and a half hours, counting some restarts of mine. i was aiming for one. other attempts never delivered.
 

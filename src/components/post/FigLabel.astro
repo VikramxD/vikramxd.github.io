@@ -1,37 +1,54 @@
 ---
 import Sketch from "./Sketch.astro";
 import Worker from "./Worker.astro";
+import { stage, track, puppet, out, down } from "../../lib/motion";
 const id = "fig-label";
 const d = (ms: number) => `--d:${ms}ms`;
+const bars = [70, 78, 73, 80, 76, 40, 46, 38, 44, 41];
+const css = stage(
+  // tries the lid twice, gives up, turns round, knocks its own together and puts the same name on it
+  puppet(".w-stick", [-90, 0], [
+    { hop: 400, ms: 300, to: [-140, 0], h: 18 },
+    { pose: 1080, as: "rotate(-7deg) scale(1.05,0.93)", ease: out }, { pose: 1280, as: "rotate(11deg) scale(0.95,1.07)" }, { pose: 1430, as: "rotate(-7deg) scale(1.06,0.92)", ease: out }, { pose: 1650, as: "rotate(14deg) scale(0.93,1.1)" }, { pose: 1850, as: "none" },
+    { hop: 2350, ms: 420, to: [0, 0], h: 30 },
+    { pose: 3420, as: "none", ease: "ease-out" }, { pose: 3620, as: "rotate(-9deg) scale(0.96,1.05)", ease: down }, { pose: 3760, as: "rotate(7deg) scale(1.06,0.93)" }, { pose: 3920, as: "rotate(1deg)" }, { pose: 4040, as: "rotate(5deg) scale(1.03,0.97)" }, { pose: 4200, as: "none" },
+  ]),
+  track(".w-stick .w-pupils", [[0, "translateX(-8px)"], [2150, "translateX(-8px)", "ease-in-out"], [2330, "none"]]),
+  track(".w-stick .w-arm-l", [[799, "none", undefined, 0], [860, "none", undefined, 1], [1850, "none", undefined, 1], [1950, "none", undefined, 0]]),
+  track(".w-stick .w-arm", [[2799, "rotate(40deg)", undefined, 0], [2800, "rotate(40deg)", "ease-in-out", 1], [3450, "rotate(20deg)", "ease-in-out"], [3620, "rotate(-52deg)", down], [3760, "none", "ease-out"], [3900, "rotate(-12deg)", down], [4040, "none", undefined, 1]]),
+  track(".l-lock", [[0, "none"], [1200, "none", "ease-out"], [1290, "translateY(-7px) rotate(-9deg)", down], [1400, "rotate(6deg)", "ease-in-out"], [1500, "none"], [1590, "none", "ease-out"], [1660, "translateY(-10px) rotate(12deg)", down], [1780, "rotate(-8deg)", "ease-in-out"], [1900, "rotate(3deg)", "ease-in-out"], [2000, "none"]]),
+  track(".l-mine", [[2849, "translateY(-30px) scale(0.96,1.05)", undefined, 0], [2850, "translateY(-30px) scale(0.96,1.05)", down, 1], [3010, "scale(1.05,0.9)", "ease-in-out"], [3140, "scale(0.98,1.04)", "ease-in-out"], [3260, "none", undefined, 1]]),
+  track(".l-name", [[3619, "translate(-34px,-26px) rotate(-14deg)", undefined, 0], [3620, "translate(-34px,-26px) rotate(-14deg)", down, 1], [3760, "scale(1.05,0.92)", "ease-out"], [3900, "none", undefined, 1]]),
+);
 ---
-<Sketch n={Astro.props.n} id={id} title="the label and what was in the box"
-  desc="On a shelf at the left sit a pair of scissors tagged measures the join, untouched. At the right the worker sticks a label reading same cut as the other tool onto a crate, but the crate is open at the front and holds a saw tagged doesn't measure the join."
-  caption="the summary said the new version used the other tool's cut. that one was still on the shelf. what was in the box was new, had a similar name, and cut differently.">
+<style is:inline set:html={css} />
+<Sketch n={Astro.props.n} id={id} title="same name, different test"
+  desc="Two crates with the same label, the borrowed method. The left one is padlocked and the engineer couldn't open it. The right one is the engineer's own work, and it is sticking the label on. Under each crate the same row of level bars drops at the cut. Under the left one a blue arrow measures the size of the step at the cut. Under the right one an orange bracket spans all the bars and asks how calm the music is."
+  caption="it couldn't open the original, so it built its own from the description and gave it the original's name. underneath is what each one looks at when it picks a place to cut.">
   <g filter={`url(#${id}-wobble)`}>
-    <path class="ln" d="M60 330 H330 M84 330 V356 M306 330 V356" />
-    <circle class="ln fillw" cx="150" cy="300" r="20" /><circle class="ln fillw" cx="206" cy="300" r="20" />
-    <path class="ln" d="M162 284 L222 176 M194 284 L134 176" /><circle cx="178" cy="255" r="4" fill="#161616" />
-    <path class="ln thin" d="M232 200 c14 -8 20 6 32 -2 M238 222 c12 -6 16 4 26 -2" />
-    <path class="ln fillw" d="M500 190 H800 V430 H500 Z M500 190 L540 156 H840 L800 190 M840 156 V396 L800 430" />
-    <path class="ln fillw" d="M526 278 H774 V408 H526 Z" />
-    <path class="ln fillw" d="M556 372 L560 340 L700 316 V352 Z" />
-    <path class="ln thin" d="M556 372 l10 -10 l8 7 l10 -10 l8 7 l10 -10 l8 7 l10 -10 l8 7 l10 -10 l8 7 l10 -10 l8 7 l10 -10 l8 7" />
-    <path class="ln fillw" d="M700 308 h34 c10 0 14 8 14 18 v18 c0 12 -6 18 -16 18 h-32 Z M712 324 h18 v20 h-18 Z" />
-    <path data-a="slide" style={d(1200)} class="r-ln" d="M470 366 C492 364 506 360 542 356" marker-end={`url(#${id}-r)`} />
-    <path class="ln thin" d="M440 430 H930" />
+    <path class="ln fillw" d="M80 90 H340 V230 H80 Z M80 112 H340" /><path class="ln fillw" d="M94 128 H326 V172 H94 Z" />
+    <path class="ln" d="M36 231 H926" />
+    {[210, 740].map((c) => <g data-a="fade" style={d(4100)}>
+      {bars.map((h, i) => <rect x={c - 129 + i * 26} y={424 - h} width="17" height={h} fill="#d9d6cf" stroke="#161616" stroke-width="1.2" />)}
+      <path class="ln thin" d={`M${c - 140} 425 H${c + 140}`} /><path class="ln thin" stroke-dasharray="5 6" d={`M${c - 3} 310 V436`} />
+    </g>)}
+    <g data-a="fade" style={d(4600)}><path class="b-ln" d="M188 346 H250 M207 384 H290" /></g>
+    <path data-a="stretch" style={d(4800)} class="b-ln" d="M272 350 V380" stroke-width="3" marker-start={`url(#${id}-b)`} marker-end={`url(#${id}-b)`} />
+    <path data-a="draw" pathLength="1" style={d(5300)} class="o-ln" d="M608 334 V322 H872 V334" />
+    <path data-a="draw" pathLength="1" style={d(5550)} class="o-ln" d="M620 350 C640 338 660 356 680 346 C700 338 716 340 734 352 C748 366 760 384 780 380 C800 374 820 388 868 380" />
   </g>
-  <text x="76" y="142">the cut it was asked for</text>
-  <text class="mono" x="104" y="384">measures the join</text>
-  <text data-a="fade" style={d(1600)} class="b" x="118" y="420">never left the shelf</text>
-  <g data-a="drop" style={d(350)}>
-    <g filter={`url(#${id}-wobble)`}><path class="ln fillw" d="M514 204 L772 198 L774 252 L516 258 Z" /></g>
-    <text x="530" y="238">"the other tool's cut"</text>
-  </g>
-  <text class="mono" x="548" y="398">doesn't measure the join</text>
-  <g data-a="fade" style={d(1300)}><text class="r" x="366" y="360">not the</text><text class="r" x="366" y="386">same one</text></g>
+  <text class="fit" x="210" y="160" text-anchor="middle">the borrowed method</text>
+  <text data-a="fade" style={d(1750)} class="r" x="210" y="66" text-anchor="middle">it couldn't open this one</text>
+  <text data-a="fade" style={d(3250)} class="r" x="740" y="66" text-anchor="middle">so it made its own</text>
+  <text data-a="fade" style={d(4100)} x="207" y="296" text-anchor="middle">the cut</text><text data-a="fade" style={d(4100)} x="737" y="296" text-anchor="middle">the cut</text>
+  <text data-a="fade" style={d(4900)} class="b" x="210" y="474" text-anchor="middle">how big is the step here?</text>
+  <text data-a="fade" style={d(5700)} class="o" x="740" y="474" text-anchor="middle">how calm is it around here?</text>
   <g slot="cast">
-    <Worker x={872} y={432} s={1.15} look={-1} act="stick">
-      <path slot="hold" class="ln w-arm" d="M865 356 C838 318 808 276 778 236" />
+    <g class="l-lock" style="transform-origin:210px 186px"><path class="ln" style="stroke-width:3" d="M201 194 V186 C201 173 219 173 219 186 V194" /><path class="ln fillw" d="M194 194 H226 V220 H194 Z" /><circle cx="210" cy="206" r="3" fill="#161616" /></g>
+    <g class="l-mine" style="transform-origin:740px 230px"><path class="ln fillw" d="M610 90 H870 V230 H610 Z M610 112 H870" /><path class="ln thin" d="M622 188 L858 184 M622 210 L858 214" /></g>
+    <Worker x={520} y={231} s={1.15} look={1} act="stick">
+      <g slot="hold"><path class="ln w-arm-l" d="M504 164 C494 162 482 156 466 146" /><path class="ln w-arm" style="transform-origin:536px 164px" d="M536 164 C560 170 590 166 622 154" /></g>
     </Worker>
+    <g class="l-name" style="transform-origin:740px 150px"><path class="ln fillw" d="M622 132 L858 122 L860 168 L624 176 Z" /><text class="fit" x="741" y="158" text-anchor="middle" transform="rotate(-2 740 150)">the borrowed method</text></g>
   </g>
 </Sketch>

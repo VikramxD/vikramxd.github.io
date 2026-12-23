@@ -1,58 +1,68 @@
 ---
 import Sketch from "./Sketch.astro";
 import Worker from "./Worker.astro";
+import { stage, track, puppet, out, inOut, down } from "../../lib/motion";
 const id = "fig-job";
 const d = (ms: number) => `--d:${ms}ms`;
+const hits = [1900, 2350, 2800];
+const css = stage(
+  puppet(".w-build", [0, 0], [
+    { hop: 1180, ms: 240, to: [0, 0], h: 16 },
+    ...hits.flatMap((t, i) => [
+      ...(i ? [] : [{ pose: t - 90, as: "rotate(-7deg) scale(0.96,1.06)", ease: down }]),
+      { pose: t, as: "rotate(6deg) scale(1.07,0.92)" },
+      ...(i < 2 ? [{ pose: t + 330, as: "rotate(-7deg) scale(0.96,1.06)", ease: down }] : [{ pose: t + 300, as: "none" }]),
+    ]),
+  ]),
+  track(".w-build .w-arm", [[0, "none"], [1600, "none", out], [1810, "rotate(-46deg)", down], [1900, "rotate(6deg)", "ease-out"], [2230, "rotate(-46deg)", down], [2350, "rotate(6deg)", "ease-out"], [2680, "rotate(-46deg)", down], [2800, "rotate(6deg)", "ease-out"], [3000, "none"]]),
+  track(".w-build .w-pupils", [[0, "translate(-8px,-2px)"], [1500, "translate(-8px,-2px)", "ease-in-out"], [1700, "none"], [5300, "none", "ease-in-out"], [5600, "translate(1px,1px)"]]),
+  // the box waits a moment, slides under the gate, is measured, then runs into the barrier
+  track(".j-box", [[0, "translateX(-262px)"], [3150, "translateX(-262px)", "ease-in-out"], [3270, "translateX(-268px)", inOut], [3950, "translateX(-115px)"], [4750, "translateX(-115px)", "ease-in-out"], [4850, "translateX(-120px)", "cubic-bezier(0.5, 0, 0.8, 0.6)"], [5250, "translateX(4px)", "ease-out"], [5400, "translateX(-4px)", "ease-in-out"], [5550, "none"]]),
+  track(".j-lean", [[0, "none"], [3270, "none", "ease-in-out"], [3420, "skewX(7deg)", "ease-in-out"], [3950, "skewX(-7deg)", "ease-in-out"], [4120, "none"], [4850, "none", "ease-in-out"], [5000, "skewX(7deg)"], [5250, "scale(0.9,1.06)", "ease-out"], [5420, "scale(1.03,0.98)", "ease-in-out"], [5560, "none"]]),
+  ...hits.map((t, i) => track(`.j-p${i}`, [[t - 1, "translateY(-10px)", undefined, 0], [t, "translateY(-8px) scale(1.05,0.9)", out, 1], [t + 200, "none", undefined, 1]])),
+  ...hits.map((t, i) => track(`.w-spark${i}`, [[t - 1, "none", undefined, 0], [t, "none", undefined, 1], [t + 130, "none", undefined, 1], [t + 160, "none", undefined, 0]])),
+  track(".j-stem", [[0, "none"], [3990, "none", "ease-in-out"], [4090, "scaleY(0.7)", down], [4260, "scaleY(4.7)", "ease-out"], [4340, "scaleY(4.5)"], [4560, "scaleY(4.5)", inOut], [4800, "none"]]),
+  track(".j-jaw", [[0, "none"], [3990, "none", "ease-in-out"], [4090, "translateY(-4px)", down], [4260, "translateY(44px)", "ease-out"], [4340, "translateY(42px)"], [4560, "translateY(42px)", inOut], [4800, "none"]]),
+  track(".j-pole", [[0, "none"], [5230, "none", "ease-out"], [5310, "rotate(7deg)", "ease-in-out"], [5450, "rotate(-4deg)", "ease-in-out"], [5580, "rotate(2deg)", "ease-in-out"], [5700, "none"]]),
+  track(".j-button", [[0, "none"], [5900, "none", "ease-in-out"], [6200, "scale(1.12)", "ease-in-out"], [6500, "none", "ease-in-out"], [6800, "scale(1.12)", "ease-in-out"], [7100, "none"]]),
+);
 ---
-<Sketch n={Astro.props.n} id={id} title="one job, from brief to delivery"
-  desc="A brief goes in on the left. The worker writes back what it understood, and three small sketches hang on a line with one circled by the caller. The worker builds inside a fenced yard, the result passes under a measuring gate, and stops at a glass case that only a person can open."
-  caption="one job. the agent that asked chooses a sketch, the worker builds inside a fence, code does the checks, and a person decides what everyone else gets by default.">
+<style is:inline set:html={css} />
+<Sketch n={Astro.props.n} id={id} title="one job, from brief to promote button"
+  desc="On the left, a brief leads to three rough sketches, one of them circled. In the middle the engineer hammers a box together inside a fence. The box rides a belt to the right, under a gate where code measures it and gives it a tick, and stops at a barrier beside a red button marked promote."
+  caption="one job. passing the gate doesn't put it in anyone's hands. it stops at the promote button, and until that's pressed other agents keep getting the old version.">
   <g filter={`url(#${id}-wobble)`}>
-    <path class="ln" d="M30 420 H930" />
-    <g data-a="pop" style={d(0)}>
-      <path class="ln fillw" d="M44 236 L128 228 L136 336 L52 344 Z" />
-      <path class="ln thin" d="M62 262 L112 257 M64 280 L118 275 M66 298 L104 294" />
-    </g>
-    <path data-a="slide" style={d(300)} class="o-ln" d="M148 288 H176" marker-end={`url(#${id}-o)`} />
-    <g data-a="pop" style={d(500)}>
-      <path class="ln fillw" d="M190 250 C214 238 232 240 246 250 C260 240 278 238 302 250 V340 C278 330 260 332 246 342 C232 332 214 330 190 340 Z M246 250 V342" />
-      <path class="ln thin" d="M202 268 L234 266 M202 284 L234 282 M202 300 L226 298 M258 266 L290 268 M258 282 L290 284" />
-    </g>
-    <g data-a="pop" style={d(850)}>
-      <path class="ln" d="M184 128 C240 146 330 146 392 122" />
-      <path class="ln fillw" d="M202 140 h48 v44 h-48 Z M266 146 h48 v44 h-48 Z M330 140 h48 v44 h-48 Z" />
-      <path class="ln thin" d="M208 170 l12 -14 l10 10 l8 -8 l10 14 M272 178 c8 -20 26 -20 34 0 M338 172 h30 M338 162 h30 M338 152 h18" />
-    </g>
-    <path data-a="draw" pathLength="1" style={d(1250)} class="b-ln" d="M258 166 C254 134 326 130 324 168 C322 206 262 206 258 166 Z" />
-    <path data-a="slide" style={d(1650)} class="o-ln" d="M314 288 C338 284 352 296 372 296 H398" marker-end={`url(#${id}-o)`} />
-    <g data-a="pop" style={d(1850)}>
-      <path class="ln" d="M418 210 V420 M462 206 V420 M506 210 V420 M550 206 V420 M594 210 V420 M638 206 V420 M682 210 V420 M408 246 H692 M408 384 H692" />
-      <rect x="436" y="256" width="230" height="122" fill="#fff" />
-      <path class="ln fillw" d="M540 326 H664 V342 H540 Z M554 342 V420 M650 342 V420" />
-      <rect class="ln fillw" x="556" y="290" width="34" height="24" rx="4" /><rect class="ln fillw" x="616" y="290" width="34" height="24" rx="4" />
-      <path class="o-ln" d="M590 302 H616" />
-    </g>
-    <path data-a="slide" style={d(2450)} class="o-ln" d="M700 340 H724" marker-end={`url(#${id}-o)`} />
-    <g data-a="pop" style={d(2600)}><path class="ln" d="M738 420 V252 H802 V420" /><path class="ln thin" d="M738 280 h12 M738 304 h8 M738 328 h12 M738 352 h8 M738 376 h12" /></g>
-    <path data-a="slide" style={d(2850)} class="o-ln" d="M812 340 H832" marker-end={`url(#${id}-o)`} />
-    <g data-a="pop" style={d(3000)}>
-      <rect class="ln fillw" x="844" y="286" width="82" height="134" rx="4" /><path class="ln thin" d="M856 348 L884 304 M866 366 L908 304" />
-      <rect class="ln fillw" x="868" y="376" width="34" height="26" rx="3" /><path class="ln" d="M876 376 V368 C876 356 894 356 894 368 V376" />
-    </g>
+    <path class="ln" d="M36 440 H926" />
+    <g data-a="pop" style={d(0)}><path class="ln fillw" d="M58 78 L136 70 L144 172 L66 180 Z" /><path class="ln thin" d="M74 102 L120 97 M76 120 L126 115 M78 138 L112 134" /></g>
+    <path data-a="slide" style={d(300)} class="o-ln" d="M106 196 C108 210 116 222 130 232" marker-end={`url(#${id}-o)`} />
+    <path class="ln" d="M40 250 C100 268 210 268 272 248" />
+    {[["M56 260 h54 v56 h-54 Z", "M64 302 l12 -16 l10 10 l8 -8 l10 14"], ["M130 263 h54 v56 h-54 Z", "M140 306 c8 -24 26 -24 34 0"], ["M204 259 h54 v56 h-54 Z", "M212 300 h36 M212 286 h36 M212 272 h20"]].map(([box, inside], i) =>
+      <g data-a="swing" style={d(450 + i * 90)}><path class="ln fillw" d={box} /><path class="ln thin" d={inside} /></g>)}
+    <path data-a="draw" pathLength="1" style={d(1050)} class="b-ln" d="M124 292 C120 244 194 244 192 292 C190 340 126 340 124 292 Z" />
+    <path class="ln" d="M322 214 V440 M368 210 V440 M414 214 V440 M460 210 V440 M506 214 V440 M552 210 V440 M312 246 H562 M312 410 H562" />
+    <rect x="340" y="258" width="196" height="142" fill="#fff" />
+    <path class="ln fillw" d="M440 384 H806 V396 H440 Z M462 396 V440 M566 396 V440 M790 396 V440" />
+    <path class="ln thin" d="M476 390 h1 M520 390 h1 M564 390 h1 M608 390 h1 M652 390 h1 M696 390 h1 M740 390 h1 M784 390 h1" style="stroke-width:5" />
+    <path class="ln" d="M584 440 V232 H694 V440 M584 254 H694" />
+    <path class="ln fillw" d="M846 374 H922 V440 H846 Z" />
   </g>
-  <text data-a="fade" style={d(100)} x="60" y="218">the brief</text>
-  <text data-a="fade" style={d(700)} x="182" y="376" class="sm">"here's what i heard"</text>
-  <text data-a="fade" style={d(1400)} class="b" x="196" y="106">the caller picks one</text>
-  <text data-a="fade" style={d(2000)} x="444" y="196">it builds in here</text>
-  <text data-a="fade" style={d(2650)} class="sm" x="726" y="238">measured</text>
-  <g data-a="fade" style={d(3200)}><text class="r" x="820" y="250">a person</text><text class="r" x="820" y="274">has the key</text></g>
+  <text x="156" y="122">the brief</text>
+  <g data-a="fade" style={d(1300)}><text class="b" x="158" y="368" text-anchor="middle">the agent that</text><text class="b" x="158" y="400" text-anchor="middle">asked picks one</text></g>
+  <text x="437" y="190" text-anchor="middle">the engineer builds</text>
+  <text x="645" y="190" text-anchor="middle">code measures</text>
+  <text class="mono" x="884" y="412" text-anchor="middle">promote</text>
+  <g data-a="fade" style={d(5700)}><text class="r" x="838" y="256" text-anchor="middle">then it waits</text><text class="r" x="838" y="290" text-anchor="middle">for a person</text></g>
   <g slot="cast">
-    <Worker x={492} y={420} s={1.05} look={1} act="build">
-      <g slot="hold" class="w-arm">
-        <path class="ln" d="M505 357 C528 346 536 315 538 286 M533 286 L574 279" />
-        <path class="ln fillw" d="M567 269 h14 v20 h-14 Z" />
-      </g>
+    <g class="j-box"><g class="j-lean" style="transform-origin:754px 383px">
+      <path class="ln fillw j-p0" style="transform-origin:754px 383px" d="M720 383 V360 H788 V383 Z" /><path class="ln fillw j-p1" style="transform-origin:754px 360px" d="M720 360 V338 H788 V360 Z" /><path class="ln fillw j-p2" style="transform-origin:754px 338px" d="M714 338 V324 H794 V338 Z M754 324 V338" />
+      <path data-a="stamp" style={d(4420) + ";stroke-width:4"} class="b-ln" d="M740 360 l10 11 l20 -24" />
+    </g></g>
+    <path class="ln j-stem" style="transform-origin:639px 254px;stroke-width:3" d="M639 254 V266" /><path class="ln fillw j-jaw" d="M608 266 H670 V280 H608 Z M620 280 v-6 M632 280 v-6 M646 280 v-6 M658 280 v-6" />
+    <g class="j-pole" style="transform-origin:818px 440px"><path class="ln fillw" d="M812 440 V312 H824 V440 Z" /><path class="r-ln" style="stroke-width:5" d="M815 332 l6 -8 M815 356 l6 -8 M815 380 l6 -8 M815 404 l6 -8 M815 428 l6 -8" /></g>
+    <path class="j-button" style="transform-origin:884px 374px" d="M860 373 C860 344 908 344 908 373 Z" fill="#d63a2f" stroke="#161616" stroke-width="2" />
+    <Worker x={386} y={440} s={1.1} look={1} act="build">
+      <g slot="hold" class="w-arm" style="transform-origin:400px 374px"><path class="ln" d="M400 374 C416 372 428 356 432 336 M426 336 L464 330" /><path class="ln fillw" d="M458 318 h14 v24 h-14 Z" /></g>
     </Worker>
-    <path class="o-ln w-spark" d="M590 280 l9 -7 M592 288 l11 -1 M558 280 l-8 -8" />
+    {hits.map((_, i) => <path class={`o-ln w-spark w-spark${i}`} d="M482 318 l9 -8 M486 328 l12 -2 M450 316 l-8 -9" />)}
   </g>
 </Sketch>

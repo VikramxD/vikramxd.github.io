@@ -1,0 +1,45 @@
+---
+// What the gate ran against what it didn't: one run, then the same 18 on both versions. Marks come from the results file.
+import Sketch from "./Sketch.astro";
+import Worker from "./Worker.astro";
+import LoopBoard from "./LoopBoard.astro";
+import { stage, track, puppet, out, down } from "../../lib/motion";
+const id = "fig-once";
+const d = (ms: number) => `--d:${ms}ms`;
+const css = stage(
+  track(".g-loop", [[0, "translateX(-150px) rotate(-250deg)"], [250, "translateX(-150px) rotate(-250deg)", out], [1050, "translateX(5px) rotate(9deg)", "ease-in-out"], [1230, "translateX(-2px) rotate(-4deg)", "ease-in-out"], [1380, "none"]]),
+  puppet(".w-cheer", [0, 0], [
+    { hop: 1800, ms: 460, to: [0, 0], h: 44 },
+    { hop: 3560, ms: 240, to: [0, 0], h: 14 },
+  ]),
+  track(".w-cheer .w-pupils", [[0, "translateX(-8px)"], [3180, "translateX(-8px)", "ease-in-out"], [3330, "none"]]),
+  // the cloth gathers itself, slips, and lands in a heap
+  track(".o-cloth", [[2799, "none", undefined, 1], [2800, "none", "ease-out", 1], [3000, "translateY(-12px) scale(0.985,1.03)", down, 1], [3420, "translateY(8px) scale(1.02,0.2)", undefined, 1], [3450, "scale(1.02,0.14)", undefined, 0]]),
+  track(".o-heap", [[3399, "scale(1.5,1.3)", undefined, 0], [3420, "scale(1.5,1.3)", "ease-out", 1], [3560, "scale(1.08,0.7)", "ease-in-out"], [3720, "scale(0.97,1.1)", "ease-in-out"], [3860, "none", undefined, 1]]),
+);
+---
+<style is:inline set:html={css} />
+<Sketch n={Astro.props.n} id={id} title="one run at the gate, eighteen it never tried"
+  desc="On the left a single loop sits under the gate with a blue tick, and the words one run, passed. On the right a cloth has slipped off two boards of eighteen loops, headed what the gate never saw. The board for the old version, 1.1.0, has seventeen ticks and one cross. The board for the fix, 2.0.0, has six ticks, ten crosses and two dashed loops that made no file. The engineer is looking over at them."
+  caption="the gate ran the fix once, and passed it. it never ran the eighteen tests on the right, and never looked at how the old version had done on them.">
+  <g filter={`url(#${id}-wobble)`}>
+    <path class="ln" d="M36 440 H926" />
+    <path class="ln fillw" d="M366 132 H630 V282 H366 Z M660 132 H924 V282 H660 Z" />
+    <LoopBoard x={394} y={166} step={41.5} r={14} which="before" start={3700} gap={28} hold={120} />
+    <LoopBoard x={688} y={166} step={41.5} r={14} which="after" start={4500} gap={45} hold={200} />
+    <path class="ln" d="M62 440 V196 H220 V440 M62 220 H220" />
+  </g>
+  <text x="141" y="130" text-anchor="middle">at the gate:</text>
+  <text data-a="pop" style={d(1450)} class="b" x="141" y="166" text-anchor="middle">one run, passed</text>
+  <text x="498" y="114" text-anchor="middle">1.1.0, the old one</text><text x="792" y="114" text-anchor="middle">2.0.0, the fix</text>
+  <text data-a="fade" style={d(4350)} class="b" x="498" y="320" text-anchor="middle">17 within the limit</text>
+  <text data-a="fade" style={d(5550)} class="r" x="792" y="320" text-anchor="middle">6 within the limit</text>
+  <text data-a="fade" style={d(3600)} class="o" x="645" y="60" text-anchor="middle">what the gate never saw</text>
+  <g slot="cast">
+    <g class="g-loop" style="transform-origin:141px 396px"><path class="ln fillw" d="M168 364 A42 42 0 1 1 146 354.3 m-11 -11 l13 10.5 l-12 11" /></g>
+    <path data-a="stamp" style={d(1300) + ";stroke-width:6"} class="b-ln" d="M122 398 l13 15 l26 -32" />
+    <g class="o-heap" style="transform-origin:645px 440px"><path class="ln" style="fill:#e4dffa" d="M520 440 C540 412 566 420 584 408 C606 392 622 414 644 402 C668 388 688 410 706 406 C734 402 748 424 772 440 Z" /><path class="ln thin" d="M566 436 C578 424 590 424 598 414 M634 436 C640 424 654 422 658 410 M700 436 C704 426 716 424 720 416" /></g>
+    <g class="o-cloth" style="transform-origin:645px 440px"><path class="ln" style="fill:#e4dffa" d="M350 82 C450 74 560 88 645 80 C740 72 840 88 940 80 L944 424 C926 440 908 410 886 426 C862 442 842 412 816 428 C790 442 768 412 742 426 C716 442 694 412 668 428 C642 442 620 412 594 426 C568 442 546 412 520 428 C494 442 472 412 446 426 C420 442 398 414 376 428 C366 432 354 426 346 420 Z" /><path class="ln thin" d="M432 110 C424 210 440 310 430 400 M560 104 C570 210 550 310 562 396 M690 110 C680 220 700 310 688 400 M820 106 C832 210 812 310 824 400" /></g>
+    <Worker x={290} y={440} s={1.15} look={1} act="cheer" />
+  </g>
+</Sketch>

@@ -1,0 +1,22 @@
+---
+// The 18 real test runs as small loops: six prompts across, three seeds down. Tick: inside 1 dB. Cross: over. Dashed: no file.
+import data from "../../content/learnings/audio/nodeship-2/results.json";
+interface Props { x: number; y: number; step: number; r: number; which: "before" | "after"; start: number; gap: number; hold?: number }
+const { x, y, step, r, which, start, gap, hold = 0 } = Astro.props;
+const p = (a: number, q = r) => `${(q * Math.cos(a)).toFixed(1)} ${(q * Math.sin(a)).toFixed(1)}`;
+const ring = `M${p(-0.75)} A${r} ${r} 0 1 1 ${p(-1.45)} m-5 -5 l6 4.5 l-5.5 5`;
+const k = r / 15;
+let good = 0, bad = 0;
+const total = data.runs.filter((q) => q[which].seam !== null && Math.abs(q[which].seam!) <= 1).length;
+const marks = data.runs.map((run, i) => {
+  const v = run[which].seam, kind = v === null ? "none" : Math.abs(v) <= 1 ? "ok" : "over";
+  // the good ones roll in first, then a held beat, then the misses
+  const d = kind === "ok" ? start + good++ * gap : start + total * gap + hold + bad++ * gap;
+  return { kind, d, cx: x + Math.floor(i / 3) * step, cy: y + (i % 3) * step };
+});
+---
+{marks.map((m) => <g transform={`translate(${m.cx} ${m.cy})`}><g data-a={m.kind === "over" ? "stamp" : "roll"} style={`--d:${m.d}ms`}>
+  <path class="ln thin" d={ring} stroke-dasharray={m.kind === "none" ? "4 5" : undefined} opacity={m.kind === "none" ? 0.6 : 0.8} />
+  {m.kind === "ok" && <path class="b-ln" style="stroke-width:3" d={`M${-6 * k} ${0.5 * k} l${4 * k} ${5 * k} l${8 * k} ${-10 * k}`} />}
+  {m.kind === "over" && <path class="r-ln" style="stroke-width:3" d={`M${-5 * k} ${-5 * k} l${10 * k} ${10 * k} M${5 * k} ${-5 * k} l${-10 * k} ${10 * k}`} />}
+</g></g>)}

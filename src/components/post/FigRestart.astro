@@ -1,30 +1,47 @@
 ---
 import Sketch from "./Sketch.astro";
 import Worker from "./Worker.astro";
+import { stage, track, puppet, down, up } from "../../lib/motion";
 const id = "fig-restart";
 const d = (ms: number) => `--d:${ms}ms`;
+const css = stage(
+  puppet(".w-climb", [-490, 164], [
+    { hop: 250, ms: 420, to: [-325, 112], h: 34 }, { hop: 1160, ms: 420, to: [-165, 60], h: 34 }, { hop: 2070, ms: 430, to: [0, 0], h: 34 },
+  ], { rest: false }),
+  // knocked up and over by the bolt, then down to where the outline lies
+  track(".w-fall", [[2850, "none", up], [2990, "translate(-6px,-40px) rotate(-14deg)", down], [3480, "translate(-20px,148px) rotate(68deg)"]]),
+  track(".w-fade", [[0, "none", undefined, 1], [3440, "none", undefined, 1], [3560, "none", undefined, 0]]),
+  track(".s-bolt", [[2769, "translateY(-34px)", undefined, 0], [2770, "translateY(-34px)", down, 1], [2850, "none", undefined, 1], [2930, "none", undefined, 0.25], [3100, "none", undefined, 1], [3300, "none", undefined, 0]]),
+  puppet(".w-again", [-300, -80], [
+    { hop: 4150, ms: 380, to: [-300, 120], h: 1 }, { hop: 5250, ms: 440, to: [-145, 60], h: 34 }, { hop: 6200, ms: 440, to: [0, 0], h: 22 },
+  ]),
+  track(".w-new", [[4149, "none", undefined, 0], [4230, "none", undefined, 1]]),
+);
 ---
-<Sketch n={Astro.props.n} id={id} title="killed on the third step, carried on from the third step"
-  desc="A staircase of five steps, read, pick, build, check and deliver. A flag stands on each of the first two. A dashed outline of a worker has fallen off the build step, and a second worker is standing on the build step carrying on, not back at the bottom."
-  caption="the process was killed in the middle of the build step. the finished steps were already saved, so the next attempt started on that step, not at the bottom.">
+<style is:inline set:html={css} />
+<Sketch n={Astro.props.n} id={id} title="killed on the build step, finished from the build step"
+  desc="A staircase of five steps: read, pick, build, check and deliver. A blue flag marks each saved step. A red bolt hits the build step, and a dashed outline of the engineer lies below it. An orange arrow marks the build step as the place the second try starts, and dashed orange hops lead from there up to the top, where the engineer stands by the finished parcel. The bottom of the stairs is marked not from here."
+  caption="a flag means that step is saved. the process was killed halfway through the build, so the second try started on that step, not at the bottom, and finished the job.">
   <g filter={`url(#${id}-wobble)`}>
-    <path class="ln" d="M50 456 H150 V404 H310 V352 H470 V292 H640 V232 H790 V172 H920" />
-    <path data-a="pop" style={d(450)} class="b-ln" d="M190 404 V336 L228 350 L190 364" />
-    <path data-a="pop" style={d(1200)} class="b-ln" d="M350 352 V284 L388 298 L350 312" />
-    <path class="ln fillw" d="M826 122 H890 V172 H826 Z M826 138 H890 M858 122 V138" />
-    <path data-a="slide" style={d(4250)} class="o-ln" d="M612 214 C640 196 652 190 676 184" marker-end={`url(#${id}-o)`} />
-    <g data-a="fade" style={d(3000)}><g transform="translate(560 440) rotate(68)">
+    <path class="ln" d="M40 456 H150 V404 H310 V352 H470 V292 H640 V232 H790 V172 H926" />
+    {[[182, 404, 850], [342, 352, 1730], [496, 292, 5200], [652, 232, 6120]].map(([x, y, t]) => <g data-a="plant" style={d(t) + `;transform-origin:${x}px ${y}px`}><path class="b-ln" d={`M${x} ${y} V${y - 62} C${x + 14} ${y - 68} ${x + 22} ${y - 54} ${x + 38} ${y - 60} V${y - 36} C${x + 22} ${y - 30} ${x + 14} ${y - 44} ${x} ${y - 38}`} style="fill:#dfe9fa" /></g>)}
+    <path data-a="draw" pathLength="1" style={d(4650)} class="o-ln" d="M546 160 C536 196 540 236 556 274" /><path data-a="fade" style={d(5000)} class="o-ln" d="M544 268 L557 278 L562 262" />
+    <path data-a="fade" style={d(5700)} class="o-ln" stroke-dasharray="3 8" d="M592 272 C612 116 716 108 732 206" />
+    <path data-a="fade" style={d(6650)} class="o-ln" stroke-dasharray="3 8" d="M744 206 C752 130 780 92 822 88" />
+    <path data-a="fade" style={d(3440) + ";stroke-width:3"} class="r-ln" d="M652 306 L632 344 L654 342 L636 386" />
+    <g data-a="fade" style={d(3440)}><g transform="translate(560 440) rotate(68) scale(1.1)">
       <path class="ln" stroke-dasharray="5 6" d="M-29 -9 C-32 -52 -31 -106 0 -106 C31 -106 32 -52 29 -9 C24 -1 19 -1 14.5 -9 C10 -1 5 -1 0 -9 C-5 -1 -10 -1 -14.5 -9 C-19 -1 -24 -1 -29 -9 Z M-31 -90 H38" />
       <path class="ln thin" d="M-10 -79 l8 8 M-2 -79 l-8 8 M9 -79 l8 8 M17 -79 l-8 8" />
     </g></g>
-    <path data-a="pop" style={d(2350) + ";stroke-width:3"} class="r-ln" d="M514 306 L496 342 L516 340 L500 380" />
+    <path class="ln fillw" d="M796 128 H838 V172 H796 Z M796 140 H838 M817 128 V140" />
   </g>
-  <text x="160" y="436">read</text><text x="320" y="384">pick</text><text x="650" y="264">check</text><text x="800" y="204">deliver</text><text x="586" y="326">build</text>
-  <text data-a="fade" style={d(550)} class="b" x="166" y="300">saved</text><text data-a="fade" style={d(1300)} class="b" x="328" y="250">saved</text>
-  <text data-a="fade" style={d(3150)} class="r" x="392" y="428">killed here</text>
-  <text data-a="fade" style={d(4000)} x="430" y="150">second try starts here</text>
+  <text x="162" y="438">read</text><text x="322" y="386">pick</text><text x="588" y="326" text-anchor="middle">build</text><text x="652" y="266">check</text><text x="802" y="206">deliver</text>
+  <text data-a="fade" style={d(3600)} class="r" x="726" y="440">first try,</text><text data-a="fade" style={d(3600)} class="r" x="726" y="474">killed here</text>
+  <text data-a="fade" style={d(4600)} class="o" x="520" y="140" text-anchor="middle">second try starts here</text>
+  <text data-a="fade" style={d(4900)} x="44" y="496">not from down here</text>
   <g slot="cast">
-    <Worker x={580} y={292} s={1.1} look={1} act="climb" />
-    <Worker x={580} y={292} s={1.1} look={1} act="again" />
+    <path class="r-ln s-bolt" style="stroke-width:4" d="M604 96 L582 140 L604 138 L586 182" />
+    <g class="w-fade"><g class="w-fall" style="transform-origin:580px 292px"><Worker x={580} y={292} s={1.1} look={1} act="climb" /></g></g>
+    <g class="w-new"><Worker x={880} y={172} s={1.1} look={1} act="again" /></g>
   </g>
 </Sketch>

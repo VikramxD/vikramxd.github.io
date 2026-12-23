@@ -2,12 +2,14 @@
 // A numbered, full-bleed figure in the hand-drawn style. The SVG goes in the slot.
 interface Props { n: number; caption: string; title: string; desc: string; id: string }
 const { n, caption, title, desc, id } = Astro.props;
+// a space after each label, so reader modes and copied text don't run them together
+const art = (await Astro.slots.render("default")).replaceAll("</text>", "</text> ");
 ---
 <figure class="sketch">
   <div class="sketch-card">
     <svg viewBox="0 0 960 520" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
-      <title id={`${id}-title`}>{title}</title>
-      <desc id={`${id}-desc`}>{desc}</desc>
+      <title id={`${id}-title`}>{title}</title>{" "}
+      <desc id={`${id}-desc`}>{desc}</desc>{" "}
       <defs>
         <filter id={`${id}-wobble`} x="-2%" y="-2%" width="104%" height="104%">
           <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed={n * 7} />
@@ -18,18 +20,22 @@ const { n, caption, title, desc, id } = Astro.props;
         <marker id={`${id}-b`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2f6fd6" stroke-width="1.6" stroke-linecap="round" /></marker>
         <marker id={`${id}-k`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#161616" stroke-width="1.6" stroke-linecap="round" /></marker>
       </defs>
-      <slot />
+      <Fragment set:html={art} />
     </svg>
     {Astro.slots.has("cast") && <svg class="cast" viewBox="0 0 960 520" aria-hidden="true"><slot name="cast" /></svg>}
   </div>
-  <figcaption><span class="fig-n">figure {n}.</span> {caption}</figcaption>
+  <figcaption><span class="fig-n">figure {n}.</span> {caption}{Astro.slots.has("cast") && <button class="replay" type="button" aria-label={`play figure ${n} again`}>play again</button>}</figcaption>
 </figure>
 <script>
-  // plays each figure's motion once, the first time it is mostly on screen
+  // plays each figure's motion once, the first time it is on screen. the ones that tell a story wait until half of it shows
   if (matchMedia("(prefers-reduced-motion: no-preference)").matches && "IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-    }, { threshold: 0.35 });
+      for (const e of entries) if (e.intersectionRatio >= (e.target.querySelector(".cast") ? 0.55 : 0.35)) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }, { threshold: [0.35, 0.55] });
     for (const f of document.querySelectorAll("figure.sketch")) if (f.querySelector("[data-a]")) { f.classList.add("anim"); io.observe(f); }
+    document.addEventListener("click", (e) => {
+      const f = (e.target as Element).closest(".replay")?.closest("figure");
+      if (f) { f.classList.remove("in"); f.getBoundingClientRect(); f.classList.add("in"); }
+    });
   }
 </script>

@@ -1,6 +1,6 @@
 ---
-// The part 2 worker: the site's ghost, hand-drawn, in a hard hat. A puppet whose body and eyes move separately,
-// and whatever it holds moves with its body. Origin is the floor point under it. look turns it (-1 left, 1 right).
+// The part 2 worker: the site's ghost, hand-drawn, in a hard hat. A puppet: hat, eyes, body and arms move separately
+// (see lib/motion.ts). Origin is the floor point under it. look turns it (-1 left, 1 right).
 // slot="hold" is drawn behind the body, in the figure's own coordinates, so an arm can start hidden inside it.
 interface Props { x: number; y: number; s?: number; look?: number; act: string }
 const { x, y, s = 1, look = 0, act } = Astro.props;
@@ -11,12 +11,14 @@ const face = look * 4;
     <g class="w-body" stroke-linecap="round" stroke-linejoin="round">
       <g transform={`scale(${1 / s}) translate(${-x} ${-y})`}><slot name="hold" /></g>
       <path d="M-29 -9 C-32 -52 -31 -106 0 -106 C31 -106 32 -52 29 -9 C24 -1 19 -1 14.5 -9 C10 -1 5 -1 0 -9 C-5 -1 -10 -1 -14.5 -9 C-19 -1 -24 -1 -29 -9 Z" fill="#b9a5f5" stroke="#161616" stroke-width="2.2" />
-      <path d="M-27 -90 C-25 -121 25 -121 27 -90 Z" fill="#a3e635" stroke="#161616" stroke-width="2.2" />
-      <path d={`M${-31 + Math.min(0, look * 7)} -90 H${31 + Math.max(0, look * 7)} M-6 -112 V-98 M6 -112 V-98`} fill="none" stroke="#161616" stroke-width="2.2" />
-      <g class="w-eyes"><g class="w-pupils" fill="#161616">
+      <g class="w-hat">
+        <path d="M-27 -90 C-25 -121 25 -121 27 -90 Z" fill="#a3e635" stroke="#161616" stroke-width="2.2" />
+        <path d={`M${-31 + Math.min(0, look * 7)} -90 H${31 + Math.max(0, look * 7)} M-6 -112 V-98 M6 -112 V-98`} fill="none" stroke="#161616" stroke-width="2.2" />
+      </g>
+      <g class="w-pupils"><g class="w-eyes" fill="#161616">
         <rect x={-13 + face} y="-81" width="7" height="14" rx="3.5" /><rect x={6 + face} y="-81" width="7" height="14" rx="3.5" />
-      </g></g>
-      <g fill="#f49ac1"><ellipse cx={-19 + face} cy="-61" rx="4.5" ry="2.8" /><ellipse cx={19 + face} cy="-61" rx="4.5" ry="2.8" /></g>
+      </g>
+      <g fill="#f49ac1"><ellipse cx={-19 + face} cy="-61" rx="4.5" ry="2.8" /><ellipse cx={19 + face} cy="-61" rx="4.5" ry="2.8" /></g></g>
     </g>
   </g>
 </g></g>

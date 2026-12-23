@@ -3,8 +3,8 @@ interface Props { published: string; series: string; status: string }
 const { published, series, status } = Astro.props;
 ---
 <div class="byline">
-  <div><span>author</span><a href="/about/">vikram</a></div>
-  <div><span>published</span>{published}</div>
-  <div><span>series</span>{series}</div>
-  <div><span>status</span>{status}</div>
+  <div><span>author</span>{" "}<a href="/about/">vikram</a></div>{" "}
+  <div><span>published</span>{" "}{published}</div>{" "}
+  <div><span>series</span>{" "}{series}</div>{" "}
+  <div><span>status</span>{" "}{status}</div>
 </div>

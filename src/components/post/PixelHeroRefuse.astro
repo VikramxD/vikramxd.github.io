@@ -7,8 +7,8 @@ for (let x = 4; x < 200; x += 8) for (let y = 4; y < 84; y += 8) dots.push([x, y
 ---
 <figure class="pixel-hero">
   <svg viewBox="0 0 200 84" shape-rendering="crispEdges" role="img" aria-labelledby="ph1-t ph1-d">
-    <title id="ph1-t">a wire that doesn't fit</title>
-    <desc id="ph1-d">a small pixel comfyui canvas. the worker carries a wire from a load image node towards a sampler's latent input. the socket is blocked in red, and a speech bubble above it says it wants a latent and suggests node 5.</desc>
+    <title id="ph1-t">a wire that doesn't fit</title>{" "}
+    <desc id="ph1-d">a small pixel comfyui canvas. the worker carries a wire from a load image node towards a sampler's latent input. the socket is blocked in red, and a speech bubble above it says it wants a latent and suggests node 5.</desc>{" "}
     <rect width="200" height="84" class="ph-bg" />
     {dots.map(([x, y]) => <rect x={x} y={y} width="1" height="1" class="ph-dot" />)}
 

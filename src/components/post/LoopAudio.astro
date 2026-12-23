@@ -14,10 +14,10 @@ const sides = [
   <div class="la-pair">
     {sides.map((s) => (
       <div class="la">
-        <p><strong>{s.v}</strong><span>{s.note}</span></p>
+        <p><strong>{s.v}</strong>{" "}<span>{s.note}</span></p>{" "}
         <svg viewBox="0 0 240 72" role="img" aria-label={`sound level around the loop on ${s.v}: ${s.note}`}>
           {s.bars.map((db, i) => <rect x={i * 10 + 1} y={60 - h(db)} width="8" height={h(db)} class:list={[(i === 11 || i === 12) && (s.bad ? "bad" : "ok")]} />)}
-          <path d="M120 2 V62" class="join" /><text x="120" y="71" text-anchor="middle">it loops here</text>
+          <path d="M120 2 V62" class="join" /><text x="120" y="71" text-anchor="middle">it loops here</text>{" "}
           <path d="M0 2 V62" class="head" />
         </svg>
         <audio controls preload="none" src={s.src} aria-label={`loop on ${s.v}`}></audio>

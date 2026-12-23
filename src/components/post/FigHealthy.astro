@@ -1,44 +1,45 @@
 ---
-// Eighteen real runs of version 1.1.0 around one loop: 17 joined within 1 dB, one didn't.
+// Eighteen real runs of version 1.1.0 on the wall, and a ticket that doesn't mention them.
 import Sketch from "./Sketch.astro";
 import Worker from "./Worker.astro";
+import LoopBoard from "./LoopBoard.astro";
+import { stage, track, puppet, out, down } from "../../lib/motion";
 const id = "fig-healthy";
 const d = (ms: number) => `--d:${ms}ms`;
-const cx = 470, cy = 276, r = 142;
-const at = Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * 2 * Math.PI - Math.PI / 2 + 0.17; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
-const bad = 7;
-// saw blade: straight back, fourteen teeth along the cutting edge
-const teeth = Array.from({ length: 14 }, (_, i) => { const x0 = 748 - (i * 148) / 14, y0 = 336 - (i * 23) / 14; return `L${(x0 - 7).toFixed(1)} ${(y0 + 6).toFixed(1)} L${(x0 - 10.7).toFixed(1)} ${(y0 - 1.7).toFixed(1)}`; }).join(" ");
-const blade = `M742 304 L748 336 ${teeth} L598 293 Z`;
-const order = at.map((_, i) => i).filter((i) => i !== bad);
+const css = stage(
+  // walks straight past the results, stops at the ticket, reads it, and reaches for a tool
+  puppet(".w-fetch", [-780, 0], [
+    { walk: 2950, ms: 1950, to: [0, 0], steps: 7 },
+    { pose: 5500, as: "none", ease: "ease-out" }, { pose: 5650, as: "scale(1.09,0.88)", ease: out }, { pose: 5830, as: "scale(0.95,1.08) rotate(3deg)" }, { pose: 6050, as: "none" },
+  ]),
+  track(".w-fetch .w-pupils", [[0, "none"], [4950, "none", "ease-in-out"], [5080, "translate(1px,-5px)"], [5200, "translate(4px,-5px)", "ease-in-out"], [5330, "translate(1px,-3px)"], [5460, "translate(4px,-3px)", "ease-in-out"], [5700, "translate(2px,-3px)"]]),
+  track(".w-fetch .w-arm", [[0, "rotate(76deg)"], [5560, "rotate(76deg)", "ease-in-out"], [5680, "rotate(86deg)", down], [5860, "rotate(-14deg)", "ease-out"], [6000, "rotate(6deg)", "ease-in-out"], [6120, "none"]]),
+  track(".h-ticket", [[1949, "translateY(-60px) rotate(-10deg)", undefined, 0], [1950, "translateY(-60px) rotate(-10deg)", down, 1], [2150, "rotate(9deg)", "ease-in-out"], [2450, "rotate(-6deg)", "ease-in-out"], [2750, "rotate(3.5deg)", "ease-in-out"], [3050, "rotate(-1.5deg)", "ease-in-out"], [3350, "none", undefined, 1]]),
+);
 ---
-<Sketch n={Astro.props.n} id={id} title="the loop that was sent for repair"
-  desc="A ring of tape carries eighteen marks, seventeen blue ticks and one red cross. A note on the left says the bed jumps in volume, with no number on it. The worker on the right is already sawing into the ring."
-  caption="each mark is one test run of the old version. seventeen of the eighteen loops already joined cleanly.">
+<style is:inline set:html={css} />
+<Sketch n={Astro.props.n} id={id} title="the number that never reached the ticket"
+  desc="On the left, a board of eighteen small loops, seventeen with a blue tick and one with a red cross, headed what we'd already measured. On the right hangs the ticket, which says the bed jumps in volume, with an empty line beside how much. A dashed line from the board to the ticket is cut short. The engineer has its back to the board and a wrench in the air."
+  caption="each small loop is one test run of the old version, and a tick means it stayed within 1 decibel. none of that was on the ticket the engineer got.">
   <g filter={`url(#${id}-wobble)`}>
-    <circle class="ln" cx={cx} cy={cy} r="172" /><circle class="ln" cx={cx} cy={cy} r="112" />
-    {order.map((i, k) => { const [x, y] = at[i]; return <path data-a="pop" style={d(350 + k * 70) + ";stroke-width:3"} class="b-ln" d={`M${x - 9} ${y} l6 8 l12 -16`} />; })}
-    <path data-a="pop" style={d(350 + 17 * 70 + 150) + ";stroke-width:3.4"} class="r-ln" d={`M${at[bad][0] - 8} ${at[bad][1] - 8} l16 16 M${at[bad][0] + 8} ${at[bad][1] - 8} l-16 16`} />
-    <g data-a="drop" style={d(0)}>
-      <path class="ln fillw" d="M56 176 L236 160 L246 290 L66 306 Z" />
-      <path class="ln" d="M132 170 C130 144 154 142 154 164 V186" />
-    </g>
-    <path data-a="slide" style={d(250)} class="o-ln" d="M252 238 C268 240 276 242 286 246" marker-end={`url(#${id}-o)`} />
-    <path data-a="fade" style={d(2600)} class="r-ln" d="M640 270 l-10 -8 M634 340 l-10 8" />
-    <path class="ln thin" d="M690 430 H890" />
+    <path class="ln fillw" d="M46 76 H446 V286 H46 Z" />
+    <LoopBoard x={86} y={120} step={63} r={20} which="before" start={250} gap={45} hold={450} />
+    <path data-a="draw" pathLength="1" style={d(2500)} class="r-ln" d="M456 178 H484 M498 178 H526" />
+    <path data-a="stamp" style={d(2900) + ";stroke-width:4"} class="r-ln" d="M548 166 l24 24 M572 166 l-24 24" />
+    <path class="ln" d="M36 450 H926" />
   </g>
-  <g data-a="fade" style={d(150)}><text x="82" y="212">"the bed jumps</text><text x="84" y="242">in volume where</text><text x="86" y="272">it loops back"</text></g>
-  <g data-a="fade" style={d(1900)}><text class="r" x="86" y="350">by how much?</text><text class="r" x="86" y="378">it didn't say</text></g>
-  <g data-a="pop" style={d(1700)}><text class="b" x={cx} y="270" text-anchor="middle" style="font-size:44px">17 of 18</text><text class="b" x={cx} y="302" text-anchor="middle">already fine</text></g>
-  <text data-a="fade" style={d(2400)} x="730" y="264">on it.</text>
+  <text x="246" y="54" text-anchor="middle">what we'd already measured</text>
+  <g data-a="pop" style={d(1650)}><text class="b" x="246" y="326" text-anchor="middle">17 of 18 within 1 dB</text></g>
+  <g data-a="fade" style={d(2950)}><text class="r" x="560" y="108" text-anchor="middle">never made it</text><text class="r" x="560" y="140" text-anchor="middle">to the ticket</text></g>
+  <text data-a="pop" style={d(5900)} x="560" y="306" text-anchor="middle">on it!</text>
   <g slot="cast">
-    <Worker x={800} y={430} s={1.2} look={-1} act="saw">
-      <g slot="hold" class="w-tool">
-        <path class="ln" d="M804 352 C788 350 776 340 762 322" />
-        <path class="ln fillw" d="M742 304 L764 300 L770 332 L748 336 Z" />
-        <path class="ln fillw" d={blade} />
-      </g>
+    <g class="h-ticket" style="transform-origin:796px 70px">
+      <path class="ln fillw" d="M676 92 L914 84 L920 312 L682 318 Z" /><circle cx="796" cy="98" r="7" fill="#d63a2f" stroke="#161616" stroke-width="1.6" />
+      <text x="698" y="148">"the bed jumps</text><text x="698" y="184">in volume where</text><text x="698" y="220">it loops back"</text>
+      <text class="r" x="698" y="280">how much?</text><path class="r-ln" d="M828 284 H900" />
+    </g>
+    <Worker x={590} y={450} s={1.15} look={1} act="fetch">
+      <g slot="hold" class="w-arm" style="transform-origin:606px 378px"><path class="ln" d="M606 378 C622 374 634 362 640 346" /><path class="ln fillw" d="M634 350 L646 302 C632 296 632 280 644 272 L646 288 L656 290 L664 276 C674 288 668 302 656 306 L645 353 Z" /></g>
     </Worker>
-    <g class="w-dust" fill="#161616"><circle cx="634" cy="330" r="2" /><circle cx="642" cy="334" r="1.6" /><circle cx="627" cy="336" r="1.6" /></g>
   </g>
 </Sketch>

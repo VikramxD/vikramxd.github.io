@@ -19,11 +19,11 @@ const { Content } = await render(post);
 <Base title={post.data.title} description={post.data.description} card={post.id}>
   <div class="progress" aria-hidden="true"><div class="progress-fill"></div><div class="progress-rider"><Sprite /></div></div>
   <article>
-    <h1>{post.data.title}</h1>
+    <h1>{post.data.title}</h1>{" "}
     <p class="meta">
-      <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>
-      <span>{readingTime(post.body)}</span>
-      <span class="tags">{post.data.tags.map((t) => <Tag name={t} />)}</span>
+      <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>{" "}
+      <span>{readingTime(post.body)}</span>{" "}
+      <span class="tags">{post.data.tags.map((t) => <><Tag name={t} />{" "}</>)}</span>
     </p>
     <Content />
   </article>
