@@ -1,0 +1,32 @@
+---
+// One clip split into gpu jobs. The numbers are the output of the suite's own plan_segments():
+// 960 frames at 24 fps, target 192, cuts at 170 and 300, warmup 16, blend 6.
+const frames = 960, cuts = [170, 300];
+const segments = [
+  { read: 0, start: 0, stop: 170, end: 170 },
+  { read: 170, start: 170, stop: 300, end: 300 },
+  { read: 300, start: 300, stop: 492, end: 498 },
+  { read: 476, start: 492, stop: 684, end: 690 },
+  { read: 668, start: 684, stop: 864, end: 870 },
+  { read: 848, start: 864, stop: 960, end: 960 },
+];
+const W = 640, left = 64, x = (f: number) => left + (f / frames) * (W - left - 8);
+const row = (i: number) => 52 + i * 22;
+---
+<figure class="plot">
+  <svg viewBox={`0 0 ${W} 216`} role="img" aria-label="a 40 second clip with two shot cuts, split into six pieces. the first two joins sit on the cuts. the last three fall inside one long shot, so those pieces start 16 frames early and overlap the piece before.">
+    <text x="0" y="22">the clip</text>
+    <rect class="clip" x={x(0)} y="10" width={x(frames) - x(0)} height="18" />
+    {cuts.map((c) => <><line class="cut" x1={x(c)} x2={x(c)} y1="4" y2="34" /><text class="mid" x={x(c)} y="46">cut</text></>)}
+    {segments.map((s, i) => (
+      <>
+        <text x="0" y={row(i) + 12}>gpu job {i + 1}</text>
+        {s.read < s.start && <rect class="warm" x={x(s.read)} y={row(i)} width={x(s.start) - x(s.read)} height="15" />}
+        <rect class="work" x={x(s.start)} y={row(i)} width={x(s.end) - x(s.start)} height="15" />
+        <text class="in" x={x(s.start) + 6} y={row(i) + 11}>{s.stop - s.start}</text>
+      </>
+    ))}
+    {[0, 10, 20, 30, 40].map((t) => <text class={t === 40 ? "end" : t ? "mid" : ""} x={x(t * 24)} y="204">{t}s</text>)}
+  </svg>
+  <figcaption>a made-up 40 second clip, planned by the suite's own code with its flashvsr+ settings. numbers are frames. purple is the run-up that gets thrown away.</figcaption>
+</figure>

@@ -1,0 +1,35 @@
+---
+title: "picpilot"
+description: "product photos from one picture: change the background, widen the frame, or turn it into a short video."
+order: 5
+status: "finished in 2024"
+repo: "PicPilot"
+stack: ["flux", "sdxl", "cogvideox", "litserve"]
+---
+
+a small brand often has one decent photo of its product and needs twenty. picpilot takes the one and makes the others.
+
+## what it can do
+
+one server runs four models, each on its own route:
+
+| job | model | route |
+|---|---|---|
+| repaint part of a photo | flux.1 schnell | `/api/v2/painting/flux` |
+| extend a photo past its edges | realvisxl, an sdxl model | `/api/v2/painting/sdxl_outpainting` |
+| make a new product photo from text | sdxl with my own lora | `/api/v2/generate/sdxl` |
+| turn a photo into a short video | cogvideox | `/api/v2/image2video/cogvideox` |
+
+the [lora](https://huggingface.co/VikramSingh178/sdxl-lora-finetune-product-caption) is the part i trained: sdxl, tuned on product photos with captions written by a model called blip.
+
+## try it
+
+```bash
+docker run --gpus all -p 8000:8000 vikram1202/picpilot:latest
+```
+
+there's also a version of each job for runpod's serverless gpus, in the `serverless` folder.
+
+## where it stands
+
+it's the most starred thing i've made, and i stopped working on it in october 2024. the models are from that year. it needs a big gpu, most of all for flux, and it makes one video at a time.

@@ -1,0 +1,39 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import PostList from "../../components/PostList.astro";
+import { getPosts, getProjects, getRepoStats, repoUrl } from "../../lib";
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, prev: projects[i - 1], next: projects[i + 1] },
+  }));
+}
+const { project, prev, next } = Astro.props;
+const { title, description, status, repo, stack, tag } = project.data;
+const { Content } = await render(project);
+const stars = repo ? (await getRepoStats()).get(repo)?.stars : undefined;
+const posts = tag ? (await getPosts()).filter((p) => p.data.tags.includes(tag)) : [];
+---
+<Base title={title} description={description} card={`projects/${project.id}`}>
+  <article class="project">
+    <p class="eyebrow"><a href="/projects/">projects</a></p>
+    <h1>{title}</h1>
+    <p class="tagline">{description}</p>
+    <p class="p-meta">
+      <span class="b-year">{status}</span>{" "}
+      {repo && <a href={repoUrl(repo)}>code on github →</a>}{" "}
+      {stars ? <span class="b-stars">★ {stars}</span> : null}
+    </p>
+    <p class="b-stack">{stack.map((t) => <><span>{t}</span>{" "}</>)}</p>
+    <Content />
+    {posts.length > 0 && <><h2>posts about it</h2><PostList posts={posts} /></>}
+  </article>
+  <nav class="pager" aria-label="more projects">
+    {prev && <a class="prev" href={`/projects/${prev.id}/`}><small>◀ previous</small><span class="pager-title">{prev.data.title}</span></a>}
+    {next && <a class="next" href={`/projects/${next.id}/`}><small>next ▶</small><span class="pager-title">{next.data.title}</span></a>}
+  </nav>
+  <script>import "../../lib/copy";</script>
+</Base>

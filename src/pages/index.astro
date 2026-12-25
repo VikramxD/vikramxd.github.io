@@ -16,6 +16,6 @@ const posts = (await getPosts()).slice(0, 8);
   <section>
     <h2 class="eyebrow">latest notes</h2>
     {posts.length ? <PostList posts={posts} /> : <p class="muted">nothing here yet. first post is in the oven.</p>}
-    <p class="home-links"><a href="/learnings/" class="more">all notes →</a><a href="/about/" class="more">about →</a></p>
+    <p class="home-links"><a href="/learnings/" class="more">all notes →</a><a href="/projects/" class="more">projects →</a><a href="/about/" class="more">about →</a></p>
   </section>
 </Base>

@@ -1,0 +1,43 @@
+---
+title: "daifuku"
+description: "api servers for four open text-to-video models. send a prompt, get back a video."
+order: 4
+status: "last worked on in 2025"
+repo: "Daifuku"
+stack: ["mochi", "ltx", "litserve", "prometheus"]
+---
+
+at the end of 2024 open text-to-video models were coming out quickly, and each had its own way to load and run. daifuku gives them the same shape: post a prompt and the server makes the video. mochi, ltx and allegro upload it to s3 and send back a link. hunyuan only gives you the path on the server.
+
+it's named after the sweet, because the first model in it was mochi.
+
+## the servers
+
+| model | route |
+|---|---|
+| mochi | `/api/v1/video/mochi` |
+| ltx | `/api/v1/video/ltx` |
+| hunyuan | `/api/v1/video/hunyuan` |
+| allegro | `/api/v1/allegro` |
+
+each one is its own server on port 8000, so you run the one you need. a request to mochi looks like this:
+
+```python
+import requests
+
+requests.post("http://127.0.0.1:8000/api/v1/video/mochi", json={
+    "prompt": "a serene beach at dusk, gentle waves",
+    "num_inference_steps": 40,
+    "guidance_scale": 4.0,
+    "height": 480, "width": 848,
+    "num_frames": 120, "fps": 10,
+})
+```
+
+to fit mochi on a gpu, it decodes the video in tiles and moves parts of the model to main memory when they aren't needed. every server has a prometheus endpoint with how long requests take.
+
+## where it stands
+
+i last worked on it in january 2025, and there are better models now. read it as an example of how to serve this kind of model.
+
+there's also a combined server meant to put all four behind one address. it doesn't start as it is in the repo, because it imports a settings file that isn't there.

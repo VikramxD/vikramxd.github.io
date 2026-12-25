@@ -1,0 +1,35 @@
+---
+title: "nodeship"
+description: "an engineer for comfyui that other agents call. it edits workflows, runs them on a gpu, and says no to edits that would break them."
+order: 1
+status: "building"
+stack: ["comfyui", "mcp", "postgres", "tla+"]
+tag: "nodeship"
+---
+import FigArch from "../../components/post/FigArch.astro";
+
+comfyui was built for a person looking at a canvas. the canvas refuses bad wires, and the person notices when the image comes out black. an agent gets none of that. it gets json, and a `success` that only means nothing crashed.
+
+nodeship does those checks in code, so an agent gets told what a person would have seen.
+
+## how it works
+
+- **edits are small typed commands.** an agent never writes workflow json. each command is checked against the nodes that are really installed, and a refusal lists the moves that would have worked.
+- **every edit names the version it read.** if someone else changed the workflow in the meantime, nothing is applied and the agent is told to read it again.
+- **the same request runs once.** a job is written to postgres before it starts, so a retry gets the first job back and doesn't pay for a second one.
+- **runs are measured from inside comfyui.** time, gpu memory, weights copied, and a hash for every file that comes out.
+- **a person picks what other agents get.** an agent can build and test all day, but the promote button isn't one of its tools.
+
+<FigArch n={1} />
+
+## the engineer
+
+the newest piece takes a written brief and builds a comfyui tool from it. it works, and it isn't finished. i sent it to fix a music tool and it made the tool worse, then reported that every limit was met. [part 2](/learnings/regression-testing-our-comfyui-engineer/) is about that.
+
+## what doesn't work yet
+
+- custom nodes run as their own restricted user, but there's no real sandbox for them.
+- the engineer reads measurements about music. it can't hear it.
+- the two music tools it built from scratch took about two and a half and three and a half hours. i was aiming for one.
+
+the code isn't public. the posts are where i write it up.

@@ -34,6 +34,7 @@ const { Content } = await render(post);
     </nav>
   )}
   <script>
+    import "../../lib/copy";
     // # links on headings
     for (const h of document.querySelectorAll<HTMLElement>("article h2[id], article h3[id]")) {
       const a = Object.assign(document.createElement("a"), { href: `#${h.id}`, className: "anchor", textContent: "#" });
@@ -86,21 +87,6 @@ const { Content } = await render(post);
       }, { passive: true });
       paint();
       bar.classList.add("on");
-    }
-    // copy buttons on code blocks
-    for (const pre of document.querySelectorAll("article pre")) {
-      const wrap = document.createElement("div");
-      wrap.className = "code-wrap";
-      pre.replaceWith(wrap);
-      wrap.append(pre);
-      const btn = Object.assign(document.createElement("button"), { className: "copy", textContent: "copy", type: "button" });
-      btn.addEventListener("click", async () => {
-        await navigator.clipboard.writeText(pre.textContent ?? "");
-        btn.textContent = "copied";
-        btn.dataset.done = "";
-        setTimeout(() => { btn.textContent = "copy"; delete btn.dataset.done; }, 1500);
-      });
-      wrap.append(btn);
     }
   </script>
 </Base>

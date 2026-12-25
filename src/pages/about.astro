@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { SITE } from "../site";
 import Sprite from "../components/post/Sprite.astro";
+import ProjectList from "../components/ProjectList.astro";
 import { toneFor } from "../lib";
 
 const work = [
@@ -19,22 +20,6 @@ const writing = [
   { title: "diffusion, from noise up", href: "/learnings/diffusion-from-noise-up/", note: "how diffusion models learn to undo noise, and the tricks that make sampling fast." },
   { title: "scaled dot-product attention, written down", href: "/learnings/attention-from-scratch/", note: "a short note on why attention divides by the square root of d_k." },
 ];
-
-const built = [
-  { repo: "PicPilot", note: "product photos for brands from a single image. flux inpainting, sdxl outpainting and cogvideox image-to-video behind one batched api.", stack: ["flux", "sdxl", "cogvideox", "docker"] },
-  { repo: "VEnhancer-ComfyUI-Wrapper", label: "venhancer for comfyui", note: "vchitect's venhancer as comfyui nodes: up to 8× video super-resolution and frame interpolation, on one gpu or several.", stack: ["comfyui", "video sr", "multi-gpu"] },
-  { repo: "Daifuku", note: "one api in front of several text-to-video models, mochi and ltx among them, with batching, bf16, gpu offload and prometheus metrics.", stack: ["mochi", "ltx", "prometheus", "s3"] },
-  { repo: "pixelupbench", note: "a dozen video upscalers timed and scored on one a40, at 2× and 4×, so you can pick by speed, ssim or vram instead of by vibes.", stack: ["benchmark", "esrgan", "aura-sr"] },
-];
-
-// Star counts and last-push years, fetched at build time. Missing if the GitHub API is unreachable or rate-limited.
-const repos = new Map<string, { stars: number; year: string }>();
-try {
-  const res = await fetch(`https://api.github.com/users/${SITE.github}/repos?per_page=100`, {
-    headers: { Accept: "application/vnd.github+json" },
-  });
-  if (res.ok) for (const r of await res.json()) repos.set(r.name, { stars: r.stargazers_count, year: String(r.pushed_at ?? "").slice(0, 4) });
-} catch {}
 
 const elsewhere = [
   { label: "github", handle: `@${SITE.github}`, href: `https://github.com/${SITE.github}` },
@@ -98,26 +83,7 @@ const elsewhere = [
 
   <section>
     <h2 class="eyebrow">projects</h2>
-    <ul class="built">
-      {built.map((b) => {
-        const meta = repos.get(b.repo);
-        return (
-          <li>
-            <a href={`https://github.com/${SITE.github}/${b.repo}`}>
-              <Sprite tone={toneFor(b.repo)} class="b-ghost" />
-              <span class="b-head">
-                <span class="b-name">{b.label ?? b.repo.toLowerCase()}</span>
-                <span class="leader" aria-hidden="true"></span>
-                {meta?.year && <span class="b-year">{meta.year}</span>}
-                <span class="b-stars">{meta?.stars ? `★ ${meta.stars}` : "github"}</span>
-              </span>
-              <span class="b-note">{b.note}</span>
-              <span class="b-stack">{b.stack.map((t) => <span>{t}</span>)}</span>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
+    <ProjectList ghosts />
     <p class="b-more"><a href={`https://github.com/${SITE.github}?tab=repositories`}>everything else is on github →</a></p>
   </section>
 

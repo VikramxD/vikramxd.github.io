@@ -1,0 +1,21 @@
+---
+// Mean seconds per clip from pixelupbench/results/metrics, december 2024: the six 4x models that
+// openmodeldb_inference.py ran on the same four clips (generated, low_rel, low_res, restore).
+const rows = [
+  ["LSDIRCompactR3", 277],
+  ["NomosRealPLKSR", 405],
+  ["Nomos2_otf_esrgan", 704],
+  ["HFA2kLUDVAESwinIR_light", 912],
+  ["Nomos8kSCHAT-S", 964],
+  ["Nomos2_hq_atd", 2333],
+] as const;
+const max = rows.at(-1)![1];
+---
+<figure class="bars">
+  <ul>
+    {rows.map(([name, s]) => (
+      <li><span class="bar-name">{name}</span>{" "}<span class="bar" aria-hidden="true"><i style={`width:${((s / max) * 100).toFixed(1)}%`}></i></span>{" "}<span class="bar-n">{s} s</span></li>
+    ))}
+  </ul>
+  <figcaption>average seconds to upscale one clip 4x on an a40, december 2024. same script, same four clips, 4 to 14 seconds long. it includes reading, writing and scoring the video.</figcaption>
+</figure>

@@ -1,0 +1,40 @@
+---
+title: "pixelupbench"
+description: "a test of open video upscalers. the first edition scored them the wrong way, so i'm rebuilding it as a blind vote."
+order: 3
+status: "rebuilding"
+repo: "pixelupbench"
+stack: ["benchmark", "video sr", "modal"]
+---
+import Timings from "../../components/project/Timings.astro";
+
+in december 2024 i ran a dozen or so upscalers on one a40 and published a table with speed, memory and a quality score called ssim. two years later i went back to it, and the quality column was wrong.
+
+## what was wrong
+
+ssim compares two images and says how alike they are. this is what i gave it, for every frame:
+
+```python
+frame_resized = cv2.resize(frame, (up_width, up_height))
+ssim = self._calculate_ssim(frame_resized, processed)
+```
+
+the first image should have been a sharp original. it was the blurry input, stretched to the new size. so the best possible score went to a model that does nothing except stretch, and any real detail a model added cost it points.
+
+there were other problems. some averages came from different clips, nothing in the scripts recorded memory use, and nothing measured flicker, which is the main weakness of models that work one frame at a time.
+
+## what still holds
+
+the timings are real, as long as you only compare models that ran the same clips. these six did:
+
+<Timings />
+
+## the rebuild
+
+the new version asks people. you watch two results of the same clip side by side, without names, and pick the one you'd keep. votes decide the ranking, and automatic scores only support it.
+
+the pilot has six upscalers and plain resizing on ten clips, four of them made by a video model. everything has run. the voting hasn't happened yet, so there's no ranking.
+
+it's still on a branch, and the main branch has the 2024 edition. if you might vote later, don't open `results/` on that branch first, because the scores could sway you.
+
+one thing to know: i also make the [video upscaling suite](/projects/video-upscaling-suite/), and its code runs the models here. that's one more reason to leave the ranking to other people's votes.

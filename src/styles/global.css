@@ -632,3 +632,30 @@ ul.posts li > a::before {
 .replay:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .anim .replay { display: inline-block; }
 @media (max-width: 600px) { .sketch:has(.cast) text:not(.mono) { font-size: 33px; } .sketch:has(.cast) text.mono { font-size: 16.5px; } .sketch:has(.cast) text.fit { font-size: 29px; } }
+
+/* projects */
+.projects { margin-top: 2.5rem; }
+.project .eyebrow a { color: inherit; text-decoration: none; }
+.project .eyebrow a:hover { text-decoration: underline; }
+.p-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; margin: 1.25rem 0 0.6rem; font-size: 0.85rem; }
+.project .b-stack { margin-bottom: 2.5rem; }
+.plot, .bars { margin: 1.75rem 0; }
+.plot { overflow-x: auto; }
+.plot svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.plot figcaption { position: sticky; left: 0; }
+.plot text { font: 10.5px var(--font-meta); fill: var(--muted); }
+.plot text.mid { text-anchor: middle; } .plot text.end { text-anchor: end; }
+.plot text.in { fill: var(--bg); font-weight: 600; }
+.plot .clip { fill: var(--faint); }
+.plot .cut { stroke: var(--fg); stroke-width: 1.5; }
+.plot .work { fill: var(--accent); }
+.plot .warm { fill: var(--accent-2); }
+.bars ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.bars li { display: grid; grid-template-columns: 13.5rem 1fr 4rem; align-items: center; gap: 0.75rem; font-size: 0.8rem; }
+.bar i { display: block; height: 0.7rem; background: var(--accent); }
+.bar-n { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 540px) {
+  .bars li { grid-template-columns: 1fr 4rem; gap: 0.1rem 0.75rem; }
+  .bar { grid-column: 1; grid-row: 2; } .bar-n { grid-row: 2; }
+  .project table { display: block; overflow-x: auto; }
+}

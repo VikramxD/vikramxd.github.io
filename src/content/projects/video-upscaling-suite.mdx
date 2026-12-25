@@ -1,0 +1,53 @@
+---
+title: "video upscaling suite"
+description: "six open video upscalers behind one picker. use them as comfyui nodes, or run them as your own api on modal."
+order: 2
+status: "early release"
+repo: "Video-Upscaling-Suite"
+stack: ["comfyui", "modal", "diffusion", "ffmpeg"]
+---
+import Segments from "../../components/project/Segments.astro";
+
+this started as a comfyui wrapper for one model, venhancer. now it holds six newer ones, and you switch between them in one menu.
+
+upscaling is the main step, and the rest are optional: clean up the source, restore faces, raise the frame rate, add grain or a lut, and export.
+
+## the models
+
+| model | pick it for |
+|---|---|
+| flashvsr+ | most videos. it's the default in the api |
+| recavsr | speed |
+| kandinsky vsr 2.0 | a final render, when detail matters more than time |
+| relayvsr | long shots where the texture has to hold still |
+| seedvr2 | damaged or heavily compressed footage |
+| real-esrgan | a small gpu. it works frame by frame, so fine texture can flicker |
+
+these picks come from how each model is built and what its authors say. i haven't published a comparison yet. that's what [pixelupbench](/projects/pixelupbench/) is for.
+
+## splitting a long video
+
+in the api, a long video is cut into pieces of about eight seconds and each piece goes to a gpu, several at a time. the hard part is hiding the joins.
+
+a shot cut is a free place to split, because nothing has to match across it. when there's no cut nearby, the piece starts a few frames early so the model can settle, and that run-up is thrown away. then the two neighbours fade into each other.
+
+<Segments />
+
+## try it
+
+you need comfyui 0.46 or newer. from your comfyui folder, with its python environment active:
+
+```bash
+cd custom_nodes
+git clone https://github.com/VikramxD/Video-Upscaling-Suite
+cd Video-Upscaling-Suite
+python -m pip install -r requirements.txt
+```
+
+restart comfyui, open templates, and pick "upscale a video". the weights download on the first run.
+
+## where it stands
+
+- **run on a gpu:** all six upscalers with full weights, on a 48 gb l40s, with ten short clips up to 2560x1408.
+- **only tested on a cpu:** the comfyui nodes, the smaller weights, face restoration and frame interpolation.
+- **not tested yet:** 4k output, gpus with less than 48 gb, and deploying the api to modal.

@@ -1,0 +1,11 @@
+---
+import Base from "../../layouts/Base.astro";
+import ProjectList from "../../components/ProjectList.astro";
+import { SITE } from "../../site";
+---
+<Base title="projects" description="what vikram builds outside work: nodeship, video upscaling, and serving open image and video models.">
+  <h1>projects</h1>
+  <p class="tagline">what i build outside work, and where each one stands.</p>
+  <div class="projects"><ProjectList /></div>
+  <p class="b-more"><a href={`https://github.com/${SITE.github}?tab=repositories`}>everything else is on github →</a></p>
+</Base>
