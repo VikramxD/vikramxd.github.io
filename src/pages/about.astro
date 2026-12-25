@@ -2,7 +2,6 @@
 import Base from "../layouts/Base.astro";
 import { SITE } from "../site";
 import Sprite from "../components/post/Sprite.astro";
-import ProjectList from "../components/ProjectList.astro";
 import { toneFor } from "../lib";
 
 const work = [
@@ -14,12 +13,6 @@ const work = [
 const focus = ["video generation", "image generation", "rl for generative models", "multi-agent systems", "memory", "inference"];
 
 const side = { name: "learnharness", href: "https://learnharness.ai" };
-
-const writing = [
-  { title: "building an autonomous comfyui engineer", href: "/learnings/building-an-autonomous-comfyui-engineer/", note: "nodeship, part 1. why agents break comfyui workflows, and how nodeship is built so they can't." },
-  { title: "diffusion, from noise up", href: "/learnings/diffusion-from-noise-up/", note: "how diffusion models learn to undo noise, and the tricks that make sampling fast." },
-  { title: "scaled dot-product attention, written down", href: "/learnings/attention-from-scratch/", note: "a short note on why attention divides by the square root of d_k." },
-];
 
 const elsewhere = [
   { label: "github", handle: `@${SITE.github}`, href: `https://github.com/${SITE.github}` },
@@ -74,17 +67,12 @@ const elsewhere = [
 
   <section>
     <h2 class="eyebrow">writing</h2>
-    <ul class="writing">
-      {writing.map((w) => (
-        <li><a href={w.href}>{w.title}</a><p class="muted-text">{w.note}</p></li>
-      ))}
-    </ul>
+    <p>how nodeship is built and what goes wrong with it, plus notes on diffusion and attention. <a href="/learnings/">all notes →</a></p>
   </section>
 
   <section>
     <h2 class="eyebrow">projects</h2>
-    <ProjectList />
-    <p class="b-more"><a href={`https://github.com/${SITE.github}?tab=repositories`}>everything else is on github →</a></p>
+    <p>nodeship is the main one. i also make a <a href="/projects/video-upscaling-suite/">video upscaling suite</a>, and a <a href="/projects/pixelupbench/">blind test</a> to find out which upscaler people prefer. <a href="/projects/">all projects →</a></p>
   </section>
 
   <section>
