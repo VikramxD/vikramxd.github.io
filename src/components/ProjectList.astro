@@ -1,18 +1,16 @@
 ---
 import Sprite from "./post/Sprite.astro";
 import { getProjects, getRepoStats, toneFor } from "../lib";
-interface Props { ghosts?: boolean }
-const { ghosts } = Astro.props;
 const projects = await getProjects();
 const stats = await getRepoStats();
 ---
-<ul class:list={["built", { notes: !ghosts }]}>
+<ul class="built">
   {projects.map(({ id, data }) => {
     const repo = data.repo ? stats.get(data.repo) : undefined;
     return (
       <li>
         <a href={`/projects/${id}/`}>
-          {ghosts && <Sprite tone={toneFor(data.repo ?? id)} class="b-ghost" />}
+          <Sprite tone={toneFor(data.repo ?? id)} class="b-ghost" />
           <span class="b-head">
             <span class="b-name">{data.title}</span>
             <span class="leader" aria-hidden="true"></span>

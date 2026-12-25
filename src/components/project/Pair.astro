@@ -1,0 +1,13 @@
+---
+// Two pictures side by side at the same height, each with a small label.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+interface Shot { src: ImageMetadata; label: string; alt: string }
+interface Props { shots: [Shot, Shot] }
+const { shots } = Astro.props;
+---
+<div class="pair">
+  {shots.map(({ src, label, alt }) => (
+    <div style={`flex:${(src.width / src.height).toFixed(3)}`}><Image src={src} alt={alt} loading="eager" /><span class="shot-label">{label}</span></div>
+  ))}
+</div>

@@ -1,11 +1,28 @@
 ---
 import Base from "../../layouts/Base.astro";
-import ProjectList from "../../components/ProjectList.astro";
+import Cover from "../../components/project/Cover.astro";
+import { getProjects, getRepoStats } from "../../lib";
 import { SITE } from "../../site";
+const projects = await getProjects();
+const stats = await getRepoStats();
 ---
 <Base title="projects" description="what vikram builds outside work: nodeship, video upscaling, and serving open image and video models.">
   <h1>projects</h1>
   <p class="tagline">what i build outside work, and where each one stands.</p>
-  <div class="projects"><ProjectList /></div>
+  <ul class="cards">
+    {projects.map(({ id, data }) => {
+      const stars = data.repo ? stats.get(data.repo)?.stars : undefined;
+      return (
+        <li>
+          <a href={`/projects/${id}/`}>
+            <div class="cover" aria-hidden="true"><Cover id={id} still /></div>
+            <h2>{data.title}</h2>
+            <p class="b-note">{data.description}</p>
+            <p class="c-meta"><span class="b-year">{data.status}</span>{" "}{stars ? <span class="b-stars">★ {stars}</span> : null}</p>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
   <p class="b-more"><a href={`https://github.com/${SITE.github}?tab=repositories`}>everything else is on github →</a></p>
 </Base>

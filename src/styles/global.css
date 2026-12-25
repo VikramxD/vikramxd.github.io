@@ -634,7 +634,34 @@ ul.posts li > a::before {
 @media (max-width: 600px) { .sketch:has(.cast) text:not(.mono) { font-size: 33px; } .sketch:has(.cast) text.mono { font-size: 16.5px; } .sketch:has(.cast) text.fit { font-size: 29px; } }
 
 /* projects */
-.projects { margin-top: 2.5rem; }
+.cards { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2.75rem 1.25rem; }
+.cards li:first-child { grid-column: 1 / -1; }
+.cards a { display: block; text-decoration: none; }
+.cards h2 { margin: 0.9rem 0 0.25rem; font-size: 1rem; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+.cards a:hover h2, .cards a:focus-visible h2 { text-decoration-color: var(--accent); }
+.cards p { margin: 0 0 0.5rem; }
+.c-meta { display: flex; align-items: baseline; gap: 0.75rem; }
+.cover { overflow: hidden; border: 1px solid var(--faint); }
+.cards li:not(:first-child) .cover { aspect-ratio: 8 / 5; }
+.cover > *, .cover > .pixel-hero { margin: 0; }
+.cover .pixel-hero > svg { border: 0; }
+.cover figcaption { display: none; }
+.cover > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cover-empty { display: grid; place-items: center; height: 100%; background: var(--code-bg); }
+.cover-empty .sprite { width: 32px; height: 40px; }
+@media (hover: hover) and (pointer: fine) { .cards a:hover .cover { border-color: var(--accent); } }
+@media (max-width: 540px) { .cards { grid-template-columns: 1fr; } }
+
+.shots > img, .pair img, .wipe img { display: block; width: 100%; height: auto; }
+.pair { display: flex; gap: 2px; }
+.pair > div, .wipe { position: relative; }
+.wipe { --at: 50%; }
+.wipe .wipe-before { position: absolute; inset: 0; height: 100%; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.wipe::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--at); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35); pointer-events: none; }
+.wipe input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.wipe:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.shot-label { position: absolute; left: 0.5rem; bottom: 0.5rem; padding: 0.1rem 0.4rem; font: 0.6rem/1.5 var(--font-pixel); color: #fff; background: rgb(0 0 0 / 0.7); pointer-events: none; }
+.shot-label.right { left: auto; right: 0.5rem; }
 .project .eyebrow a { color: inherit; text-decoration: none; }
 .project .eyebrow a:hover { text-decoration: underline; }
 .p-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; margin: 1.25rem 0 0.6rem; font-size: 0.85rem; }

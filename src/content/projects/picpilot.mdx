@@ -6,8 +6,13 @@ status: "finished in 2024"
 repo: "PicPilot"
 stack: ["flux", "sdxl", "cogvideox", "litserve"]
 ---
+import Video from "../../components/post/Video.astro";
+import clip from "../../assets/projects/picpilot.mp4";
+import poster from "../../assets/projects/picpilot-poster.jpg";
 
 a small brand often has one decent photo of its product and needs twenty. picpilot takes the one and makes the others.
+
+<Video loop src={clip} poster={poster.src} label="a red running shoe turning slowly towards the camera" caption="a video made from one photo of a shoe. watch the name on the tongue: the letters go wrong as it turns." />
 
 ## what it can do
 

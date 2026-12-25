@@ -6,7 +6,13 @@ status: "early release"
 repo: "Video-Upscaling-Suite"
 stack: ["comfyui", "modal", "diffusion", "ffmpeg"]
 ---
+import Cover from "../../components/project/Cover.astro";
 import Segments from "../../components/project/Segments.astro";
+
+<figure class="shots">
+  <Cover id="video-upscaling-suite" />
+  <figcaption>drag the line. on the left is a small, compressed 480x270 clip, stretched. on the right is the same frame after one of the six models made it four times bigger. the cat is from sita sings the blues.</figcaption>
+</figure>
 
 this started as a comfyui wrapper for one model, venhancer. now it holds six newer ones, and you switch between them in one menu.
 

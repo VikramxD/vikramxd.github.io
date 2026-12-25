@@ -6,10 +6,13 @@ status: "last worked on in 2025"
 repo: "Daifuku"
 stack: ["mochi", "ltx", "litserve", "prometheus"]
 ---
+import Cover from "../../components/project/Cover.astro";
 
 at the end of 2024 open text-to-video models were coming out quickly, and each had its own way to load and run. daifuku gives them the same shape: post a prompt and the server makes the video. mochi, ltx and allegro upload it to s3 and send back a link. hunyuan only gives you the path on the server.
 
 it's named after the sweet, because the first model in it was mochi.
+
+<figure class="shots"><Cover id="daifuku" /></figure>
 
 ## the servers
 

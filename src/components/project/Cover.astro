@@ -1,0 +1,24 @@
+---
+// The picture for each project. One without a picture yet gets a ghost.
+import { Image } from "astro:assets";
+import PixelHero from "../post/PixelHero.astro";
+import Sprite from "../post/Sprite.astro";
+import Pair from "./Pair.astro";
+import Wipe from "./Wipe.astro";
+import { toneFor } from "../../lib";
+import suiteBefore from "../../assets/projects/suite-before.jpg";
+import suiteAfter from "../../assets/projects/suite-after.jpg";
+import benchA from "../../assets/projects/bench-a.jpg";
+import benchB from "../../assets/projects/bench-b.jpg";
+import photo from "../../assets/projects/picpilot-photo.jpg";
+import frame from "../../assets/projects/picpilot-frame.jpg";
+import daifuku from "../../assets/projects/daifuku.jpg";
+interface Props { id: string; still?: boolean }
+const { id, still } = Astro.props;
+---
+{id === "nodeship" ? <PixelHero />
+  : id === "video-upscaling-suite" ? <Wipe before={suiteBefore} after={suiteAfter} still={still} alt="a drawn striped cat eating from a bowl. before, the outlines are blocky. after, they are clean lines." />
+  : id === "pixelupbench" ? <Pair shots={[{ src: benchA, label: "a", alt: "a fox's head, upscaled by one model" }, { src: benchB, label: "b", alt: "the same fox, upscaled by another model, with slightly different fur and whiskers" }]} />
+  : id === "picpilot" ? <Pair shots={[{ src: photo, label: "photo", alt: "a photo of a red running shoe, seen from the side" }, { src: frame, label: "video", alt: "a frame of the generated video, where the shoe has turned towards the camera" }]} />
+  : id === "daifuku" ? <Image src={daifuku} alt="daifuku's mascot, a smiling rice cake" loading="eager" />
+  : <div class="cover-empty"><Sprite tone={toneFor(id)} /></div>}

@@ -6,7 +6,10 @@ status: "building"
 stack: ["comfyui", "mcp", "postgres", "tla+"]
 tag: "nodeship"
 ---
+import Cover from "../../components/project/Cover.astro";
 import FigArch from "../../components/post/FigArch.astro";
+
+<Cover id="nodeship" />
 
 comfyui was built for a person looking at a canvas. the canvas refuses bad wires, and the person notices when the image comes out black. an agent gets none of that. it gets json, and a `success` that only means nothing crashed.
 

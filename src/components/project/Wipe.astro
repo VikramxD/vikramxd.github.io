@@ -1,0 +1,20 @@
+---
+// The same frame before and after, with a line you can drag. `still` leaves out the control, for cards.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+interface Props { before: ImageMetadata; after: ImageMetadata; alt: string; still?: boolean }
+const { before, after, alt, still = false } = Astro.props;
+---
+<div class="wipe">
+  <Image src={after} alt={alt} loading="eager" />
+  <Image src={before} alt="" loading="eager" class="wipe-before" />
+  <span class="shot-label">before</span><span class="shot-label right">after</span>
+  {!still && <input type="range" min="0" max="100" value="50" step="1" aria-label="how much of the before picture to show" />}
+</div>
+<script>
+  for (const input of document.querySelectorAll<HTMLInputElement>(".wipe input")) {
+    const set = () => input.parentElement!.style.setProperty("--at", `${input.value}%`);
+    input.addEventListener("input", set);
+    set();
+  }
+</script>
