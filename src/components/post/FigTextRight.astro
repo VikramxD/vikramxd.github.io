@@ -1,0 +1,14 @@
+---
+// Share of characters a text reader still reads as in the original, pixelupbench full edition, december 2026.
+const { n } = Astro.props;
+const resized = 47;
+const rows = [["seedvr2 7b", 86], ["flashvsr+ turbo", 63], ["relayvsr", 56], ["real-esrgan", 49], ["recavsr", 42], ["kandinsky vsr 2.0", 39]] as const;
+---
+<figure class="bars text-right" style={`--base:${resized}%`}>
+  <ul>
+    {rows.map(([name, v]) => (
+      <li class:list={[{ worse: v < resized }]}><span class="bar-name">{name}</span>{" "}<span class="bar" aria-hidden="true"><i style={`width:${v}%`}></i></span>{" "}<span class="bar-n">{v}%</span></li>
+    ))}
+  </ul>
+  <figcaption><span class="fig-n">figure {n}.</span> characters still read correctly after upscaling, out of 14,820 in six clips. the line is plain resizing, at {resized}%. purple bars fall short of it.</figcaption>
+</figure>

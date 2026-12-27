@@ -1,0 +1,18 @@
+---
+// Sharpness of every frame of the fox clip, divided by plain resizing's and by its own average.
+import data from "../../assets/upscalers/sharpness.json";
+const { n } = Astro.props;
+const x = (i: number) => 34 + (i / 120) * 526, y = (v: number) => 190 - ((v - 0.6) / 1.1) * 170;
+const path = (v: number[]) => v.map((s, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(s).toFixed(1)}`).join("");
+const beats = Array.from({ length: 9 }, (_, i) => i * 15);
+---
+<figure class="beat">
+  <svg viewBox="0 0 570 214" role="img" aria-label="sharpness over 121 frames. relayvsr jumps up every 15 frames. recavsr stays close to its average.">
+    {beats.map((b) => <g><line x1={x(b)} x2={x(b)} y1="14" y2="190" class="beat-mark" /><text x={x(b)} y="207" text-anchor="middle">{b}</text></g>)}
+    <line x1="34" x2="560" y1={y(1)} y2={y(1)} class="beat-avg" />
+    <text x="28" y={y(1) + 3} text-anchor="end">1.0</text><text x="28" y={y(1.5) + 3} text-anchor="end">1.5</text>
+    <path d={path(data.recavsr)} class="beat-b" /><path d={path(data.relayvsr)} class="beat-a" />
+  </svg>
+  <p class="beat-key"><span class="a">relayvsr</span><span class="b">recavsr</span></p>
+  <figcaption><span class="fig-n">figure {n}.</span> how sharp each frame of the fox clip is, compared with plain resizing. 1.0 is each model's own average, and the numbers along the bottom are frames. relayvsr jumps every 15 frames.</figcaption>
+</figure>

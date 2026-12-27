@@ -1,0 +1,120 @@
+---
+title: "rebuilding video upscaling benchmarks in 2026"
+date: 2026-12-27
+description: "my 2024 benchmark would have given its best score to a model that did nothing. here's the rebuilt one: six open video upscalers, 40 clips, and the outputs to compare for yourself."
+tags: [video, benchmark, comfyui]
+---
+
+import Byline from "../../components/post/Byline.astro";
+import Compare from "../../components/post/Compare.astro";
+import PixelHeroShop from "../../components/post/PixelHeroShop.astro";
+import FigMedal from "../../components/post/FigMedal.astro";
+import FigTest from "../../components/post/FigTest.astro";
+import FigBeat from "../../components/post/FigBeat.astro";
+import FigTextRight from "../../components/post/FigTextRight.astro";
+import film from "../../assets/upscalers/old-film.mp4";
+import filmPoster from "../../assets/upscalers/old-film.jpg";
+import text from "../../assets/upscalers/text.mp4";
+import textPoster from "../../assets/upscalers/text.jpg";
+import fox from "../../assets/upscalers/ai-animal.mp4";
+import foxPoster from "../../assets/upscalers/ai-animal.jpg";
+
+<PixelHeroShop />
+
+<p class="dek">my 2024 benchmark had a flaw: a model that did nothing would have scored best. so i rebuilt it, with six open upscalers, 40 clips and one rule. watch the output before you trust the number.</p>
+
+<Byline published="27 december 2026" status="provisional, the vote is still to come" />
+
+**if you might vote in the blind test, stop here and come back after.** this post names the models and shows their results.
+
+here's a street in san francisco in 1906. drag the line, and switch models with the buttons.
+
+<Compare n={1} src={film} poster={filmPoster} start="real-esrgan" about="a 1906 street film, plain resizing on the left and an upscaled version on the right">*a trip down market street*, 1906, miles brothers, public domain. a close crop of the result, slightly enlarged.</Compare>
+
+- **real-esrgan paves the road.** the cobblestones turn into smooth ground, and for a moment it draws marks on it that look like writing.
+- **kandinsky vsr 2.0 loses the wagon.** the wheels smear while they move, then the picture recovers.
+- **seedvr2 7b hardly touches it.** the grain and the damage stay.
+- **the officer's face depends on the model.** the film doesn't hold enough detail to show it, so each one makes up its own.
+
+no original exists for this film, so none of that shows up in a quality score. you have to look.
+
+## what was wrong with the old one
+
+<FigMedal n={2} />
+
+- **it compared against the wrong thing.** results were scored against the resized input instead of a sharp original. real added detail lowered the score.
+- **models saw different clips,** so their averages couldn't be compared.
+- **it had no baseline and no flicker score,** although every model worked one frame at a time, where flicker is the main weakness.
+
+the new one gives every model the same 40 five-second clips: 16 made with ai, 8 of people, 6 of text, 5 animated and 5 from old film and tape. plain resizing runs next to them as the baseline. for 19 clips i have the sharp original, so i can shrink it, upscale it and check what came back.
+
+<FigTest n={3} />
+
+## text: sharp isn't the same as right
+
+<Compare n={4} src={text} poster={textPoster} start="seedvr2 7b" original about="a page of printed text, plain resizing on the left and an upscaled version on the right">a text clip drawn for the benchmark. pick "the original" to see what it should say.</Compare>
+
+every model makes the letters sharp. watch the small print on the blue band: they all turn it into words that don't exist.
+
+seedvr2 is the closest, but keep watching. it starts with "senal" and "shaker well", corrects them to "serial" and "shake well", and slips again near the end. a single frame would never show you that.
+
+this is seedvr2's hardest text clip. it kept 65% of the characters here, and 91% to 98% on the other five. over all six clips, two models did worse than plain resizing:
+
+<FigTextRight n={5} />
+
+## movement: the beat my flicker score missed
+
+<Compare n={6} src={fox} poster={foxPoster} start="relayvsr" about="an ai-made fox, plain resizing on the left and an upscaled version on the right">a fox made with wan2.2, upscaled from 1280x704 to 2560x1408. watch the fur on its back.</Compare>
+
+with relayvsr, the fur snaps into focus, softens, and snaps back, again and again. so i measured how sharp each frame is:
+
+<FigBeat n={7} />
+
+the jumps come every 15 frames, a bit more than half a second. i checked the ten clips from my pilot, and in nine of them 15 frames was relayvsr's strongest rhythm. no other model kept the same rhythm in more than five. i don't know the cause yet. it could be the model, or how my code feeds it.
+
+my flicker score gave relayvsr 1.13 on this clip, which counts as fine. it adds up all the change in a clip, so a short jump every 15 frames gets lost. that's the next thing to fix in the benchmark.
+
+## the numbers
+
+this is 1080p output on an nvidia l40s, a 48 gb card.
+
+| model | quality | flicker | frames per second | cost per minute |
+|---|---|---|---|---|
+| seedvr2 7b | 0.54 | 1.39 | 0.55 | \$2.01 |
+| relayvsr | 0.58 | 1.24 | 22.75 | \$0.05 |
+| recavsr | 0.60 | 1.66 | 12.32 | \$0.09 |
+| kandinsky vsr 2.0 | 0.68 | 1.15 | 1.02 | \$1.10 |
+| flashvsr+ turbo | 0.69 | 1.86 | 4.62 | \$0.24 |
+| real-esrgan x4plus | 0.74 | 1.39 | 3.86 | \$0.29 |
+| plain resizing | 1.00 | 0.96 | 151.61 | no gpu |
+
+- **quality** estimates how different the result would look from the original. it averages two standard measures, lpips and dists. plain resizing is 1.00, and lower is better. gaps of 0.02 or 0.03 are too close to call.
+- **flicker** is unwanted change between frames. around 1.0 is normal, and above 1.25 is high.
+- **cost** is modal's list price for one minute of 24 fps video, without start-up time.
+
+## which one to try first
+
+- **text or faces that matter: seedvr2 7b.** it kept 86% of characters, and face recognition took 85% of faces for the same person. relayvsr was next on faces, with 69%. seedvr2 is slow, costs about 40 times as much as relayvsr, and peaked at 37.9 gib of memory.
+- **most other jobs: relayvsr.** it comes close on quality for \$0.05 a minute. check your clip for the beat first.
+- **a 24 gb card: relayvsr again.** on an nvidia l4 it ran at 8.20 frames per second and peaked at 13.5 gib. i only ran a few clips there.
+- **if the beat bothers you: recavsr.** its quality is level with relayvsr's. it flickers more overall, and it's weak on text.
+
+whichever you pick, don't treat the new detail as evidence. at most 20% of the fine detail any model produced matched the original. the test is strict, because detail that's slightly out of place counts as wrong too.
+
+## what i can't tell you yet
+
+- **which result people prefer.** the blind vote hasn't happened.
+- **seedvr2's final scores.** its 1080p clips have a dark line, one pixel high, along the bottom. i've written a fix, but they still have to run again.
+- **how good ai video and old film look, as a number.** without an original, those clips only count towards flicker, speed, memory and cost.
+
+i'm not neutral either. i make the [video upscaling suite](/projects/video-upscaling-suite/), the free comfyui nodes that ran these models on their default settings, and i may train an upscaler of my own. nobody who made these models was involved.
+
+the code, clips and method are on github: [VikramxD/pixelupbench](https://github.com/VikramxD/pixelupbench). the new edition is still on a branch, and the main branch has the one from 2024.
+
+<div class="appendix">
+
+### acknowledgments
+
+the illustrations follow the hand-drawn style of [ian xiaohei illustrations](https://github.com/helloianneo/ian-xiaohei-illustrations) by ian (mit), with this site's own ghost as the worker.
+
+</div>

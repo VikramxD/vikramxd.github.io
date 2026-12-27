@@ -1,0 +1,19 @@
+---
+// The picture everyone is upscaling in this post: a little bakery in a frame, 200 by 150. soft = blurred, as a stretched small clip is.
+interface Props { x: number; y: number; s?: number; sign?: string; soft?: string }
+const { x, y, s = 1, sign = "BAKERY", soft } = Astro.props;
+---
+<g transform={`translate(${x} ${y}) scale(${s})`}>
+  <rect width="200" height="150" fill="#fff" />
+  <g filter={soft && `url(#${soft})`}>
+    <path d="M36 132 V46 H164 V132 Z" fill="#fbf3df" stroke="#161616" stroke-width="2" stroke-linejoin="round" />
+    <path d="M46 20 H154 V44 H46 Z" fill="#fff" stroke="#161616" stroke-width="2" stroke-linejoin="round" />
+    <text x="100" y="39" text-anchor="middle" style="font:700 20px 'Geist Mono',ui-monospace,monospace;fill:#161616" textLength="92">{sign}</text>
+    {[0, 1, 2, 3, 4, 5].map((i) => <path d={`M${28 + i * 24} 50 H${52 + i * 24} V68 a12 9 0 0 1 -24 0 Z`} fill={i % 2 ? "#fff" : "#f0735f"} stroke="#161616" stroke-width="1.6" />)}
+    <path d="M50 86 H104 V118 H50 Z" fill="#dff0fb" stroke="#161616" stroke-width="2" />
+    <path d="M58 112 c0 -14 20 -14 20 0 Z M80 112 c0 -10 16 -10 16 0 Z" fill="#e8b06a" stroke="#161616" stroke-width="1.4" />
+    <path d="M118 132 V86 H148 V132" fill="#b9a5f5" stroke="#161616" stroke-width="2" /><circle cx="142" cy="110" r="2" fill="#161616" />
+    <path d="M12 132 H188" stroke="#161616" stroke-width="2" stroke-linecap="round" />
+  </g>
+  <rect width="200" height="150" fill="none" stroke="#161616" stroke-width={2.2 / Math.sqrt(s)} />
+</g>

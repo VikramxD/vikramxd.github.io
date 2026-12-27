@@ -1,0 +1,48 @@
+---
+// The 2024 flaw: results were scored against the stretched input, so changing nothing was a perfect match.
+import Sketch from "./Sketch.astro";
+import Worker from "./Worker.astro";
+import Shop from "./Shop.astro";
+import { stage, track, puppet, out, down } from "../../lib/motion";
+const id = "fig-medal";
+const d = (ms: number) => `--d:${ms}ms`;
+const css = stage(
+  // looks at the good picture, shakes its head, and carries the medal to the one that changed nothing
+  puppet(".w-judge", [430, 0], [
+    { walk: 600, ms: 900, to: [215, 0], steps: 4 },
+    { pose: 2050, as: "none" }, { pose: 2170, as: "rotate(-5deg)" }, { pose: 2330, as: "rotate(5deg)" }, { pose: 2490, as: "rotate(-4deg)" }, { pose: 2650, as: "none" },
+    { walk: 3200, ms: 1150, to: [0, 0], steps: 5 },
+    { pose: 4850, as: "none", ease: "ease-out" }, { pose: 5000, as: "scale(1.09,0.88)", ease: out }, { pose: 5200, as: "scale(0.94,1.09) rotate(-3deg)" }, { pose: 5450, as: "none" },
+    { hop: 6300, ms: 380, to: [0, 0], h: 26 },
+  ]),
+  track(".w-judge .w-pupils", [[0, "none"], [1950, "none", "ease-in-out"], [2080, "translate(3px,-5px)"], [2330, "translate(9px,-5px)", "ease-in-out"], [2490, "translate(2px,-5px)", "ease-in-out"], [2700, "none"], [4700, "none", "ease-in-out"], [4850, "translate(-2px,-5px)"]]),
+  track(".w-judge .w-arm", [[0, "rotate(-62deg)"], [4850, "rotate(-62deg)", "ease-in-out"], [5000, "rotate(-74deg)", down], [5200, "rotate(8deg)", "ease-out"], [5400, "none"]]),
+  track(".m-medal", [[5199, "translate(10px,16px) rotate(24deg)", undefined, 0], [5200, "translate(10px,16px) rotate(24deg)", "ease-out", 1], [5380, "rotate(-16deg)", "ease-in-out"], [5650, "rotate(10deg)", "ease-in-out"], [5920, "rotate(-5deg)", "ease-in-out"], [6200, "none", undefined, 1]]),
+);
+---
+<style is:inline set:html={css} />
+<Sketch n={Astro.props.n} id={id} title="the medal went to the picture that did nothing"
+  desc="Three framed pictures of a small bakery. The first, blurry, is what the 2024 benchmark compared against. The second is just as blurry, is labelled did nothing, and has a medal. The third is sharp, with a readable sign, is labelled added real detail, and has a red cross. The ghost in a hard hat is pinning the medal on the second."
+  caption="my 2024 score in one picture. the answer key was the blurry input, so changing nothing was a perfect match, and real detail counted as a mistake.">
+  <defs><filter id={`${id}-soft`} x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3.4" /></filter></defs>
+  <Shop x={48} y={104} s={1.1} soft={`${id}-soft`} />
+  <Shop x={382} y={104} s={1.1} soft={`${id}-soft`} />
+  <Shop x={694} y={104} s={1.1} />
+  <g filter={`url(#${id}-wobble)`}>
+    <path class="ln" d="M36 474 H926" />
+    <path data-a="draw" pathLength="1" style={d(5500)} class="b-ln" d="M290 174 H360" /><path data-a="draw" pathLength="1" style={d(5600)} class="b-ln" d="M290 192 H360" />
+    <path data-a="stamp" style={d(2500) + ";stroke-width:6"} class="r-ln" d="M872 232 l48 48 M920 232 l-48 48" />
+  </g>
+  <text x="158" y="80" text-anchor="middle">the answer key</text>
+  <text x="492" y="80" text-anchor="middle">did nothing</text>
+  <text x="804" y="80" text-anchor="middle">added real detail</text>
+  <text class="b" x="158" y="318" text-anchor="middle">the input, stretched</text>
+  <text data-a="fade" style={d(5700)} class="b" x="420" y="318" text-anchor="middle">a perfect match!</text>
+  <text data-a="fade" style={d(2700)} class="r" x="804" y="318" text-anchor="middle">too different</text>
+  <g slot="cast">
+    <Worker x={640} y={474} s={1.15} look={-1} act="judge">
+      <g slot="hold"><path class="ln w-arm" style="transform-origin:620px 402px" d="M620 402 C600 392 590 366 584 312" /></g>
+    </Worker>
+    <g class="m-medal" style="transform-origin:576px 254px"><path d="M564 252 L576 284 L588 252 Z" fill="#2f6fd6" stroke="#161616" stroke-width="1.6" stroke-linejoin="round" /><circle cx="576" cy="296" r="17" fill="#f5d55e" stroke="#161616" stroke-width="2" /><path d="M576 287 V305 M571 291 L576 287" fill="none" stroke="#161616" stroke-width="2" stroke-linecap="round" /></g>
+  </g>
+</Sketch>

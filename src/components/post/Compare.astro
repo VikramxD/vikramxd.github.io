@@ -1,0 +1,62 @@
+---
+// Every version of one clip, side by side. The video holds them stacked in one file, so they can't drift apart;
+// a canvas draws plain resizing left of the line and the picked version right of it.
+import type { ImageMetadata } from "astro";
+interface Props { n: number; src: string; poster: ImageMetadata; start: string; original?: boolean; about: string }
+const { n, src, poster, start, original = false, about } = Astro.props;
+const versions = ["plain resizing", "real-esrgan", "flashvsr+ turbo", "kandinsky vsr 2.0", "recavsr", "relayvsr", "seedvr2 7b", ...(original ? ["the original"] : [])];
+---
+<figure class="compare" data-src={src} data-pick={versions.indexOf(start)}>
+  <div class="compare-view">
+    <canvas width="720" height="480" role="img" aria-label={about} style={`background-image:url(${poster.src})`}></canvas>
+    <span class="shot-label">plain resizing</span><span class="shot-label right">{start}</span>
+    <input type="range" min="0" max="100" value="50" step="1" aria-label="how much of plain resizing to show" />
+  </div>
+  <div class="compare-pick" role="group" aria-label="version on the right">
+    {versions.map((v, i) => i > 0 && <button type="button" data-i={i} aria-pressed={String(v === start)}>{v}</button>)}
+    <button type="button" class="compare-play" aria-label="play or pause">play</button>
+  </div>
+  <figcaption><span class="fig-n">figure {n}.</span> <slot /></figcaption>
+</figure>
+<script>
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const W = 720, H = 480;
+  for (const fig of document.querySelectorAll<HTMLElement>(".compare")) {
+    const canvas = fig.querySelector("canvas")!, ctx = canvas.getContext("2d")!;
+    const range = fig.querySelector("input")!, play = fig.querySelector<HTMLButtonElement>(".compare-play")!;
+    const view = fig.querySelector<HTMLElement>(".compare-view")!, right = fig.querySelector(".shot-label.right")!;
+    const picks = [...fig.querySelectorAll<HTMLButtonElement>("[data-i]")];
+    const video = document.createElement("video");
+    video.muted = video.loop = video.playsInline = true;
+    video.preload = "auto";
+    let pick = Number(fig.dataset.pick), stopped = still.matches, seen = false;
+
+    const draw = () => {
+      if (video.readyState < 2) return;
+      const x = Math.round((W * Number(range.value)) / 100);
+      ctx.drawImage(video, 0, pick * H, W, H, 0, 0, W, H);
+      if (x) ctx.drawImage(video, 0, 0, x, H, 0, 0, x, H);
+    };
+    const tick = () => { draw(); if (!video.paused) requestAnimationFrame(tick); };
+    const sync = () => {
+      if (seen && !stopped && video.src) video.play().catch((e) => {
+        if (e.name === "NotAllowedError") { stopped = true; play.textContent = "play"; }
+      });
+      else video.pause();
+      play.textContent = stopped ? "play" : "pause";
+    };
+    video.addEventListener("play", tick);
+    for (const e of ["loadeddata", "seeked"]) video.addEventListener(e, draw);
+    video.addEventListener("loadedmetadata", () => { if (stopped) video.currentTime = 2.5; });
+    range.addEventListener("input", () => { view.style.setProperty("--at", `${range.value}%`); draw(); });
+    play.addEventListener("click", () => { stopped = !stopped; sync(); });
+    for (const b of picks) b.addEventListener("click", () => {
+      pick = Number(b.dataset.i);
+      right.textContent = b.textContent;
+      for (const o of picks) o.setAttribute("aria-pressed", String(o === b));
+      draw();
+    });
+    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { video.src = fig.dataset.src!; io.disconnect(); sync(); } }, { rootMargin: "400px" }).observe(fig);
+    new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; sync(); }, { threshold: 0.3 }).observe(view);
+  }
+</script>
