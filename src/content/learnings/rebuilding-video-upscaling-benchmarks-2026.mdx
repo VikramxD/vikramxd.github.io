@@ -70,7 +70,9 @@ with relayvsr, the fur snaps into focus, softens, and snaps back, again and agai
 
 <FigBeat n={7} />
 
-the jumps come every 15 frames, a bit more than half a second. i checked the ten clips from my pilot, and in nine of them 15 frames was relayvsr's strongest rhythm. no other model kept the same rhythm in more than five. i don't know the cause yet. it could be the model, or how my code feeds it.
+the jumps come every 15 frames, a bit more than half a second. i checked the ten clips from my pilot, and in nine of them 15 frames was relayvsr's strongest rhythm. no other model kept the same rhythm in more than five.
+
+it comes from how relayvsr works, not from my setup. a large model redraws one frame in every 15, and a small one carries that detail to the frames between. the redrawn frames come out sharper. 15 is the default in [the authors' code](https://github.com/kopperx/RelayVSR), and the three long demo videos i checked in their repo have the same beat.
 
 my flicker score gave relayvsr 1.13 on this clip, which counts as fine. it adds up all the change in a clip, so a short jump every 15 frames gets lost. that's the next thing to fix in the benchmark.
 
