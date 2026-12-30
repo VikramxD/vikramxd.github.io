@@ -1,7 +1,7 @@
 ---
 title: "rebuilding video upscaling benchmarks in 2026"
 date: 2026-12-27
-description: "my 2024 benchmark would have given its best score to a model that did nothing. here's the rebuilt one: six open video upscalers, 40 clips, and the outputs to compare for yourself."
+description: "we build a benchmark for video upscalers one step at a time, in python: what to compare with, how to measure closeness, text, flicker and a hidden beat. then we run six open models on 40 clips."
 tags: [video, benchmark, comfyui]
 ---
 
@@ -21,71 +21,362 @@ import foxPoster from "../../assets/upscalers/ai-animal.jpg";
 
 <PixelHeroShop />
 
-<p class="dek">my 2024 benchmark had a flaw: a model that did nothing would have scored best. so i rebuilt it, with six open upscalers, 40 clips and one rule. watch the output before you trust the number.</p>
+<p class="dek">in this post we build a benchmark for video upscalers, one step at a time, in python. each step fixes something the previous one got wrong, starting with my own benchmark from 2024. at the end we run six open models on 40 clips.</p>
 
-<Byline published="27 december 2026, updated 30 december" status="provisional, the vote is still to come" />
+<Byline published="27 december 2026, updated 31 december" status="provisional, the vote is still to come" />
 
 **if you might vote in the blind test, stop here and come back after.** this post names the models and shows their results.
 
-in december 2024 i ran a dozen or so video upscalers on one a40 and published a table that scored them. two years later i went back to it and found that the quality column was wrong. a model that did nothing at all would have come first.
+a video upscaler takes a small clip and makes it bigger. the new ones don't just stretch the picture. they fill in detail that the small clip doesn't have, and that makes them hard to score, because detail can look sharp and still be wrong.
 
-so i built it again. before i get to any scores, though, here's a street in san francisco in 1906. drag the line across it, and use the buttons to switch models.
+i got this wrong once. in december 2024 i ran a dozen or so upscalers and published a table of scores, and the way i scored them would have given first place to a model that did nothing. so instead of only showing you the new table, i want to build the scoring up from scratch, so you can see what each number means and where it stops being useful.
 
-<Compare n={1} src={film} poster={filmPoster} start="real-esrgan" about="a 1906 street film, plain resizing on the left and an upscaled version on the right">*a trip down market street*, 1906, miles brothers, public domain. a close crop of the result, slightly enlarged.</Compare>
+<details class="toc">
+<summary>contents</summary>
 
-start with real-esrgan and watch the road. it's cobblestone, and real-esrgan paves it. the stones melt into smooth ground, and for a moment it draws marks on that ground that look like writing. switch to kandinsky vsr 2.0 and the wagon's wheels smear while they move, then the picture recovers. seedvr2 7b hardly touches anything, so the grain and the damage stay where they were.
+1. [the setup](#the-setup)
+2. [step 1: pick the right thing to compare with](#step-1-pick-the-right-thing-to-compare-with)
+3. [step 2: measure closeness the way people see it](#step-2-measure-closeness-the-way-people-see-it)
+4. [step 3: check that the words are still right](#step-3-check-that-the-words-are-still-right)
+5. [step 4: measure flicker](#step-4-measure-flicker)
+6. [step 5: look for a beat](#step-5-look-for-a-beat)
+7. [step 6: look at what you can't score](#step-6-look-at-what-you-cant-score)
+8. [running all six models](#running-all-six-models)
+9. [how this compares with other 2026 benchmarks](#how-this-compares-with-other-2026-benchmarks)
+10. [which one i'd use](#which-one-id-use)
+11. [conclusion](#conclusion)
 
-then look at the officer's face. the film doesn't hold enough detail to show it, so every model makes one up, and the face you get depends on which button you press.
+</details>
 
-nobody has a sharp version of this film to compare against, so none of that would show up in a quality score. you only find out by looking.
+## the setup
 
-## how a model that did nothing could win
+to know if an upscaler did a good job, we need to know what the right answer looks like. the usual trick is to start from a sharp video, shrink it, and give only the small version to the upscaler. then we compare what comes back with the sharp video we started from. the figure below calls that sharp video "the original".
 
-the 2024 mistake is easy to make. i scored every frame with ssim, which takes two images and says how alike they are. one of the two should have been a sharp original. what i gave it was the blurry input, stretched to the new size.
+<FigTest n={1} />
 
-<FigMedal n={2} />
+as the bottom half of the figure shows, this doesn't work for every clip. a video made with ai or an old film has no sharper version, so there's nothing to compare with. we'll start with a clip that has an original and come back to the others in step 6.
 
-think about what that rewards. a model that only stretches the picture matches the answer key perfectly. a model that adds real detail moves away from it and loses points for doing its job.
+our example is a page of printed text that i drew for the benchmark. text is a good place to start, because anyone can tell when a word is wrong. drag the line, and use the buttons to switch models.
 
-it wasn't the only problem. some models had been averaged over different clips, so their numbers couldn't be compared. there was no plain resizing in the table to show what "no model" looks like. and nothing measured flicker, even though every model i tested worked one frame at a time, where flicker is the main weakness.
+<Compare n={2} src={text} poster={textPoster} start="seedvr2 7b" original about="a page of printed text, plain resizing on the left and an upscaled version on the right">a text clip drawn for the benchmark. pick "the original" to see what it should say.</Compare>
 
-this time all six models get the same 40 clips, five seconds each. 16 were made with ai, and the rest are people, text, animation, and old film and tape. plain resizing runs next to them as the baseline. for 19 of the clips i have the sharp original, so i can shrink it, upscale it, and check what came back against the real thing. for the other 21, like the street above, i can measure flicker and speed, but judging the picture still takes a person.
+the player above uses one video file with eight versions of the clip stacked on top of each other, so we can use the same file for our code. let's download it, along with the fox clip that we need later:
 
-<FigTest n={3} />
+```bash
+pip install numpy opencv-python scikit-image
+repo=https://raw.githubusercontent.com/VikramxD/vikramxd.github.io
+curl -O $repo/0e1f0b9/src/assets/upscalers/text.mp4
+curl -O $repo/0e1f0b9/src/assets/upscalers/ai-animal.mp4
+```
 
-## the label that says "senal"
+next, we read the video in grey and cut the stack into its eight versions:
 
-text is where upscalers are easiest to catch, because you know when a word is wrong. this is a label i drew for the benchmark.
+```python
+import cv2
+import numpy as np
 
-<Compare n={4} src={text} poster={textPoster} start="seedvr2 7b" original about="a page of printed text, plain resizing on the left and an upscaled version on the right">a text clip drawn for the benchmark. pick "the original" to see what it should say.</Compare>
+names = ["plain resizing", "real-esrgan", "flashvsr+ turbo",
+         "kandinsky vsr 2.0", "recavsr", "relayvsr", "seedvr2 7b",
+         "the original"]
 
-every model makes the letters sharp. now read the small print on the blue band. it's crisp, it's confident, and it's full of words that don't exist.
+def load(path):
+    video, frames = cv2.VideoCapture(path), []
+    while True:
+        ok, frame = video.read()
+        if not ok:
+            break
+        frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY))
+    frames = np.stack(frames)
+    versions = np.split(frames, frames.shape[1] // 480, axis=1)
+    return dict(zip(names, versions))
 
-seedvr2 gets closest, but keep watching it. it opens with "senal" and "shaker well", corrects itself to "serial" and "shake well", then slips again near the end. a still frame could have caught it at its best or its worst, and you'd never know which.
+text = load("text.mp4")
+print(len(text), text["the original"].shape)
+```
 
-to be fair to seedvr2, this is its hardest text clip. it kept 65% of the characters here, and between 91% and 98% on the other five. over all six clips, two of the models left the text harder to read than plain resizing did. you'd have been better off not using them.
+out:
 
-<FigTextRight n={5} />
+```text
+8 (121, 480, 720)
+```
 
-## the fox that breathes
+so we have eight versions of the same clip, each with 121 frames of 480 by 720 pixels. "plain resizing" is ordinary stretching with no ai in it (the exact method is called lanczos). it's our baseline: a model that can't beat it isn't worth running.
 
-this one was made with wan2.2. watch the fur on its back.
+(this file is a close crop, compressed again for the web. the numbers we get from it won't be exactly the ones in the final table, which come from the full-size videos.)
 
-<Compare n={6} src={fox} poster={foxPoster} start="relayvsr" about="an ai-made fox, plain resizing on the left and an upscaled version on the right">a fox made with wan2.2, upscaled from 1280x704 to 2560x1408. watch the fur on its back.</Compare>
+## step 1: pick the right thing to compare with
 
-with relayvsr, the fur snaps into focus, softens, and snaps back, over and over. my flicker score had given this clip 1.13, which counts as fine. so i measured how sharp each frame is.
+a common way to compare two images is ssim, short for structural similarity. it looks at small patches of both images and checks whether their brightness, contrast and structure match. a score of 1 means that the images are identical.
 
-<FigBeat n={7} />
+ssim needs two images. one is the upscaled frame. what should the other one be? in 2024 i used the small input, stretched to the new size. here's that choice in code, averaged over every tenth frame:
 
-the jumps come every 15 frames, a bit more than half a second apart. and it isn't only the fox. relayvsr has a clear beat at that interval in 24 of the 40 clips, and in those the sharpness jumps by about 24% on average. no other model has one in more than four.
+```python
+from skimage.metrics import structural_similarity
 
-the reason is in how relayvsr works. a large model redraws one frame in every 15, and a small, fast one carries that detail across the frames in between. the redrawn frames come out sharper. it isn't my setup, either. 15 is the default in [the authors' code](https://github.com/kopperx/RelayVSR), and the three long demo videos i checked in their repo have the same beat.
+def mean_ssim(video, reference):
+    return np.mean([structural_similarity(a, b)
+                    for a, b in zip(video[::10], reference[::10])])
 
-my score missed it because it adds up all the change in a clip, and a short jump every 15 frames disappears into the total. so the benchmark now looks for a steady beat as well. i call it clear when one interval explains at least half of the change in sharpness and the jump is at least 5%.
+for name in names:
+    print(f"{name:18} {mean_ssim(text[name], text['plain resizing']):.3f}")
+```
 
-## the numbers
+out:
 
-with all that in mind, here's the table. it's 1080p output on an nvidia l40s, a 48 gb card.
+```text
+plain resizing     1.000
+real-esrgan        0.689
+flashvsr+ turbo    0.678
+kandinsky vsr 2.0  0.733
+recavsr            0.667
+relayvsr           0.674
+seedvr2 7b         0.654
+the original       0.649
+```
+
+look at the first and last lines. plain resizing gets a perfect score, because we're comparing it with itself. the original, which is the right answer, comes last. the more real detail a video has, the less it looks like the blurry input, and the lower it scores.
+
+<FigMedal n={3} />
+
+the fix is one word. we compare with the original instead:
+
+```python
+for name in names:
+    print(f"{name:18} {mean_ssim(text[name], text['the original']):.3f}")
+```
+
+out:
+
+```text
+plain resizing     0.649
+real-esrgan        0.801
+flashvsr+ turbo    0.835
+kandinsky vsr 2.0  0.819
+recavsr            0.798
+relayvsr           0.831
+seedvr2 7b         0.893
+the original       1.000
+```
+
+now the original scores 1, plain resizing is last, and seedvr2 is the closest of the models. that's a much more sensible list.
+
+## step 2: measure closeness the way people see it
+
+so why not stop at ssim? because this clip flatters it. the full benchmark has 19 clips with an original, and we can look at the average over all of them. the scores are published as one file, so there's no need to run any models:
+
+```python
+import json
+from urllib.request import urlopen
+
+url = ("https://raw.githubusercontent.com/VikramxD/pixelupbench/2519cce/"
+       "results/scores/full.json")
+scores = json.load(urlopen(url))
+
+baseline = scores["lanczos"]   # plain resizing
+clips = [c for c in baseline if "ssim" in baseline[c]]
+print(len(clips), "clips")
+
+for model in scores:
+    values = [scores[model][c]["ssim"] for c in clips]
+    print(f"{model:15} {np.mean(values):.3f}")
+```
+
+out:
+
+```text
+19 clips
+flashvsr-plus   0.793
+kandinsky-vsr   0.829
+lanczos         0.843
+realesrgan      0.826
+recavsr         0.790
+relayvsr        0.815
+seedvr2-7b      0.873
+```
+
+plain resizing (`lanczos`) is second, ahead of five of the six models. ssim compares pixels in place, so a sharp edge that lands one pixel to the side costs more than a blurry edge in the right spot. to your eye, the sharp one can still look much better.
+
+two newer measures come closer to how people judge images. both run the two images through a neural network that was trained on photos, and compare what the network sees instead of the raw pixels:
+
+- **lpips** compares the network's features at each position, with weights learned from people's choices between images.
+- **dists** compares the features too, but it's more relaxed about texture. grass can look like different grass, as long as it still looks like grass.
+
+for both, 0 means identical and higher means further away. the raw values are hard to read on their own, and some clips are simply harder than others. so for each clip we divide by the value that plain resizing gets, and take the average of the two:
+
+$$
+\text{quality} = \frac{1}{2}\left(\frac{\text{lpips}_{\text{model}}}{\text{lpips}_{\text{resizing}}} + \frac{\text{dists}_{\text{model}}}{\text{dists}_{\text{resizing}}}\right)
+$$
+
+this gives us a number with a clear meaning. at 1.00 a model is as far from the original as plain resizing, and at 0.50 it's half as far. in code:
+
+```python
+def quality(model, clip):
+    ours, base = scores[model][clip], baseline[clip]
+    return (ours["lpips"] / base["lpips"]
+            + ours["dists"] / base["dists"]) / 2
+
+for model in scores:
+    values = [quality(model, c) for c in clips]
+    print(f"{model:15} {np.exp(np.mean(np.log(values))):.2f}")
+```
+
+out:
+
+```text
+flashvsr-plus   0.69
+kandinsky-vsr   0.68
+lanczos         1.00
+realesrgan      0.74
+recavsr         0.60
+relayvsr        0.58
+seedvr2-7b      0.54
+```
+
+(the `exp` of the mean `log` is a geometric mean, which is the usual way to average ratios.)
+
+now every model beats plain resizing. these are the quality scores in the final table, so you've just reproduced that column.
+
+## step 3: check that the words are still right
+
+quality tells us that a result looks close to the original. it doesn't tell us whether it says the same thing. go back to figure 2 and read the small print on the blue band. every model makes it sharp, and every model turns it into words that don't exist.
+
+we can count this. first, we let a text reader ([easyocr](https://github.com/JaidedAI/EasyOCR)) read the original and the result. then we count how many letters we'd have to change to turn one into the other, which is called the edit distance:
+
+```python
+def edits(a, b):
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        before, row[0] = row[0], i
+        for j, y in enumerate(b, 1):
+            best = min(row[j] + 1, row[j - 1] + 1, before + (x != y))
+            before, row[j] = row[j], best
+    return row[-1]
+
+print(edits("serial", "senal"))
+```
+
+out:
+
+```text
+2
+```
+
+"senal" is what seedvr2 writes for "serial" at the start of the clip. it takes two edits to fix, so 4 of the 6 letters survived. a moment later seedvr2 corrects itself, and near the end it slips again, which is why we have to check more than one frame.
+
+if we do this for all six text clips, we get the share of characters that are still right:
+
+<FigTextRight n={4} />
+
+this is a different picture from the quality score. recavsr is third on quality, but here it does worse than plain resizing. seedvr2 is well ahead with 86%, even though the clip in figure 2 is its hardest, with only 65%.
+
+## step 4: measure flicker
+
+so far we've treated a video as a pile of separate images. but a model can get every frame nearly right and still look bad, if it draws the detail a bit differently each time. that's flicker.
+
+why not just subtract each frame from the next one? because things move. when a fox turns its head, nearly every pixel changes, and nothing is wrong. we first have to follow each point to where it goes in the next frame, and then check whether it changed on the way. following points like this is called optical flow, and opencv can do it for us:
+
+```python
+def flicker(video, guide):
+    follow = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    y, x = np.indices(guide.shape[1:], dtype=np.float32)
+    changes = []
+    for i in range(0, len(video) - 1, 4):
+        flow = follow.calc(guide[i], guide[i + 1], None)
+        moved = cv2.remap(video[i + 1], x + flow[..., 0],
+                          y + flow[..., 1], cv2.INTER_LINEAR)
+        changes.append(np.abs(moved.astype(float) - video[i]).mean())
+    return np.mean(changes)
+```
+
+the `guide` is the video we take the motion from. it's the same for every model, so that no model gets to define its own motion. let's try it on a fox made with ai. it has no original, so plain resizing is the guide, and we divide by its flicker:
+
+```python
+fox = load("ai-animal.mp4")
+guide = fox["plain resizing"]
+
+base = flicker(guide, guide)
+
+for name in fox:
+    print(f"{name:18} {flicker(fox[name], guide) / base:.2f}")
+```
+
+out:
+
+```text
+plain resizing     1.00
+real-esrgan        1.07
+flashvsr+ turbo    1.34
+kandinsky vsr 2.0  1.19
+recavsr            1.18
+relayvsr           1.11
+seedvr2 7b         1.26
+```
+
+a value around 1 means that the video changes about as much as it should. i treat anything above 1.25 as high. the real benchmark follows the motion with a better model and skips points it can't follow, so its values differ from ours, most of all for seedvr2 (1.67). but relayvsr gets 1.11 from us and 1.13 from the benchmark, and both say it's fine.
+
+## step 5: look for a beat
+
+now watch the fur on the fox's back, with relayvsr selected:
+
+<Compare n={5} src={fox} poster={foxPoster} start="relayvsr" about="an ai-made fox, plain resizing on the left and an upscaled version on the right">a fox made with wan2.2, upscaled from 1280x704 to 2560x1408. watch the fur on its back.</Compare>
+
+the fur snaps into focus, softens, and snaps back, again and again. our flicker score just told us that this clip is fine. what did it miss?
+
+flicker adds up all the change in a clip. a short jump twice a second is a small part of that total, so it disappears. to find it, we have to look at the frames one by one. we can measure how sharp a frame is by checking how much each pixel differs from its four neighbours. in a blurry image, neighbours are nearly the same:
+
+```python
+def sharpness(frame):
+    f = frame.astype(int)
+    edges = (4 * f[1:-1, 1:-1] - f[:-2, 1:-1] - f[2:, 1:-1]
+             - f[1:-1, :-2] - f[1:-1, 2:])
+    return np.abs(edges).mean()
+
+def relative_sharpness(name):
+    ours = np.array([sharpness(f) for f in fox[name]])
+    base = np.array([sharpness(f) for f in guide])
+    ratio = ours / base          # ignore changes in the clip itself
+    return ratio / ratio.mean()  # 1.0 is the model's own average
+
+relay = relative_sharpness("relayvsr")
+for start in (0, 15, 30, 45):
+    print(" ".join(f"{v:.2f}" for v in relay[start:start + 15]))
+```
+
+out:
+
+```text
+1.61 1.35 0.90 0.87 0.89 0.84 0.81 0.81 0.86 0.84 0.85 0.88 0.93 0.92 0.96
+1.05 1.03 0.97 0.89 0.89 0.91 0.86 0.81 0.86 0.87 0.87 0.87 0.88 0.91 1.01
+1.17 1.14 1.07 0.90 0.88 0.86 0.89 0.77 0.80 0.81 0.86 0.87 0.88 0.89 0.89
+1.44 1.25 1.20 1.13 1.00 0.96 0.98 0.98 0.98 1.00 1.02 1.02 1.06 1.10 1.20
+```
+
+i've put 15 frames on each line, and the pattern is easy to see: every line starts high and then drops. plotted over the whole clip, next to recavsr, it looks like this:
+
+<FigBeat n={6} />
+
+why 15? relayvsr uses two models. a large one redraws one frame in every 15, and a small, fast one carries that detail to the frames in between. the redrawn frames come out sharper. 15 is the default in [the authors' code](https://github.com/kopperx/RelayVSR), and the three long demo videos i checked in their repo have the same beat, so it isn't caused by my setup.
+
+the benchmark now tries every interval from 2 to 24 frames and calls a beat clear when one interval explains at least half of the change in sharpness, and the jump is at least 5%. relayvsr has a clear 15-frame beat in 24 of the 40 clips. no other model has a clear beat at the same interval in more than four.
+
+## step 6: look at what you can't score
+
+quality and text both need an original. for old film there isn't one, so the last step is to look. this is a street in san francisco in 1906:
+
+<Compare n={7} src={film} poster={filmPoster} start="real-esrgan" about="a 1906 street film, plain resizing on the left and an upscaled version on the right">*a trip down market street*, 1906, miles brothers, public domain. a close crop of the result, slightly enlarged.</Compare>
+
+here is what i'd point out:
+
+- real-esrgan paves the road. the cobblestones turn into smooth ground, and for a moment it draws marks on it that look like writing.
+- kandinsky vsr 2.0 smears the wagon's wheels while they move, and then the picture recovers.
+- seedvr2 7b hardly changes anything, so the grain and the damage stay.
+- the officer's face depends on the model. the film doesn't hold enough detail to show it, so each one makes up its own.
+
+none of this shows up in any of the numbers above. that's also why the benchmark will end with a blind vote, where people compare two results without knowing which model made them.
+
+## running all six models
+
+now we can put the steps together. every model gets the same 40 clips of five seconds each: 16 made with ai, 8 of people, 6 of text, 5 animated, and 5 from old film and tape. here are the results for 1080p output on an nvidia l40s, a 48 gb card:
 
 | model | quality | flicker | frames per second | cost per minute |
 |---|---|---|---|---|
@@ -97,45 +388,56 @@ with all that in mind, here's the table. it's 1080p output on an nvidia l40s, a 
 | real-esrgan x4plus | 0.74 | 1.39 | 3.86 | \$0.29 |
 | plain resizing | 1.00 | 0.96 | 151.61 | no gpu |
 
-quality is an estimate of how different the result would look from the original, averaged from two standard measures called lpips and dists. plain resizing is set to 1.00 and lower is better. flicker is unwanted change between frames, where about 1.0 is normal and anything over 1.25 is high. cost is modal's list price for a minute of 24 fps video, not counting start-up.
+quality is step 2 and flicker is step 4, both over the 19 clips with an original. lower is better for quality, and gaps of 0.02 or 0.03 are too close to call. cost is modal's list price for one minute of 24 fps video, without start-up time.
 
-seedvr2 has the best quality score, but look at what's right behind it. relayvsr and recavsr are within 0.06, gaps of 0.02 or 0.03 are too close to call, and relayvsr does it for \$0.05 a minute against \$2.01. that's 40 times cheaper for a picture that scores nearly as well.
+two things stand out. seedvr2 has the best quality, but relayvsr is close behind and costs about 40 times less. and real-esrgan, the only model here that works on one frame at a time, isn't the one that flickers most. flashvsr+ and recavsr both score higher, although they look at several frames together.
 
-## then i checked everyone else's
+## how this compares with other 2026 benchmarks
 
-i got this wrong once, so it's worth asking whether other people's 2026 tests agree with mine. i compared against four papers. three are from the teams behind [relayvsr](https://arxiv.org/abs/2609.37850), [recavsr](https://arxiv.org/abs/2609.37831) and [flashvsr+](https://arxiv.org/abs/2610.17552). the fourth is [a viewing test from two german universities](https://arxiv.org/abs/2612.25423) whose authors didn't make any of the models. everyone used different clips, so it's the order that matters, not the exact numbers.
+i got the scoring wrong once, so it's worth checking these results against someone else's. i compared them with four papers from this year:
 
-speed was the easy part. on an a100, the papers have relayvsr at 29 frames per second, recavsr at 21, flashvsr at 7.8 and seedvr2 at 0.79. mine are all slower, on a different card, but they fall in the same order. two of those aren't quite the same model, though. the papers timed an older flashvsr and the smaller 3b version of seedvr2.
+| paper | who tested | what they found | does it match? |
+|---|---|---|---|
+| [avt-vsr-2](https://arxiv.org/abs/2612.25423) | 38 viewers, run by two universities | seedvr2 7b and flashvsr near the top, then real-esrgan, then plain resizing | yes, same order |
+| [relayvsr](https://arxiv.org/abs/2609.37850) | 12 viewers, its authors | relayvsr preferred to seedvr2 by 46.8 points | no |
+| [recavsr](https://arxiv.org/abs/2609.37831) | 15 viewers, its authors | recavsr 3.84 out of 5, seedvr2 3b 3.40 | no |
+| [flashvsr+](https://arxiv.org/abs/2610.17552) | viewers, its authors | flashvsr+ base preferred to seedvr2 by 56 points | no |
 
-the university test mostly backs up my quality order too. 38 people rated 12 clips that had been upscaled from compressed 480x270 to 1080p. seedvr2 7b and the older flashvsr were in the top group, real-esrgan came lower, and plain resizing was last. the authors also picked out how well seedvr2 handled text.
+(the points are wins minus losses, as a share of all comparisons. avt-vsr-2 used the older flashvsr. i ran flashvsr+ turbo, which is newer than that one and faster than the base version in the last row.)
 
-then it gets awkward. seedvr2, my best scorer, loses to the makers' own model in all three of the other papers. relayvsr's 12 viewers preferred relayvsr by 46.8 points, counting wins minus losses. recavsr's 15 viewers gave recavsr 3.84 out of five and seedvr2 3b 3.40. in the flashvsr+ paper, seedvr2 lost by 56 points to the base version, where i ran the faster turbo one.
+the first paper is the only one whose authors didn't make any of these models, and it agrees with my order. it also found that seedvr2 handles text particularly well, like we did in step 3.
 
-you could say that each team was marking its own homework, and at least one of them used the smaller seedvr2. but there's a less comfortable explanation. my score rewards staying close to the original, and many of their clips don't have one. it may be that people simply like a sharper picture more than a faithful one, and my table can't see that.
+the other three all put their own model ahead of seedvr2, which is my best scorer. why? one reason could be that each team was testing its own work, and at least one of them used the smaller 3b version of seedvr2. but there may be a simpler reason. our quality score rewards staying close to the original. viewers often don't see an original, and they may just prefer the sharper picture.
 
-the relayvsr viewers complicate my fox, too. they rated relayvsr as steadier over time than both seedvr2 and flashvsr. they were asked about stability in general, not about a beat, so it doesn't make the beat go away. it might just bother people less than my chart suggests.
+the relayvsr paper also asked its viewers about stability over time, and they rated relayvsr above both seedvr2 and flashvsr. they weren't asked about a beat, so this doesn't mean that it isn't there. it may bother people less than the plot in step 5 suggests.
 
-and the university paper had one more thing for me. it checked 35 automatic scores against what its viewers said, and none was good enough to rank upscalers. lpips and dists, the two i use, were among the better ones, and they still favoured some models over others. the authors say even a test with five people lines up far better. so treat my quality column as a hint.
+speed is easier to compare. at 1080p on an a100, the relayvsr and recavsr papers report 29.29 frames per second for relayvsr, 21.20 for recavsr, 7.80 for the older flashvsr and 0.79 for seedvr2 3b. my numbers are lower, on a different card, but they're in the same order.
 
-none of the four papers tested kandinsky vsr 2.0, and none put relayvsr and recavsr side by side. the best-known public leaderboard, [msu's](https://videoprocessing.ai/benchmarks/video-upscalers.html), lists its last update as april 2023, before any of the newer models here.
+there's one more result that matters for this post. the avt-vsr-2 authors also tested 35 automatic scores against their viewers, and none was reliable enough to rank upscalers. lpips and dists were among the better ones, but they still favoured some models over others. so step 2 is better than what i did in 2024, but it doesn't replace people.
 
-## what i'd use
+none of the four papers tested kandinsky vsr 2.0. the well-known [msu leaderboard](https://videoprocessing.ai/benchmarks/video-upscalers.html) lists its last update as april 2023, so it doesn't have the newer models.
 
-for most clips i'd start with relayvsr. it's fast, it costs almost nothing, and it also ran on a 24 gb nvidia l4, at 8.20 frames per second and 13.5 gib of memory, though i only tried a few clips there. look for the beat before you commit. if it bothers you, recavsr is level on quality, but it flickers more overall and it's weak on text.
+## which one i'd use
 
-if there's text or a face that has to stay right, i'd pay for seedvr2 7b. it kept 86% of the characters, and face recognition took 85% of its faces for the same person, where relayvsr came next with 69%. you'll wait for it, and it peaked at 37.9 gib of memory.
+for most clips, i'd start with relayvsr. it's close to the best on quality and costs \$0.05 a minute. it also ran on a 24 gb card (an nvidia l4) at 8.20 frames per second, although i only tried a few clips there. check your clip for the beat first. if it bothers you, recavsr has about the same quality, but it flickers more and it's weak on text.
 
-whichever you pick, don't treat the new detail as evidence. at most 20% of the fine detail any model produced matched the original. the test is strict, since detail that's slightly out of place counts as wrong too, but remember the officer. every model gave that face detail the film never had.
+if the clip has text or faces that must stay right, i'd use seedvr2 7b. besides the text, face recognition took 85% of its faces for the same person, and the next best was relayvsr with 69%. it's slow, and it peaked at 37.9 gib of memory.
 
-## what's still missing
+whichever you pick, don't treat the new detail as evidence. at most 20% of the fine detail that any model produced matched the original. (this test is strict, because detail that's slightly out of place counts as wrong too.)
 
-the biggest gap is the one this whole post keeps running into, which is what people prefer. the blind vote hasn't happened yet, and that's what will decide the ranking, not my table.
+## conclusion
 
-seedvr2's scores aren't final either. its 1080p clips have a dark line, one pixel high, along the bottom. i've written a fix, but they still have to run again. and i can't put a picture-quality number on ai video or old film, because without an original those clips only count towards flicker, speed, memory and cost.
+we started with a score that gave a perfect mark to a model that does nothing. comparing with the original fixed that, lpips and dists brought the score closer to what people see, and then text, flicker and the beat each caught something that the score before them had missed. the last step was to look, because old film and ai video have no original to compare with.
 
-you should also know that i'm not neutral. i make the [video upscaling suite](/projects/video-upscaling-suite/), the free comfyui nodes that ran these models on their default settings, and i may train an upscaler of my own. nobody who made these models was involved.
+some parts aren't finished:
 
-the code, clips and method are on github at [VikramxD/pixelupbench](https://github.com/VikramxD/pixelupbench). the new edition is still on a branch, and the main branch has the one from 2024, wrong column and all.
+- the blind vote hasn't happened, so i can't tell you which result people prefer.
+- seedvr2's scores will change a little. its 1080p clips have a dark line, one pixel high, along the bottom, and they still have to run again with a fix.
+- the 21 clips without an original only count towards speed, memory, cost and the beat.
+
+i'm not neutral, either. i make the [video upscaling suite](/projects/video-upscaling-suite/), the free comfyui nodes that ran these models on their default settings, and i may train an upscaler of my own. nobody who made these models was involved.
+
+the full code, clips and method are in [VikramxD/pixelupbench](https://github.com/VikramxD/pixelupbench). the new edition is still on a branch, and the main branch has the one from 2024.
 
 <div class="appendix">
 
