@@ -23,7 +23,7 @@ import foxPoster from "../../assets/upscalers/ai-animal.jpg";
 
 <p class="dek">my 2024 benchmark had a flaw: a model that did nothing would have scored best. so i rebuilt it, with six open upscalers, 40 clips and one rule. watch the output before you trust the number.</p>
 
-<Byline published="27 december 2026" status="provisional, the vote is still to come" />
+<Byline published="27 december 2026, updated 30 december" status="provisional, the vote is still to come" />
 
 **if you might vote in the blind test, stop here and come back after.** this post names the models and shows their results.
 
@@ -94,6 +94,35 @@ this is 1080p output on an nvidia l40s, a 48 gb card.
 - **flicker** is unwanted change between frames. around 1.0 is normal, and above 1.25 is high.
 - **cost** is modal's list price for one minute of 24 fps video, without start-up time.
 
+## how this compares with other 2026 tests
+
+i checked my numbers against four papers from this year. three come from the people who made the models: [relayvsr](https://arxiv.org/abs/2609.37850), [recavsr](https://arxiv.org/abs/2609.37831) and [flashvsr+](https://arxiv.org/abs/2610.17552). the fourth is [a viewing test from two german universities](https://arxiv.org/abs/2612.25423), and its authors didn't make any of the upscalers. everyone used different clips, so compare the order, not the exact numbers.
+
+**speed agrees.** these are frames per second at 1080p. the cards differ, but the order is the same:
+
+| model | mine, l40s | papers, a100 | what the papers ran |
+|---|---|---|---|
+| relayvsr | 22.75 | 29.29 | the same 15-frame setting |
+| recavsr | 12.32 | 21.20 | the same model |
+| flashvsr | 4.62 | 7.80 | the older flashvsr tiny, i ran flashvsr+ turbo |
+| seedvr2 | 0.55 | 0.79 | the smaller 3b, i ran the 7b |
+
+**the independent test mostly agrees on quality.** 38 people rated 12 clips, upscaled from compressed 480x270 to 1080p. seedvr2 7b and flashvsr were in the top group, real-esrgan came lower, and plain resizing was last. that's the order i got too, though they used the older flashvsr. they also found that seedvr2 handled text particularly well.
+
+**the model makers disagree with me about seedvr2.** it has my best quality score, but it loses to the makers' own model in all three of their viewing tests:
+
+- **the relayvsr test:** 12 people compared pairs. relayvsr beat seedvr2 by 46.8 points on overall quality, counting wins minus losses.
+- **the recavsr test:** 15 people scored clips out of five. recavsr got 3.84 and seedvr2 3b got 3.40.
+- **the flashvsr+ test:** seedvr2 lost to the base version of flashvsr+ by 56 points. i ran the faster turbo version.
+
+i can't say who is right. at least one of those tests used the smaller seedvr2, and many of their clips have no original. my score rewards staying close to the original, and people may simply prefer a sharper picture. each team was also testing its own model.
+
+**viewers didn't mark relayvsr down for the beat.** in its makers' test, relayvsr scored higher than seedvr2 and flashvsr for stability over time. that doesn't rule the beat out, because the test asked about stability in general. but it may bother people less than my chart suggests.
+
+**my quality score is only a hint.** the independent test also checked 35 automatic scores against what people said, and found none good enough to rank upscalers. lpips and dists, the two i use, were among the better ones, but they still favoured some models over others. the authors say that even five people would do better.
+
+there are gaps. none of the four papers tested kandinsky vsr 2.0, and none compared relayvsr with recavsr directly. the well-known [msu leaderboard](https://videoprocessing.ai/benchmarks/video-upscalers.html) lists its last update as april 2023, so it has none of the newer models here.
+
 ## which one to try first
 
 - **text or faces that matter: seedvr2 7b.** it kept 86% of characters, and face recognition took 85% of faces for the same person. relayvsr was next on faces, with 69%. seedvr2 is slow, costs about 40 times as much as relayvsr, and peaked at 37.9 gib of memory.
@@ -105,7 +134,7 @@ whichever you pick, don't treat the new detail as evidence. at most 20% of the f
 
 ## what i can't tell you yet
 
-- **which result people prefer.** the blind vote hasn't happened.
+- **which result people prefer.** the blind vote hasn't happened, and the published viewing tests don't agree about seedvr2.
 - **seedvr2's final scores.** its 1080p clips have a dark line, one pixel high, along the bottom. i've written a fix, but they still have to run again.
 - **how good ai video and old film look, as a number.** without an original, those clips only count towards flicker, speed, memory and cost.
 
